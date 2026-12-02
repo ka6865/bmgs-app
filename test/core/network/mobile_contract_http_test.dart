@@ -110,4 +110,17 @@ void main() {
     );
     expect(adapter.recordedRequests.length, before + 1);
   });
+
+  test('탈퇴 요청은 Apple authorization code가 있을 때만 본문에 넣는다', () async {
+    adapter.stub('/api/auth/delete-account', {'success': true});
+    await client.deleteAccount(accessToken: 'token');
+    await client.deleteAccount(
+      accessToken: 'token',
+      appleAuthorizationCode: 'apple-code',
+    );
+    final requests = adapter.recordedRequests;
+    expect(requests[0].data, isNull);
+    expect(requests[1].data, {'appleAuthorizationCode': 'apple-code'});
+    expect(requests[1].headers['Authorization'], 'Bearer token');
+  });
 }

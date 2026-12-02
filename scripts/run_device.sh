@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # 실기기 실행 헬퍼. 웹 프로젝트의 .env.local에서 Supabase 공개 값만 읽어 dart-define으로 전달한다.
 # 사용법: scripts/run_device.sh [flutter run 추가 인자...]
+# 배포 빌드: BGMS_FLUTTER_SUBCOMMAND="build ipa" scripts/run_device.sh --release
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -28,7 +29,8 @@ if [ -z "${SUPABASE_URL}" ] || [ -z "${SUPABASE_ANON_KEY}" ]; then
 fi
 
 cd "${APP_ROOT}"
-exec flutter run \
+# shellcheck disable=SC2086 # "build ipa"처럼 공백으로 나뉜 하위 명령을 허용한다.
+exec flutter ${BGMS_FLUTTER_SUBCOMMAND:-run} \
   --dart-define=BGMS_API_BASE_URL="${API_BASE_URL}" \
   --dart-define=BGMS_SUPABASE_URL="${SUPABASE_URL}" \
   --dart-define=BGMS_SUPABASE_ANON_KEY="${SUPABASE_ANON_KEY}" \

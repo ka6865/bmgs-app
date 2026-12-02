@@ -69,3 +69,6 @@ app.*.map.json
 **/Pods/
 **/DerivedData/
 **/xcuserdata/
+
+# Apple 인증 키/비밀 (저장소 밖 ~/.config/bgms/apple 에 보관)
+*.p8

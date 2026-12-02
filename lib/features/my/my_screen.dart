@@ -1,9 +1,12 @@
 import 'dart:async';
+import 'dart:convert';
 
+import 'package:crypto/crypto.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -368,20 +371,73 @@ class _SupabaseAuthCardState extends State<_SupabaseAuthCard> {
     }
   }
 
-  Future<void> _signInWithKakao() async {
+  Future<void> _signInWithKakao() => _runSignIn(
+    '카카오',
+    () => _supabase.auth.signInWithOAuth(
+      OAuthProvider.kakao,
+      redirectTo: AppConfig.local.resolvedAuthRedirectUrl,
+      authScreenLaunchMode: LaunchMode.externalApplication,
+      queryParams: const {'access_type': 'offline', 'prompt': 'consent'},
+    ),
+  );
+
+  /// iOS는 네이티브 Apple 로그인 후 id token으로 세션을 만들고, 그 외 플랫폼은 OAuth 웹 흐름을 쓴다.
+  Future<void> _signInWithApple() => _runSignIn('Apple', () async {
+    if (Theme.of(context).platform != TargetPlatform.iOS) {
+      await _supabase.auth.signInWithOAuth(
+        OAuthProvider.apple,
+        redirectTo: AppConfig.local.resolvedAuthRedirectUrl,
+        authScreenLaunchMode: LaunchMode.externalApplication,
+      );
+      return;
+    }
+    final rawNonce = _supabase.auth.generateRawNonce();
+    final credential = await SignInWithApple.getAppleIDCredential(
+      scopes: [
+        AppleIDAuthorizationScopes.email,
+        AppleIDAuthorizationScopes.fullName,
+      ],
+      nonce: sha256.convert(utf8.encode(rawNonce)).toString(),
+    );
+    final idToken = credential.identityToken;
+    if (idToken == null) {
+      throw const AuthException('Apple 인증 토큰을 받지 못했습니다.');
+    }
+    await _supabase.auth.signInWithIdToken(
+      provider: OAuthProvider.apple,
+      idToken: idToken,
+      nonce: rawNonce,
+    );
+    // Apple은 이름을 첫 로그인 때만 주므로 받았을 때 메타데이터에 남긴다.
+    final fullName = [
+      credential.familyName,
+      credential.givenName,
+    ].whereType<String>().join().trim();
+    if (fullName.isNotEmpty) {
+      await _supabase.auth.updateUser(
+        UserAttributes(data: {'full_name': fullName}),
+      );
+    }
+  });
+
+  Future<void> _runSignIn(String label, Future<void> Function() signIn) async {
     setState(() {
       _loading = true;
       _errorMessage = null;
     });
     try {
-      await _supabase.auth.signInWithOAuth(
-        OAuthProvider.kakao,
-        redirectTo: AppConfig.local.resolvedAuthRedirectUrl,
-        authScreenLaunchMode: LaunchMode.externalApplication,
-        queryParams: const {'access_type': 'offline', 'prompt': 'consent'},
-      );
+      await signIn();
       if (mounted) {
         setState(() => _loading = false);
+      }
+    } on SignInWithAppleAuthorizationException catch (e) {
+      if (mounted) {
+        setState(() {
+          _loading = false;
+          if (e.code != AuthorizationErrorCode.canceled) {
+            _errorMessage = '$label 로그인 실패: ${e.message}';
+          }
+        });
       }
     } on AuthException catch (e) {
       if (mounted) {
@@ -394,7 +450,7 @@ class _SupabaseAuthCardState extends State<_SupabaseAuthCard> {
       if (mounted) {
         setState(() {
           _loading = false;
-          _errorMessage = '카카오 로그인 중 오류가 발생했습니다.';
+          _errorMessage = '$label 로그인 중 오류가 발생했습니다.';
         });
       }
     }
@@ -412,6 +468,7 @@ class _SupabaseAuthCardState extends State<_SupabaseAuthCard> {
   Future<void> _deleteAccount() async {
     final session = _session;
     if (session == null) return;
+    final isIOS = Theme.of(context).platform == TargetPlatform.iOS;
 
     final confirmed = await showDialog<bool>(
       context: context,
@@ -444,9 +501,18 @@ class _SupabaseAuthCardState extends State<_SupabaseAuthCard> {
     });
 
     try {
-      await BgmsApiClient(
-        baseUrl: AppConfig.local.apiBaseUrl,
-      ).deleteAccount(accessToken: session.accessToken);
+      String? appleAuthorizationCode;
+      final providers = session.user.appMetadata['providers'];
+      if (isIOS && providers is List && providers.contains('apple')) {
+        // 서버가 Apple 토큰을 해지할 수 있도록 탈퇴 직전에 새 authorization code를 받는다.
+        appleAuthorizationCode = (await SignInWithApple.getAppleIDCredential(
+          scopes: const [],
+        )).authorizationCode;
+      }
+      await BgmsApiClient(baseUrl: AppConfig.local.apiBaseUrl).deleteAccount(
+        accessToken: session.accessToken,
+        appleAuthorizationCode: appleAuthorizationCode,
+      );
       await _supabase.auth.signOut();
       if (!mounted) return;
       setState(() {
@@ -455,6 +521,14 @@ class _SupabaseAuthCardState extends State<_SupabaseAuthCard> {
         _activityStats = null;
       });
       widget.onAuthChanged();
+    } on SignInWithAppleAuthorizationException catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _deleting = false;
+        if (error.code != AuthorizationErrorCode.canceled) {
+          _errorMessage = '회원탈퇴에 실패했습니다. Apple 인증 오류: ${error.message}';
+        }
+      });
     } catch (error) {
       final message = ApiException.from(error).message;
       if (!mounted) return;
@@ -547,7 +621,7 @@ class _SupabaseAuthCardState extends State<_SupabaseAuthCard> {
             ),
             const SizedBox(height: 8),
             Text(
-              '웹 BGMS와 동일하게 카카오 계정으로 로그인합니다.',
+              '카카오 또는 Apple 계정으로 로그인합니다.',
               style: Theme.of(context).textTheme.bodySmall,
             ),
             const SizedBox(height: 16),
@@ -570,6 +644,19 @@ class _SupabaseAuthCardState extends State<_SupabaseAuthCard> {
                       )
                     : const Icon(Icons.chat_bubble_outline),
                 label: const Text('카카오 로그인'),
+              ),
+            ),
+            const SizedBox(height: 8),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
+                onPressed: _loading ? null : _signInWithApple,
+                style: FilledButton.styleFrom(
+                  backgroundColor: Colors.black,
+                  foregroundColor: Colors.white,
+                ),
+                icon: const Icon(Icons.apple),
+                label: const Text('Apple로 로그인'),
               ),
             ),
             if (_errorMessage != null) ...[

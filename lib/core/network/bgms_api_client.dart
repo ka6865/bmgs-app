@@ -716,8 +716,18 @@ class BgmsApiClient {
   /// 로그인 사용자의 계정과 서버 데이터를 삭제한다.
   ///
   /// 서버는 웹 쿠키 세션과 모바일 Bearer 토큰을 모두 허용한다.
-  Future<Map<String, dynamic>> deleteAccount({required String accessToken}) {
-    return _postJson(buildDeleteAccountUri(), accessToken: accessToken);
+  /// Apple로 로그인한 iOS 사용자는 서버가 Apple 토큰을 해지할 수 있게 새 authorization code를 함께 보낸다.
+  Future<Map<String, dynamic>> deleteAccount({
+    required String accessToken,
+    String? appleAuthorizationCode,
+  }) {
+    return _postJson(
+      buildDeleteAccountUri(),
+      accessToken: accessToken,
+      body: appleAuthorizationCode == null
+          ? null
+          : {'appleAuthorizationCode': appleAuthorizationCode},
+    );
   }
 
   // ---------------------------------------------------------------------------

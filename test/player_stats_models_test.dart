@@ -259,7 +259,8 @@ void main() {
     expect(layer.markers.single.layer, 'Garage');
     expect(layer.markers.single.source, MapMarkerSource.api);
     expect(layer.markers.single.x, 0.25);
-    expect(layer.markers.single.y, 0.75);
+    // 서버 y(북쪽이 1)를 화면 기준(위가 0)으로 뒤집는다.
+    expect(layer.markers.single.y, 0.25);
     expect(unavailable.source, MapMarkerSource.fallback);
     expect(unavailable.markers, isEmpty);
     expect(unavailable.displayMessage, contains('다른 맵'));

@@ -23,6 +23,8 @@ import 'player_match_history_models.dart';
 import 'player_match_history_repository.dart';
 import 'player_stats_models.dart';
 import 'player_stats_repository.dart';
+import 'recent_overview.dart';
+import 'widgets/recent_overview_section.dart';
 import 'widgets/match_card.dart';
 import 'widgets/radar_chart_widget.dart';
 import 'weapon_mastery_screen.dart';
@@ -595,13 +597,13 @@ class _StatsSearchHub extends StatelessWidget {
             onTextChanged: onTextChanged,
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 20),
         _PlayerShortcutPanel(
           title: '최근 분석',
           icon: Icons.history,
           players: recentPlayers,
           loading: loadingStore,
-          emptyText: '최근에 분석한 플레이어가 없습니다.',
+          emptyText: '검색한 플레이어가 여기에 쌓입니다.',
           onTap: (player) =>
               onSearch(nickname: player.nickname, platform: player.platform),
         ),
@@ -629,50 +631,36 @@ class _PlayerShortcutPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(icon, size: 18, color: BgmsColors.accent),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    title,
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w800,
+    return SectionBand(
+      title: title,
+      icon: icon,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (loading)
+            const LinearProgressIndicator()
+          else if (players.isEmpty)
+            Text(
+              emptyText,
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: BgmsColors.textSecondary),
+            )
+          else
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: players
+                  .map(
+                    (player) => InputChip(
+                      avatar: const Icon(Icons.history, size: 18),
+                      label: Text('${player.nickname} · ${player.platform}'),
+                      onPressed: () => onTap(player),
                     ),
-                  ),
-                ),
-              ],
+                  )
+                  .toList(),
             ),
-            const SizedBox(height: 12),
-            if (loading)
-              const LinearProgressIndicator()
-            else if (players.isEmpty)
-              Text(
-                emptyText,
-                style: const TextStyle(color: BgmsColors.textSecondary),
-              )
-            else
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: players
-                    .map(
-                      (player) => InputChip(
-                        avatar: const Icon(Icons.history, size: 18),
-                        label: Text('${player.nickname} · ${player.platform}'),
-                        onPressed: () => onTap(player),
-                      ),
-                    )
-                    .toList(),
-              ),
-          ],
-        ),
+        ],
       ),
     );
   }
@@ -863,6 +851,10 @@ class _StatsContentState extends State<_StatsContent> {
                   : '솔로',
             ),
           ],
+          RecentOverviewSection(
+            matches: widget.bundle.matches,
+            platform: profile.platform,
+          ),
         ],
       ],
     );
@@ -888,7 +880,7 @@ class _StatsContentState extends State<_StatsContent> {
         },
       ?bundle.collectionMessage,
       if (profile.historyDiscoveryStatus == HistoryDiscoveryStatus.failed)
-        '경기 수집 목록 등록 실패 · 경기 이력에서 기존 저장 기록을 확인하세요.',
+        '최신 경기를 가져오지 못했습니다. 저장된 경기는 경기 이력에서 볼 수 있습니다.',
     ];
   }
 
@@ -1404,7 +1396,16 @@ class _DbMatchListState extends State<_DbMatchList> {
     ).textTheme.bodySmall?.copyWith(color: BgmsColors.textSecondary);
     // 첫 페이지를 못 읽었으면 최근 매치 요약으로 대신 보여준다.
     final useFallback = _lastPage == null && !_loading && _filter == 'all';
-    final matches = useFallback ? widget.bundle.matches : _matches;
+    // DB 목록에는 사망 판정이 없으므로 최근 20경기 요약에서 같은 경기의 판정을 붙인다.
+    final deaths = {
+      for (final match in widget.bundle.matches)
+        if (match.death != null) match.matchId: match.death,
+    };
+    final matches = [
+      for (final match in useFallback ? widget.bundle.matches : _matches)
+        match.withDeath(deaths[match.matchId]),
+    ];
+    final repeatOrdinals = buildRepeatKillerOrdinals(matches);
     final total = _lastPage?.totalCount;
 
     return SectionBand(
@@ -1461,7 +1462,11 @@ class _DbMatchListState extends State<_DbMatchList> {
             Text('저장된 경기가 없습니다. 오른쪽 위 새로고침으로 최신 경기를 가져오세요.', style: muted)
           else
             for (final match in matches)
-              MatchCard(match: match, profile: profile),
+              MatchCard(
+                match: match,
+                profile: profile,
+                repeatKillerOrdinal: repeatOrdinals[match.matchId],
+              ),
           if (!useFallback && _matches.isNotEmpty) ...[
             if (_error != null)
               Padding(

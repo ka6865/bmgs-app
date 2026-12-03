@@ -100,7 +100,7 @@ class ApiException implements Exception {
     if (error is FormatException || error is TypeError) {
       return const ApiException(
         kind: ApiErrorKind.parse,
-        message: '서버 응답 형식을 해석할 수 없습니다.',
+        message: '데이터를 읽지 못했습니다. 앱을 최신 버전으로 업데이트해 주세요.',
       );
     }
     return ApiException(

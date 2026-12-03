@@ -55,20 +55,11 @@ class FavoritePlayersSection extends StatelessWidget {
       return SectionBand(
         title: '즐겨찾는 플레이어',
         icon: Icons.star_outline,
-        child: Container(
-          width: double.infinity,
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
-          decoration: BoxDecoration(
-            color: BgmsColors.surface,
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: BgmsColors.border),
-          ),
-          child: Text(
-            '즐겨찾기를 추가하면 빠르게 전적을 확인할 수 있습니다.',
-            style: Theme.of(
-              context,
-            ).textTheme.bodySmall?.copyWith(color: BgmsColors.textSecondary),
-          ),
+        child: Text(
+          '즐겨찾기한 플레이어가 여기에 표시됩니다.',
+          style: Theme.of(
+            context,
+          ).textTheme.bodySmall?.copyWith(color: BgmsColors.textSecondary),
         ),
       );
     }
@@ -120,12 +111,7 @@ class RecentActivitySection extends StatelessWidget {
       child: loading
           ? const LinearProgressIndicator()
           : InkSurface(
-              borderRadius: 8,
-              decoration: BoxDecoration(
-                color: BgmsColors.surface,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: BgmsColors.border),
-              ),
+              decoration: BgmsShape.box(),
               child: Column(
                 children: [
                   for (var index = 0; index < players.length; index++)
@@ -156,7 +142,7 @@ class _PlayerRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(8),
+      customBorder: BgmsShape.ink(),
       child: Container(
         height: 52,
         padding: const EdgeInsets.symmetric(horizontal: 10),
@@ -204,11 +190,7 @@ class _PlatformBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-      decoration: BoxDecoration(
-        color: BgmsColors.surface,
-        borderRadius: BorderRadius.circular(4),
-        border: Border.all(color: BgmsColors.border),
-      ),
+      decoration: BgmsShape.box(size: BgmsShape.cutSmall),
       child: Text(
         platform,
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
@@ -229,15 +211,10 @@ class _FavoritePlayerButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return InkSurface(
-      borderRadius: 8,
-      decoration: BoxDecoration(
-        color: BgmsColors.surface,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: BgmsColors.border),
-      ),
+      decoration: BgmsShape.box(),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(8),
+        customBorder: BgmsShape.ink(),
         child: Container(
           width: 132,
           height: 84,

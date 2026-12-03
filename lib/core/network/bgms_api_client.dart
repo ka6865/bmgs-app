@@ -814,7 +814,7 @@ class BgmsApiClient {
     if (data is Map) return Map<String, dynamic>.from(data);
     throw const ApiException(
       kind: ApiErrorKind.parse,
-      message: '서버 응답이 예상한 JSON 객체가 아닙니다.',
+      message: '데이터를 읽지 못했습니다. 앱을 최신 버전으로 업데이트해 주세요.',
     );
   }
 }

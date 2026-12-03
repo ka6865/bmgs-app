@@ -82,7 +82,7 @@ void main() {
     await tester.pump();
 
     // 홈: 개인화 대시보드
-    expect(find.text('PUBG 플레이어 검색'), findsOneWidget);
+    expect(find.text('닉네임 검색'), findsOneWidget);
     expect(find.text('즐겨찾는 플레이어'), findsOneWidget);
     await shoot('01_home');
 

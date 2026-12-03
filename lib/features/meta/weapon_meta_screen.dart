@@ -187,47 +187,17 @@ class _WeaponMetaScreenState extends State<WeaponMetaScreen> {
                           style: Theme.of(context).textTheme.titleMedium,
                         ),
                         const SizedBox(height: 8),
-                        Table(
-                          columnWidths: const {
-                            0: FlexColumnWidth(2),
-                            1: FlexColumnWidth(1.5),
-                            2: FlexColumnWidth(1.5),
-                          },
-                          children: [
-                            const TableRow(
-                              children: [
-                                Text('지표'),
-                                Text('패치 전'),
-                                Text('패치 후'),
-                              ],
+                        for (final metric in _metaMetrics)
+                          _MetricChangeRow(
+                            label: metric.label,
+                            before: metaMetric(weapon['pre_patch'], metric.key),
+                            after: metaMetric(weapon['post_patch'], metric.key),
+                            delta: metaDelta(
+                              weapon['pre_patch'],
+                              weapon['post_patch'],
+                              metric.key,
                             ),
-                            for (final metric in const {
-                              'pick_share': '선택 비율',
-                              'avg_damage': '평균 딜량',
-                              'kill_efficiency': '처치 효율',
-                              'sustained_hits': '연속 명중',
-                            }.entries)
-                              TableRow(
-                                children: [
-                                  Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                      vertical: 4,
-                                    ),
-                                    child: Text(metric.value),
-                                  ),
-                                  Text(
-                                    metaMetric(weapon['pre_patch'], metric.key),
-                                  ),
-                                  Text(
-                                    metaMetric(
-                                      weapon['post_patch'],
-                                      metric.key,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                          ],
-                        ),
+                          ),
                         const SizedBox(height: 8),
                         Text(
                           '선택 비율 표본: 전 ${_sample(weapon['pre_patch'])} · 후 ${_sample(weapon['post_patch'])} 경기',
@@ -267,4 +237,150 @@ String metaMetric(Object? raw, String key) {
       : value.toStringAsFixed(
           key == 'sustained_hits' || key == 'kill_efficiency' ? 2 : 0,
         );
+}
+
+const _metaMetrics = [
+  (key: 'pick_share', label: '선택 비율'),
+  (key: 'avg_damage', label: '평균 딜량'),
+  (key: 'kill_efficiency', label: '처치 효율'),
+  (key: 'sustained_hits', label: '연속 명중'),
+];
+
+/// 웹 WeaponMetaDashboard signedDelta와 같은 증감 문구. 비교할 수 없으면 null.
+/// 선택 비율은 두 구간 모두 경기가 있을 때, 딜량·효율은 두 구간 모두 쓰였을 때,
+/// 연속 명중은 두 구간 모두 표본이 충분할 때만 비교한다.
+String? metaDelta(Object? pre, Object? post, String key) {
+  if (pre is! Map || post is! Map) return null;
+  bool played(Map period) =>
+      period['match_count'] is num && (period['match_count'] as num) > 0;
+  bool picked(Map period) {
+    final count = period['active_pick_count'] ?? period['pick_share'];
+    return played(period) && count is num && count > 0;
+  }
+
+  final ok = switch (key) {
+    'pick_share' => played(pre) && played(post),
+    'sustained_hits' =>
+      pre['burst_available'] == true && post['burst_available'] == true,
+    _ => picked(pre) && picked(post),
+  };
+  final a = pre[key];
+  final b = post[key];
+  if (!ok || a is! num || b is! num) return null;
+  final (decimals, unit) = switch (key) {
+    'pick_share' => (1, '%p'),
+    'sustained_hits' => (2, '발'),
+    'kill_efficiency' => (2, ''),
+    _ => (0, ''),
+  };
+  final rounded = double.parse((b - a).toStringAsFixed(decimals));
+  if (rounded == 0) return '변동 없음';
+  return '${rounded > 0 ? '+' : ''}${rounded.toStringAsFixed(decimals)}$unit';
+}
+
+/// 지표 한 줄: 이름 · 패치 전 → 패치 후 · 증감 배지(상승 청록 ↗, 하락 장미 ↘).
+class _MetricChangeRow extends StatelessWidget {
+  const _MetricChangeRow({
+    required this.label,
+    required this.before,
+    required this.after,
+    required this.delta,
+  });
+
+  final String label;
+  final String before;
+  final String after;
+  final String? delta;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final delta = this.delta;
+    final up = delta?.startsWith('+') ?? false;
+    final down = delta?.startsWith('-') ?? false;
+    final (bg, fg, icon, direction) = up
+        ? (
+            const Color(0xFF134E4A),
+            const Color(0xFFCCFBF1),
+            Icons.north_east,
+            '상승',
+          )
+        : down
+        ? (
+            const Color(0xFF881337),
+            const Color(0xFFFFE4E6),
+            Icons.south_east,
+            '하락',
+          )
+        : (BgmsColors.elevated, BgmsColors.textSecondary, Icons.remove, '');
+    return Semantics(
+      label:
+          '$label 패치 전 $before, 패치 후 $after'
+          '${delta == null ? '' : ', $direction $delta'}',
+      excludeSemantics: true,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 7),
+        child: Row(
+          children: [
+            SizedBox(
+              width: 76,
+              child: Text(
+                label,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: BgmsColors.textSecondary,
+                ),
+              ),
+            ),
+            Expanded(
+              child: Text.rich(
+                TextSpan(
+                  children: [
+                    TextSpan(
+                      text: before,
+                      style: const TextStyle(color: BgmsColors.textSecondary),
+                    ),
+                    const TextSpan(
+                      text: '  →  ',
+                      style: TextStyle(color: BgmsColors.textMuted),
+                    ),
+                    TextSpan(
+                      text: after,
+                      style: const TextStyle(fontWeight: FontWeight.w800),
+                    ),
+                  ],
+                ),
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+            ),
+            if (delta != null)
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                decoration: BgmsShape.box(
+                  color: bg,
+                  side: BorderSide.none,
+                  size: BgmsShape.cutSmall,
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(icon, size: 13, color: fg),
+                    const SizedBox(width: 3),
+                    Text(
+                      delta,
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: fg,
+                        fontWeight: FontWeight.w700,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
 }

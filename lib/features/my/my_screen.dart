@@ -15,6 +15,7 @@ import '../../core/network/api_exception.dart';
 import '../../core/network/bgms_api_client.dart';
 import '../../core/player/player_search_flow.dart';
 import '../../core/storage/local_player_store.dart';
+import '../../core/theme/bgms_theme.dart';
 import '../../core/widgets/bgms_brand_header.dart';
 import '../notifications/notification_settings_card.dart';
 
@@ -312,7 +313,7 @@ class _SupabaseAuthCardState extends State<_SupabaseAuthCard> {
     } catch (error) {
       if (!mounted) return;
       setState(() {
-        _errorMessage = '마이페이지 정보를 불러오지 못했습니다: $error';
+        _errorMessage = '내 정보를 불러오지 못했습니다. 잠시 후 다시 열어 주세요.';
       });
     }
   }
@@ -365,7 +366,7 @@ class _SupabaseAuthCardState extends State<_SupabaseAuthCard> {
       if (mounted) {
         setState(() {
           _saving = false;
-          _errorMessage = '프로필 저장 실패: $e';
+          _errorMessage = '프로필을 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.';
         });
       }
     }
@@ -1094,10 +1095,9 @@ class _StatusCard extends StatelessWidget {
     // 로그인 카드 안과 화면 본문 양쪽에서 쓰이므로 카드가 아닌 배너로 둔다.
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: BoxDecoration(
+      decoration: BgmsShape.box(
         color: color.withValues(alpha: 0.10),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: color.withValues(alpha: 0.35)),
+        side: BorderSide(color: color.withValues(alpha: 0.35)),
       ),
       child: Row(
         children: [
@@ -1283,7 +1283,7 @@ class _PolicyLinkTile extends StatelessWidget {
     if (!launched && context.mounted) {
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text('링크를 열 수 없습니다: $url')));
+      ).showSnackBar(SnackBar(content: Text('링크를 열 수 없습니다.')));
     }
   }
 

@@ -8,7 +8,9 @@ import 'crate_draw.dart';
 import 'crate_models.dart';
 import 'crate_rarity_style.dart';
 import 'crates_repository.dart';
+import 'widgets/crate_opening_scene.dart';
 import 'widgets/crate_reveal_card.dart';
+import 'widgets/crate_showcase.dart';
 import '../../core/widgets/cached_image.dart';
 
 /// 상자깡 시뮬레이터.
@@ -36,6 +38,12 @@ class _CratesScreenState extends State<CratesScreen> {
   /// 결과가 바뀔 때마다 카드 위젯을 새로 만들어 연출을 다시 재생한다.
   int _drawSeq = 0;
 
+  /// 개봉 연출 중에는 다시 뽑지 못하게 한다.
+  bool _opening = false;
+
+  /// 결과가 나오면 결과 카드를 화면 위로 올린다. 뽑기 버튼은 아래에 고정돼 있어 바로 다시 누를 수 있다.
+  final GlobalKey _resultKey = GlobalKey();
+
   @override
   void initState() {
     super.initState();
@@ -59,24 +67,55 @@ class _CratesScreenState extends State<CratesScreen> {
     });
   }
 
-  void _draw(int count) {
+  Future<void> _draw(int count) async {
     final template = _selected;
-    if (template == null) return;
+    if (template == null || _opening) return;
 
     final pool = template.baseItems;
     if (pool.isEmpty) return;
 
     final unit = template.priceGcoin ?? 0;
     final bundle = template.bundlePriceGcoin;
-    // 10연차는 묶음 가격이 있으면 그것을 쓴다.
+    // 10연뽑는 묶음 가격이 있으면 그것을 쓴다.
     final cost = count >= 10 && bundle != null ? bundle : unit * count;
 
     final results = _machine.draw(pool, count: count);
+    final best = results
+        .map((r) => r.item.rarity)
+        .reduce((a, b) => a.index < b.index ? a : b);
+    setState(() => _opening = true);
+    await showCrateOpening(context, crate: template, best: best);
+    if (!mounted) return;
     setState(() {
       _results = results;
       _stats = _stats.apply(results, cost: cost);
       _drawSeq++;
     });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final target = _resultKey.currentContext;
+      if (target == null || !target.mounted) return;
+      Scrollable.ensureVisible(
+        target,
+        duration: const Duration(milliseconds: 350),
+        curve: Curves.easeOut,
+      );
+    });
+    await _showcase(results);
+    if (mounted) setState(() => _opening = false);
+  }
+
+  /// 얼티밋·대표 구성품은 그 카드의 금색 연출이 끝난 뒤 축하 화면을 차례로 띄운다.
+  Future<void> _showcase(List<CrateDrawResult> results) async {
+    final started = DateTime.now();
+    for (var i = 0; i < results.length; i++) {
+      if (!shouldShowcase(results[i].item)) continue;
+      // 카드 공개 지연(120ms × 순번) + 뒤집기 420ms + 금색 연출 900ms
+      final due = Duration(milliseconds: 120 * i + 420 + 900);
+      final wait = due - DateTime.now().difference(started);
+      if (wait > Duration.zero) await Future<void>.delayed(wait);
+      if (!mounted) return;
+      await showCrateShowcase(context, results[i].item);
+    }
   }
 
   void _resetStats() {
@@ -93,6 +132,7 @@ class _CratesScreenState extends State<CratesScreen> {
       child: FutureBuilder<List<CrateTemplate>>(
         future: _cratesFuture,
         builder: (context, snapshot) {
+          CrateTemplate? drawable;
           final children = <Widget>[
             const ScreenHeader(title: '상자깡 시뮬'),
             const SizedBox(height: 14),
@@ -119,6 +159,7 @@ class _CratesScreenState extends State<CratesScreen> {
               _selected = selected;
             }
 
+            drawable = selected;
             children.addAll([
               _CrateSelector(
                 crates: crates,
@@ -138,11 +179,15 @@ class _CratesScreenState extends State<CratesScreen> {
                 ),
                 if (selected.baseItems.isEmpty)
                   const Text('기본 추첨 데이터를 확인할 수 없습니다.'),
-                const SizedBox(height: 12),
-                _DrawActions(template: selected, onDraw: _draw),
                 const SizedBox(height: 18),
                 if (_results.isNotEmpty) ...[
-                  _ResultGrid(key: ValueKey(_drawSeq), results: _results),
+                  KeyedSubtree(
+                    key: _resultKey,
+                    child: _ResultGrid(
+                      key: ValueKey(_drawSeq),
+                      results: _results,
+                    ),
+                  ),
                   const SizedBox(height: 18),
                 ],
                 _StatsPanel(stats: _stats, onReset: _resetStats),
@@ -152,9 +197,32 @@ class _CratesScreenState extends State<CratesScreen> {
             ]);
           }
 
-          return ListView(
+          final list = ListView(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
             children: children,
+          );
+          if (drawable == null) return list;
+          // 뽑기 버튼은 스크롤과 상관없이 화면 아래에 고정한다.
+          return Column(
+            children: [
+              Expanded(child: list),
+              DecoratedBox(
+                decoration: const BoxDecoration(
+                  color: BgmsColors.glassBg,
+                  border: Border(top: BorderSide(color: BgmsColors.border)),
+                ),
+                child: SafeArea(
+                  top: false,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+                    child: _DrawActions(
+                      template: drawable,
+                      onDraw: _opening ? null : _draw,
+                    ),
+                  ),
+                ),
+              ),
+            ],
           );
         },
       ),
@@ -203,38 +271,41 @@ class _CrateSelector extends StatelessWidget {
   }
 }
 
-/// 단발과 10연차 실행 버튼.
+/// 단발과 10연뽑 실행 버튼.
 class _DrawActions extends StatelessWidget {
   const _DrawActions({required this.template, required this.onDraw});
 
   final CrateTemplate template;
-  final ValueChanged<int> onDraw;
+
+  /// 개봉 연출 중이면 null이라 버튼이 꺼진다.
+  final ValueChanged<int>? onDraw;
 
   @override
   Widget build(BuildContext context) {
     final unit = template.priceGcoin;
     final bundle = template.bundlePriceGcoin;
 
-    return SectionBand(
-      title: '뽑기',
-      icon: Icons.casino_outlined,
-      child: Row(
-        children: [
-          Expanded(
-            child: OutlinedButton(
-              onPressed: template.baseItems.isEmpty ? null : () => onDraw(1),
-              child: Text(unit == null ? '1회' : '1회 · ${unit}G'),
-            ),
+    // 아래 고정 막대 안에 들어가므로 제목 없이 버튼만 둔다.
+    return Row(
+      children: [
+        Expanded(
+          child: OutlinedButton(
+            onPressed: template.baseItems.isEmpty || onDraw == null
+                ? null
+                : () => onDraw!(1),
+            child: Text(unit == null ? '1회' : '1회 · ${unit}G'),
           ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: FilledButton(
-              onPressed: template.baseItems.isEmpty ? null : () => onDraw(10),
-              child: Text(bundle == null ? '10연차' : '10연차 · ${bundle}G'),
-            ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: FilledButton(
+            onPressed: template.baseItems.isEmpty || onDraw == null
+                ? null
+                : () => onDraw!(10),
+            child: Text(bundle == null ? '10연뽑' : '10연뽑 · ${bundle}G'),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

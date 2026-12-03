@@ -336,10 +336,7 @@ class _RankingBoardView extends StatelessWidget {
           ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
         ),
         Text(
-          [
-            board.displayMessage,
-            board.displaySourceLabel,
-          ].where((text) => text.isNotEmpty).join(' · '),
+          board.displayMessage,
           style: Theme.of(
             context,
           ).textTheme.bodySmall?.copyWith(color: BgmsColors.textMuted),
@@ -447,37 +444,30 @@ class _RankingTile extends StatelessWidget {
                       ],
                     ],
                   ),
-                  if (entry.mapName != null || entry.gameMode != null)
+                  // 맵·모드·보조 지표를 한 줄로 묶어 행 높이를 줄인다.
+                  if (entry.mapName != null ||
+                      entry.gameMode != null ||
+                      entry.secondary != null)
                     Text(
                       [
                             if (entry.mapName != null)
                               bgmsMapDisplayName(entry.mapName),
-                            entry.gameMode,
+                            if (entry.gameMode != null)
+                              rankingModeLabel(entry.gameMode!),
+                            if (entry.secondary != null)
+                              tab == 'damage'
+                                  ? '${BgmsText.count(entry.secondary!)}킬'
+                                  : '${BgmsText.count(entry.secondary!)}딜',
                           ]
                           .whereType<String>()
                           .where((value) => value.isNotEmpty)
                           .join(' · '),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.bodySmall,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: BgmsColors.textSecondary,
+                      ),
                     ),
-                  DefaultTextStyle.merge(
-                    style: const TextStyle(
-                      color: BgmsColors.textSecondary,
-                      fontSize: 12,
-                    ),
-                    child: Wrap(
-                      spacing: 8,
-                      children: [
-                        if (entry.secondary != null)
-                          Text(
-                            tab == 'damage'
-                                ? '${entry.secondary!.toStringAsFixed(0)} 킬'
-                                : '${entry.secondary!.toStringAsFixed(0)} 딜',
-                          ),
-                      ],
-                    ),
-                  ),
                 ],
               ),
             ),
@@ -496,9 +486,9 @@ class _RankingTile extends StatelessWidget {
 }
 
 String _valueText(RankingEntry entry, String tab) => switch (tab) {
-  'kills' => '${entry.value.toStringAsFixed(0)} 킬',
+  'kills' => '${BgmsText.count(entry.value)} 킬',
   'tier' => '${entry.value.toStringAsFixed(1)} 점',
-  _ => '${entry.value.toStringAsFixed(0)} 딜',
+  _ => '${BgmsText.count(entry.value)} 딜',
 };
 
 void _openPlayer(BuildContext context, RankingEntry entry) {
@@ -578,4 +568,20 @@ class _PodiumCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// 서버 모드 표기("스쿼드", "스쿼드 FPP", "squad-fpp")에 시점을 괄호로 붙인다.
+String rankingModeLabel(String mode) {
+  final fpp = mode.toLowerCase().contains('fpp');
+  final base = mode
+      .replaceAll(RegExp(r'[\s_-]*[ft]pp', caseSensitive: false), '')
+      .trim();
+  final korean = switch (base.toLowerCase()) {
+    'squad' => '스쿼드',
+    'duo' => '듀오',
+    'solo' => '솔로',
+    _ => base,
+  };
+  if (korean.isEmpty) return mode;
+  return '$korean(${fpp ? '1인칭' : '3인칭'})';
 }

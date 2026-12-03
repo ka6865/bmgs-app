@@ -73,7 +73,7 @@ class _MapsScreenState extends State<MapsScreen> {
     final layer = allowed.isEmpty
         ? MapMarkerLayer.unavailable(
             mapId: mapId,
-            message: '이 맵의 마커 정보를 불러오지 못했습니다. 아래로 당겨 다시 시도해 주세요.',
+            message: '이 맵의 마커 정보를 불러오지 못했습니다.',
           )
         : await _repository.fetchMarkers(mapId: mapId, layers: allowed);
     if (mounted && generation == _loadGeneration) {
@@ -224,6 +224,7 @@ class _MapsScreenState extends State<MapsScreen> {
                 layer: layer,
                 activeLayers: _layers,
                 loading: loading,
+                onRetry: _refresh,
               ),
             ],
           ),
@@ -240,12 +241,14 @@ class _MapPanel extends StatefulWidget {
     required this.layer,
     required this.activeLayers,
     required this.loading,
+    required this.onRetry,
   });
 
   final BgmsMap map;
   final MapMarkerLayer layer;
   final Set<String> activeLayers;
   final bool loading;
+  final VoidCallback onRetry;
 
   @override
   State<_MapPanel> createState() => _MapPanelState();
@@ -304,10 +307,10 @@ class _MapPanelState extends State<_MapPanel> {
                         horizontal: BgmsSpacing.sm,
                         vertical: BgmsSpacing.xs,
                       ),
-                      decoration: BoxDecoration(
+                      decoration: BgmsShape.box(
                         color: color.withValues(alpha: 0.15),
-                        borderRadius: BorderRadius.circular(6),
-                        border: Border.all(color: color, width: 0.5),
+                        side: BorderSide(color: color, width: 0.5),
+                        size: BgmsShape.cutSmall,
                       ),
                       child: Text(
                         label,
@@ -371,30 +374,37 @@ class _MapPanelState extends State<_MapPanel> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    '${widget.map.name} 전술 지도',
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      color: BgmsColors.accent,
-                      fontWeight: FontWeight.w800,
+            if (widget.layer.source != MapMarkerSource.api)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        widget.layer.displayMessage,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: BgmsColors.textSecondary,
+                        ),
+                      ),
                     ),
+                    if (!widget.loading)
+                      TextButton(
+                        onPressed: widget.onRetry,
+                        child: const Text('다시 시도'),
+                      ),
+                  ],
+                ),
+              )
+            else if (widget.activeLayers.isEmpty)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Text(
+                  '마커 필터에서 보고 싶은 항목을 켜 주세요.',
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: BgmsColors.textSecondary,
                   ),
                 ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Text(
-              widget.layer.source == MapMarkerSource.api &&
-                      widget.activeLayers.isEmpty
-                  ? '마커 필터에서 원하는 항목을 켜 주세요.'
-                  : widget.layer.displayMessage,
-              style: Theme.of(
-                context,
-              ).textTheme.bodySmall?.copyWith(color: BgmsColors.textSecondary),
-            ),
-            const SizedBox(height: 12),
+              ),
             if (widget.loading) const LinearProgressIndicator(),
             AspectRatio(
               aspectRatio: 1,
@@ -404,22 +414,18 @@ class _MapPanelState extends State<_MapPanel> {
                     child: InteractiveViewer(
                       transformationController: _transformationController,
                       minScale: 0.8,
-                      maxScale: 10,
+                      // 서버 최대 타일(5단계, 원본 8192px)을 다 쓰고도 더 가까이 볼 수 있게 한다.
+                      maxScale: mapMaxScale,
                       child: LayoutBuilder(
                         builder: (context, constraints) {
                           return Stack(
                             children: [
                               Positioned.fill(
                                 child: DecoratedBox(
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(8),
+                                  decoration: BgmsShape.box(
                                     color: BgmsColors.elevated,
-                                    border: Border.all(
-                                      color: BgmsColors.border,
-                                    ),
                                   ),
-                                  child: ClipRRect(
-                                    borderRadius: BorderRadius.circular(8),
+                                  child: BgmsShape.clip(
                                     child: MapTileMosaic(
                                       map: widget.map,
                                       controller: _transformationController,
@@ -473,27 +479,15 @@ class _MapPanelState extends State<_MapPanel> {
                 ],
               ),
             ),
-            if (!widget.loading && visibleMarkers.isEmpty) ...[
-              const SizedBox(height: 12),
-              const Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(
-                    Icons.info_outline,
-                    size: 18,
-                    color: BgmsColors.textSecondary,
-                  ),
-                  SizedBox(width: 8),
-                  Expanded(child: Text('마커 필터를 켜면 선택한 항목만 지도에 표시됩니다.')),
-                ],
-              ),
-            ],
           ],
         ),
       ),
     );
   }
 }
+
+/// 지도 최대 확대 배율. 이전 10배에서 늘렸다.
+const double mapMaxScale = 24;
 
 class MapTileMosaic extends StatelessWidget {
   const MapTileMosaic({super.key, required this.map, this.controller});

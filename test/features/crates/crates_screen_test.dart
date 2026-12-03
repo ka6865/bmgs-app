@@ -65,7 +65,7 @@ void main() {
 
     // 가격이 버튼에 드러난다.
     expect(find.text('1회 · 200G'), findsOneWidget);
-    expect(find.text('10연차 · 1800G'), findsOneWidget);
+    expect(find.text('10연뽑 · 1800G'), findsOneWidget);
 
     // 공식 확률을 함께 노출한다.
     expect(find.text('공식 확률'), findsOneWidget);
@@ -73,13 +73,13 @@ void main() {
     expect(find.text('99.00%'), findsOneWidget);
   });
 
-  testWidgets('10연차를 뽑으면 결과 10장과 누적이 갱신된다', (tester) async {
+  testWidgets('10연뽑를 뽑으면 결과 10장과 누적이 갱신된다', (tester) async {
     await tester.pumpWidget(
       MaterialApp(home: CratesScreen(repository: _FakeCratesRepository())),
     );
     await _pumpReveals(tester);
 
-    await tester.tap(find.text('10연차 · 1800G'));
+    await tester.tap(find.text('10연뽑 · 1800G'));
     await _pumpReveals(tester);
 
     expect(find.text('결과'), findsOneWidget);

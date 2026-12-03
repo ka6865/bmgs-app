@@ -8,14 +8,23 @@ import '../../../core/widgets/bgms_card.dart';
 import '../../../core/widgets/phase_strip.dart';
 import '../../maps/map_models.dart';
 import '../player_stats_models.dart';
+import '../weapon_mastery_models.dart';
 import 'tier_style.dart';
 
 /// 매치 한 건을 고도화된 모던 카드 형태로 보여주는 위젯.
 class MatchCard extends StatelessWidget {
-  const MatchCard({super.key, required this.match, required this.profile});
+  const MatchCard({
+    super.key,
+    required this.match,
+    required this.profile,
+    this.repeatKillerOrdinal,
+  });
 
   final MatchSummary match;
   final PlayerStatsProfile profile;
+
+  /// 목록 안에서 같은 상대에게 몇 번째 사망인지. 2 이상일 때만 넘긴다.
+  final int? repeatKillerOrdinal;
 
   String _formatElapsedTime(DateTime? dateTime) {
     if (dateTime == null) return '경기 시간 확인 전';
@@ -61,10 +70,18 @@ class MatchCard extends StatelessWidget {
     return [
       rank == null ? '순위 정보 없음' : (rank == 1 ? '치킨' : '$rank위'),
       bgmsMapDisplayName(match.mapName),
+      match.queue.label,
       _modeLabel,
       '${match.kills ?? '정보 없음'}킬',
       '딜량 ${match.damage?.toStringAsFixed(0) ?? '정보 없음'}',
       _formatElapsedTime(match.createdAt),
+      if (match.death case final death?)
+        [
+          '${death.clock}에 사망',
+          if (death.killer != null) '${death.killer}에게',
+          death.typeLabel,
+          if (repeatKillerOrdinal != null) '같은 상대 $repeatKillerOrdinal번째',
+        ].join(' '),
     ].join(', ');
   }
 
@@ -148,6 +165,8 @@ class MatchCard extends StatelessWidget {
                           const SizedBox(height: 4),
                           Row(
                             children: [
+                              _QueueBadge(queue: match.queue),
+                              const SizedBox(width: 6),
                               Flexible(
                                 child: Text(
                                   _modeLabel,
@@ -193,6 +212,13 @@ class MatchCard extends StatelessWidget {
                             deathPhase: match.deathPhase,
                             rank: match.rank,
                           ),
+                          if (match.death case final death?) ...[
+                            const SizedBox(height: 6),
+                            _DeathLine(
+                              death: death,
+                              repeatOrdinal: repeatKillerOrdinal,
+                            ),
+                          ],
                           if (stackStats) ...[
                             const SizedBox(height: 8),
                             FittedBox(
@@ -355,6 +381,105 @@ class _DotSeparator extends StatelessWidget {
         style: Theme.of(
           context,
         ).textTheme.labelSmall?.copyWith(color: BgmsColors.textMuted),
+      ),
+    );
+  }
+}
+
+/// 웹 CompactMatchRow의 사망 한 줄: 시각 · 상대 (무기) · 유형 · 반복 순번.
+class _DeathLine extends StatelessWidget {
+  const _DeathLine({required this.death, this.repeatOrdinal});
+
+  final MatchDeath death;
+  final int? repeatOrdinal;
+
+  @override
+  Widget build(BuildContext context) {
+    final killer = death.killer;
+    final weapon = death.weapon == null ? null : pubgWeaponName(death.weapon!);
+    final style = Theme.of(context).textTheme.labelSmall?.copyWith(
+      color: BgmsColors.textSecondary,
+      letterSpacing: 0,
+    );
+    // 1줄: 사망 시각 · 상대 (무기) / 2줄: 사망 유형 · 반복 순번. 줄 중간에서 끊기지 않게 나눈다.
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text.rich(
+          TextSpan(
+            children: [
+              TextSpan(
+                text: '사망 ${death.clock}',
+                style: const TextStyle(color: BgmsColors.danger),
+              ),
+              if (killer != null) ...[
+                const TextSpan(text: ' · '),
+                TextSpan(
+                  text: death.killerIsBot ? '$killer (봇)' : killer,
+                  style: const TextStyle(
+                    color: BgmsColors.textPrimary,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                if (weapon != null) TextSpan(text: ' ($weapon)'),
+              ],
+            ],
+          ),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: style,
+        ),
+        const SizedBox(height: 2),
+        Text.rich(
+          TextSpan(
+            children: [
+              TextSpan(text: death.typeLabel),
+              if (repeatOrdinal != null)
+                TextSpan(
+                  text: ' · 같은 상대 $repeatOrdinal번째',
+                  style: const TextStyle(
+                    color: BgmsColors.danger,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+            ],
+          ),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: style,
+        ),
+      ],
+    );
+  }
+}
+
+/// 일반전·경쟁전·캐주얼 구분 배지. 경쟁전만 골드, 캐주얼은 보라(웹과 같은 구분).
+class _QueueBadge extends StatelessWidget {
+  const _QueueBadge({required this.queue});
+
+  final MatchQueue queue;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = switch (queue) {
+      MatchQueue.ranked => BgmsColors.accent,
+      MatchQueue.casual => const Color(0xFFC4A1FF),
+      _ => BgmsColors.textSecondary,
+    };
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      decoration: BgmsShape.box(
+        color: color.withValues(alpha: 0.12),
+        side: BorderSide(color: color.withValues(alpha: 0.4)),
+        size: BgmsShape.cutSmall,
+      ),
+      child: Text(
+        queue.label,
+        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+          color: color,
+          fontWeight: FontWeight.w800,
+          letterSpacing: 0,
+        ),
       ),
     );
   }

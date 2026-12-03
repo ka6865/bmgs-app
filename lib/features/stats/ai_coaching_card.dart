@@ -423,32 +423,15 @@ class _GradeBadge extends StatelessWidget {
 
 /// 왼쪽 골드 선으로 AI 해석 문장을 지표와 구분한다.
 class _Quote extends StatelessWidget {
-  const _Quote({required this.child, this.label});
+  const _Quote({required this.child});
   final Widget child;
-  final String? label;
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
-    decoration: const BoxDecoration(
-      color: BgmsColors.elevated,
-      border: Border(left: BorderSide(color: BgmsColors.accent, width: 3)),
-    ),
+    decoration: BgmsShape.box(color: BgmsColors.elevated),
     child: Padding(
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (label != null)
-            Text(
-              label!,
-              style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                color: BgmsColors.accent,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-          child,
-        ],
-      ),
+      child: child,
     ),
   );
 }
@@ -522,8 +505,14 @@ class _FactCard extends StatelessWidget {
       if (card.matchType.isNotEmpty) _matchTypeLabel(card.matchType),
       '${card.matchCount}경기',
     ].join(' · ');
+    final winner = card.winner;
+    final verdict = switch (winner) {
+      'kind' => '착한맛 승',
+      'spicy' => '매운맛 승',
+      'draw' => '장단점 함께',
+      _ => null,
+    };
     final details = [
-      if (card.spicyOpinion.isNotEmpty) ('다른 관점', card.spicyOpinion),
       if (card.reason.isNotEmpty) ('근거 해석', card.reason),
       if (card.evaluation.isNotEmpty) ('평가', card.evaluation),
     ];
@@ -552,6 +541,18 @@ class _FactCard extends StatelessWidget {
                   ),
                 ),
               ),
+              if (verdict != null)
+                Text(
+                  verdict,
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: switch (winner) {
+                      'kind' => _Coach.kind.color,
+                      'spicy' => _Coach.spicy.color,
+                      _ => BgmsColors.accent,
+                    },
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
             ],
           ),
           if (card.question.isNotEmpty)
@@ -589,7 +590,46 @@ class _FactCard extends StatelessWidget {
           const SizedBox(height: 10),
           if (card.analysisReady) ...[
             if (card.kindOpinion.isNotEmpty)
-              _Quote(label: '코치 의견', child: Text(card.kindOpinion)),
+              _CoachBubble(
+                coach: _Coach.kind,
+                won: winner == 'kind',
+                text: card.kindOpinion,
+              ),
+            if (card.spicyOpinion.isNotEmpty) ...[
+              _CoachBubble(
+                coach: _Coach.spicy,
+                won: winner == 'spicy',
+                text: card.spicyOpinion,
+              ),
+            ],
+            if (card.sceneText.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text.rich(
+                  TextSpan(
+                    children: [
+                      const TextSpan(
+                        text: '장면 근거  ',
+                        style: TextStyle(
+                          color: BgmsColors.textPrimary,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      TextSpan(text: card.sceneText),
+                    ],
+                  ),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: BgmsColors.textSecondary,
+                  ),
+                ),
+              ),
+            if (card.counterOpinion.isNotEmpty) ...[
+              _CoachBubble(
+                coach: _Coach.kind,
+                reply: true,
+                text: card.counterOpinion,
+              ),
+            ],
             if (details.isNotEmpty)
               Theme(
                 data: theme.copyWith(dividerColor: Colors.transparent),
@@ -685,7 +725,7 @@ class _EvidenceTile extends StatelessWidget {
                 style: BgmsText.number(
                   24,
                   color: hasBar
-                      ? (better ? BgmsColors.top10 : BgmsColors.knock)
+                      ? (better ? BgmsColors.success : BgmsColors.knock)
                       : BgmsColors.textPrimary,
                 ),
               ),
@@ -697,7 +737,7 @@ class _EvidenceTile extends StatelessWidget {
                 child: LinearProgressIndicator(
                   value: (mine / (benchmark * 2)).clamp(0, 1),
                   minHeight: 4,
-                  color: better ? BgmsColors.top10 : BgmsColors.knock,
+                  color: better ? BgmsColors.success : BgmsColors.knock,
                   backgroundColor: BgmsColors.border,
                 ),
               ),
@@ -719,6 +759,84 @@ class _EvidenceTile extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// 두 코치를 대화처럼 구분한다: 착한맛은 왼쪽·초록, 매운맛은 오른쪽·빨강(웹과 같은 색).
+enum _Coach {
+  kind('착한맛 코치', Icons.shield_outlined, BgmsColors.success),
+  spicy('매운맛 코치', Icons.local_fire_department_outlined, BgmsColors.danger);
+
+  const _Coach(this.label, this.icon, this.color);
+  final String label;
+  final IconData icon;
+  final Color color;
+}
+
+class _CoachBubble extends StatelessWidget {
+  const _CoachBubble({
+    required this.coach,
+    required this.text,
+    this.won = false,
+    this.reply = false,
+  });
+
+  final _Coach coach;
+  final String text;
+  final bool won;
+
+  /// 매운맛 반박에 대한 재반박. 왼쪽에서 한 칸 들여 답글처럼 보인다.
+  final bool reply;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isSpicy = coach == _Coach.spicy;
+    final label = [coach.label, if (reply) '재반박', if (won) '승'].join(' · ');
+    final bubble = Container(
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+      decoration: BgmsShape.box(
+        color: coach.color.withValues(alpha: 0.08),
+        side: BorderSide(
+          color: coach.color.withValues(alpha: won ? 0.9 : 0.35),
+          width: won ? 1.5 : 1,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(coach.icon, size: 15, color: coach.color),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(
+                  label,
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: coach.color,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(text, style: theme.textTheme.bodyMedium?.copyWith(height: 1.45)),
+        ],
+      ),
+    );
+    return Padding(
+      padding: EdgeInsets.only(
+        top: 8,
+        left: isSpicy ? 28 : (reply ? 20 : 0),
+        right: isSpicy ? 0 : 28,
+      ),
+      child: Align(
+        alignment: isSpicy ? Alignment.centerRight : Alignment.centerLeft,
+        child: bubble,
       ),
     );
   }

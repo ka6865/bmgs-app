@@ -104,4 +104,39 @@ void main() {
     expect(m416.single.points.single.share, 40);
     expect(metaTrendLines({'dailyWeaponTrend': 'bad'}), isEmpty);
   });
+
+  test('패치 전후 증감은 비교할 수 있을 때만 부호와 단위를 붙인다', () {
+    Map<String, Object> period({
+      int matches = 100,
+      double pick = 10,
+      double damage = 200,
+      bool burst = true,
+      double hits = 3,
+    }) => {
+      'match_count': matches,
+      'active_pick_count': pick > 0 ? 5 : 0,
+      'pick_share': pick,
+      'avg_damage': damage,
+      'kill_efficiency': 1.5,
+      'burst_available': burst,
+      'sustained_hits': hits,
+    };
+    expect(
+      metaDelta(period(pick: 10), period(pick: 12.34), 'pick_share'),
+      '+2.3%p',
+    );
+    expect(
+      metaDelta(period(damage: 250), period(damage: 200), 'avg_damage'),
+      '-50',
+    );
+    expect(metaDelta(period(), period(), 'kill_efficiency'), '변동 없음');
+    expect(
+      metaDelta(period(hits: 3), period(hits: 3.5), 'sustained_hits'),
+      '+0.50발',
+    );
+    // 표본 부족·미사용 구간은 비교하지 않는다.
+    expect(metaDelta(period(burst: false), period(), 'sustained_hits'), isNull);
+    expect(metaDelta(period(pick: 0), period(), 'avg_damage'), isNull);
+    expect(metaDelta(period(matches: 0), period(), 'pick_share'), isNull);
+  });
 }

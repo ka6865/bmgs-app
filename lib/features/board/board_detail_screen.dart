@@ -428,8 +428,7 @@ class _BoardDetailScreenState extends State<BoardDetailScreen> {
               ...post.imageUrls.map(
                 (url) => Padding(
                   padding: const EdgeInsets.only(bottom: 10),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
+                  child: BgmsShape.clip(
                     child: Image(
                       image: cachedImageProvider(url),
                       fit: BoxFit.cover,
@@ -454,8 +453,7 @@ class _BoardDetailScreenState extends State<BoardDetailScreen> {
               ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
             ),
             const SizedBox(height: 10),
-            if (_commentPage == null)
-              const Text('현재 서버는 오래된 댓글부터 최대 50개를 제공합니다.'),
+            if (_commentPage == null) const Text('댓글은 오래된 순으로 50개까지 보입니다.'),
             if (_commentPage == null && post.commentsMayBeTruncated)
               const Text('댓글 페이지를 불러오지 못해 일부 댓글만 표시됩니다.'),
             if (_commentsError != null)
@@ -645,11 +643,7 @@ class _CommentLoginNotice extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
-      decoration: BoxDecoration(
-        color: BgmsColors.surface,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: BgmsColors.border),
-      ),
+      decoration: BgmsShape.box(),
       child: Row(
         children: [
           const Icon(Icons.lock_outline, size: 18, color: BgmsColors.textMuted),

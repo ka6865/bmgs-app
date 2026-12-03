@@ -74,4 +74,35 @@ void main() {
     expect(find.text('평균 화력'), findsOneWidget);
     expect(find.text('240'), findsOneWidget);
   });
+
+  test('판정은 비교 가능하고 해석이 끝난 카드에서만 쓴다', () {
+    Map<String, dynamic> card(String dataStatus, String analysisStatus) => {
+      'topicId': 'duel',
+      'topic': '1:1 결정력',
+      'context': {'gameMode': 'squad', 'matchType': 'official'},
+      'evidenceIds': <String>[],
+      'evidence': <Map<String, dynamic>>[],
+      'dataStatus': dataStatus,
+      'analysisStatus': analysisStatus,
+      'winner': 'spicy',
+      'counterOpinion': ' 그래도 마무리는 좋았어요 ',
+      'scene': {'matchId': 'm1', 'clock': '12:30', 'text': '최근 2번째 에란겔 5위'},
+    };
+    final ready = AiCoachingFactCard.parseList([
+      card('comparable', 'ready'),
+    ]).single;
+    expect(ready.winner, 'spicy');
+    expect(ready.counterOpinion, '그래도 마무리는 좋았어요');
+    expect(ready.sceneText, '최근 2번째 에란겔 5위');
+    expect(
+      AiCoachingFactCard.parseList([card('user_only', 'ready')]).single.winner,
+      isNull,
+    );
+    expect(
+      AiCoachingFactCard.parseList([
+        card('comparable', 'pending'),
+      ]).single.winner,
+      isNull,
+    );
+  });
 }

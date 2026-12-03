@@ -68,8 +68,8 @@ class _HomeRankingSectionState extends State<HomeRankingSection> {
                     style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
                   trailing: Text(
-                    '${entry.value.toStringAsFixed(0)} 딜',
-                    style: BgmsText.number(18, color: BgmsColors.accent),
+                    '${BgmsText.count(entry.value)} 딜',
+                    style: BgmsText.number(18),
                   ),
                 ),
             ],

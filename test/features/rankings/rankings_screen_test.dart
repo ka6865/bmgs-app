@@ -109,11 +109,10 @@ void main() {
     expect(find.text('BGMS 최고 경기'), findsOneWidget);
     expect(find.text('92.5 점'), findsOneWidget);
     expect(find.text('Master'), findsOneWidget);
-    expect(find.text('에란겔 · squad-fpp'), findsOneWidget);
+    expect(find.text('에란겔 · 스쿼드(1인칭) · 9딜'), findsOneWidget);
     expect(find.textContaining('2026-10-01'), findsNothing);
     expect(find.text('4경기'), findsNothing);
-    expect(find.text('9 딜'), findsOneWidget);
-    expect(find.textContaining('PUBG 시즌 RP'), findsOneWidget);
+    expect(find.textContaining('시즌 RP'), findsOneWidget);
   });
 
   testWidgets('필터를 고르면 쿼리에 반영하고 초기화 버튼이 나온다', (tester) async {
@@ -162,5 +161,12 @@ void main() {
 
     expect(adapter.requestedPaths.length, greaterThan(requestsBefore));
     expect(find.text('alpha'), findsOneWidget);
+  });
+
+  test('랭킹 모드에 시점을 괄호로 붙인다', () {
+    expect(rankingModeLabel('스쿼드'), '스쿼드(3인칭)');
+    expect(rankingModeLabel('스쿼드 FPP'), '스쿼드(1인칭)');
+    expect(rankingModeLabel('duo-fpp'), '듀오(1인칭)');
+    expect(rankingModeLabel('solo'), '솔로(3인칭)');
   });
 }

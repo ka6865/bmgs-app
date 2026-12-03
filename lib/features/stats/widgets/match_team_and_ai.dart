@@ -127,9 +127,13 @@ class MatchAiSection extends StatefulWidget {
 class _MatchAiSectionState extends State<MatchAiSection> {
   late final _repository = widget.repository ?? MatchAiRepository();
   bool _spicy = true;
+
+  /// 마지막으로 요청한 맛. 결과가 나온 뒤에는 맛을 바꿨을 때만 다시 요청할 수 있다.
+  bool? _ranSpicy;
   Future<MatchAiResult>? _future;
 
   void _run() {
+    _ranSpicy = _spicy;
     final result = _repository.analyze(
       matchId: widget.matchId,
       nickname: widget.nickname,
@@ -220,12 +224,19 @@ class _MatchAiSectionState extends State<MatchAiSection> {
                   ],
                 );
               }
+              // 같은 맛으로 다시 요청하면 같은 결과가 나오므로, 성공 뒤에는 맛을 바꿨을 때만 버튼을 보인다.
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   _MatchAiResultView(result: snapshot.data!),
-                  const SizedBox(height: 8),
-                  button,
+                  if (_spicy != _ranSpicy) ...[
+                    const SizedBox(height: 8),
+                    FilledButton.icon(
+                      onPressed: _run,
+                      icon: const Icon(Icons.auto_awesome),
+                      label: Text(_spicy ? '매운맛으로 분석' : '순한맛으로 분석'),
+                    ),
+                  ],
                 ],
               );
             },

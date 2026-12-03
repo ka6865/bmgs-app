@@ -110,7 +110,7 @@ class _HotdropScreenState extends State<HotdropScreen> {
                   child: InteractiveViewer(
                     transformationController: _controller,
                     minScale: 1,
-                    maxScale: 6,
+                    maxScale: mapMaxScale,
                     child: Stack(
                       children: [
                         Positioned.fill(

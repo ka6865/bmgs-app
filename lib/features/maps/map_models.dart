@@ -86,7 +86,8 @@ class MapMarker {
       label: json['label']?.toString() ?? json['name']?.toString() ?? '마커',
       layer: json['layer']?.toString() ?? json['type']?.toString() ?? 'default',
       x: x,
-      y: y,
+      // 서버 y는 웹 Leaflet CRS.Simple 기준(북쪽이 1)이다. 화면은 위가 0이므로 뒤집는다(핫드랍과 같은 규칙).
+      y: 1 - y,
       source: MapMarkerSource.api,
     );
   }

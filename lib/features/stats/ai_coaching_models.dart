@@ -69,7 +69,7 @@ class AiCoachingSummary {
     return const AiCoachingSummary(
       status: AiCoachingStatus.costRestricted,
       title: 'AI 코칭 사용 제한',
-      summary: '서버의 사용량 또는 비용 제한으로 AI 코칭 요청을 완료하지 못했습니다.',
+      summary: '지금은 AI 코칭 요청이 많습니다. 잠시 후 다시 시도해 주세요.',
       grade: null,
       strengths: [],
       weaknesses: [],
@@ -370,6 +370,25 @@ class AiCoachingFactCard {
   String get spicyOpinion => json['spicyOpinion']?.toString() ?? '';
   String get reason => json['reason']?.toString() ?? '';
   String get evaluation => json['evaluation']?.toString() ?? '';
+
+  /// 매운맛 반박에 대한 착한맛 코치의 재반박. 이전 캐시·판정 없는 카드에는 없다.
+  String get counterOpinion => json['counterOpinion']?.toString().trim() ?? '';
+
+  /// 서버가 기록에서 고른 경기 장면 근거 문장. 없으면 빈 문자열이다.
+  String get sceneText {
+    final scene = json['scene'];
+    return scene is Map ? scene['text']?.toString().trim() ?? '' : '';
+  }
+
+  /// 웹과 같은 조건(비교 가능 + 해석 완료)에서만 판정을 쓴다. 그 외에는 null.
+  String? get winner {
+    final value = json['winner'];
+    if (json['dataStatus'] != 'comparable' || !analysisReady) return null;
+    return const {'kind', 'spicy', 'draw'}.contains(value)
+        ? value as String
+        : null;
+  }
+
   List<AiCoachingEvidence> get evidence => (json['evidence'] as List)
       .whereType<Map>()
       .map((row) => AiCoachingEvidence(row))

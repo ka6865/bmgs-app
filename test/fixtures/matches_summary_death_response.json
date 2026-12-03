@@ -1,0 +1,687 @@
+{
+ "summaries": [
+  {
+   "matchId": "153cf21f-50b9-413e-b3c5-fc2d68c91ccc",
+   "stats": {
+    "winPlace": 10,
+    "kills": 0,
+    "damageDealt": 25.380001,
+    "DBNOs": 0,
+    "name": "KangHeeSung_"
+   },
+   "mapName": "태이고",
+   "mapId": "erangel",
+   "createdAt": "2026-12-02T14:27:54Z",
+   "gameMode": "squad",
+   "matchType": "official",
+   "teammateNames": [
+    "MiaeQ_Q",
+    "da_young_m",
+    "ckadmfdls__"
+   ],
+   "death": {
+    "type": "thirdParty",
+    "cause": "gun",
+    "phase": 5,
+    "killer": "Koqi973hotu",
+    "timeMs": 1145917,
+    "weapon": "WeapUMP_C",
+    "openedBy": "them",
+    "distanceM": 19,
+    "inVehicle": true,
+    "killerIsBot": false,
+    "knockedAtMs": 595193,
+    "killerTeamId": 2,
+    "nearestTeammateM": null,
+    "movedBeforeFightM": 513,
+    "teamsInLastMinute": 3
+   },
+   "summarySource": "processed_match_telemetry",
+   "isSummary": true,
+   "deathPhase": 5,
+   "totalTeams": 27
+  },
+  {
+   "matchId": "1a693d97-129c-402f-b011-f18fef5f2da4",
+   "stats": {
+    "winPlace": 26,
+    "kills": 2,
+    "damageDealt": 155.2,
+    "DBNOs": 1,
+    "name": "KangHeeSung_"
+   },
+   "mapName": "에란겔",
+   "mapId": "erangel",
+   "createdAt": "2026-11-29T14:06:03Z",
+   "gameMode": "duo",
+   "matchType": "competitive",
+   "teammateNames": [
+    "MiaeQ_Q"
+   ],
+   "death": {
+    "type": "ambushed",
+    "cause": "gun",
+    "phase": 1,
+    "killer": "Mn4byuzr",
+    "timeMs": 331094,
+    "weapon": "WeapSKS_C",
+    "openedBy": "them",
+    "distanceM": 132,
+    "inVehicle": false,
+    "killerIsBot": false,
+    "knockedAtMs": null,
+    "killerTeamId": 31,
+    "nearestTeammateM": null,
+    "movedBeforeFightM": 79,
+    "teamsInLastMinute": 1
+   },
+   "summarySource": "processed_match_telemetry",
+   "isSummary": true,
+   "deathPhase": 1,
+   "totalTeams": 32
+  },
+  {
+   "matchId": "1eca7a0e-c8bb-4609-89b8-4f7a5960c7ba",
+   "stats": {
+    "winPlace": 13,
+    "kills": 0,
+    "damageDealt": 0,
+    "DBNOs": 0,
+    "name": "KangHeeSung_"
+   },
+   "mapName": "태이고",
+   "mapId": "erangel",
+   "createdAt": "2026-12-02T16:01:54Z",
+   "gameMode": "squad",
+   "matchType": "official",
+   "teammateNames": [
+    "ckadmfdls__",
+    "da_young_m",
+    "MiaeQ_Q"
+   ],
+   "death": {
+    "type": "thirdParty",
+    "cause": "gun",
+    "phase": 0,
+    "killer": "diedie3194",
+    "timeMs": 78875,
+    "weapon": "WeapAK47_C",
+    "openedBy": "us",
+    "distanceM": 4,
+    "inVehicle": false,
+    "killerIsBot": false,
+    "knockedAtMs": 76629,
+    "killerTeamId": 20,
+    "nearestTeammateM": 37,
+    "movedBeforeFightM": 142,
+    "teamsInLastMinute": 2
+   },
+   "summarySource": "processed_match_telemetry",
+   "isSummary": true,
+   "deathPhase": 0,
+   "totalTeams": 26
+  },
+  {
+   "matchId": "27c99493-e6c3-4283-a899-17200e79e1ba",
+   "stats": {
+    "winPlace": 7,
+    "kills": 1,
+    "damageDealt": 232.25977,
+    "DBNOs": 0,
+    "name": "KangHeeSung_"
+   },
+   "mapName": "태이고",
+   "mapId": "erangel",
+   "createdAt": "2026-12-02T15:07:16Z",
+   "gameMode": "squad",
+   "matchType": "official",
+   "teammateNames": [
+    "ckadmfdls__",
+    "da_young_m",
+    "MiaeQ_Q"
+   ],
+   "death": {
+    "type": "outfought",
+    "cause": "gun",
+    "phase": 5,
+    "killer": "IJHUHGHYUGUY",
+    "timeMs": 1235081,
+    "weapon": "WeapM24_C",
+    "openedBy": "us",
+    "distanceM": 52,
+    "inVehicle": false,
+    "killerIsBot": false,
+    "knockedAtMs": 1209501,
+    "killerTeamId": 6,
+    "nearestTeammateM": 5,
+    "movedBeforeFightM": 52,
+    "teamsInLastMinute": 1
+   },
+   "summarySource": "processed_match_telemetry",
+   "isSummary": true,
+   "deathPhase": 5,
+   "totalTeams": 28
+  },
+  {
+   "matchId": "360e85fb-254a-4137-af1c-15c68ababf6f",
+   "stats": {
+    "winPlace": 15,
+    "kills": 2,
+    "damageDealt": 200,
+    "DBNOs": 2,
+    "name": "KangHeeSung_"
+   },
+   "mapName": "태이고",
+   "mapId": "erangel",
+   "createdAt": "2026-12-02T14:20:36Z",
+   "gameMode": "squad",
+   "matchType": "official",
+   "teammateNames": [
+    "MiaeQ_Q",
+    "ckadmfdls__",
+    "da_young_m"
+   ],
+   "death": {
+    "type": "ambushed",
+    "cause": "gun",
+    "phase": 1,
+    "killer": "Lunlee_",
+    "timeMs": 340973,
+    "weapon": "WeapACE32_C",
+    "openedBy": "them",
+    "distanceM": 48,
+    "inVehicle": false,
+    "killerIsBot": false,
+    "knockedAtMs": null,
+    "killerTeamId": 16,
+    "nearestTeammateM": null,
+    "movedBeforeFightM": 50,
+    "teamsInLastMinute": 1
+   },
+   "summarySource": "processed_match_telemetry",
+   "isSummary": true,
+   "deathPhase": 1,
+   "totalTeams": 28
+  },
+  {
+   "matchId": "3e266ebb-a49e-4f59-b6f5-af19152f1b30",
+   "stats": {
+    "winPlace": 11,
+    "kills": 0,
+    "damageDealt": 186.55998,
+    "DBNOs": 1,
+    "name": "KangHeeSung_"
+   },
+   "mapName": "태이고",
+   "mapId": "erangel",
+   "createdAt": "2026-12-02T15:48:11Z",
+   "gameMode": "squad",
+   "matchType": "official",
+   "teammateNames": [
+    "ckadmfdls__",
+    "MiaeQ_Q",
+    "da_young_m"
+   ],
+   "death": {
+    "type": "outfought",
+    "cause": "gun",
+    "phase": 1,
+    "killer": "ASSOS08",
+    "timeMs": 557616,
+    "weapon": "WeapAUG_C",
+    "openedBy": "us",
+    "distanceM": 32,
+    "inVehicle": false,
+    "killerIsBot": false,
+    "knockedAtMs": 526650,
+    "killerTeamId": 26,
+    "nearestTeammateM": 92,
+    "movedBeforeFightM": 7,
+    "teamsInLastMinute": 1
+   },
+   "summarySource": "processed_match_telemetry",
+   "isSummary": true,
+   "deathPhase": 1,
+   "totalTeams": 26
+  },
+  {
+   "matchId": "3f8acbc2-2825-49f8-9329-2e02853ae1e6",
+   "stats": {
+    "winPlace": 10,
+    "kills": 0,
+    "damageDealt": 18.662033,
+    "DBNOs": 0,
+    "name": "KangHeeSung_"
+   },
+   "mapName": "태이고",
+   "mapId": "erangel",
+   "createdAt": "2026-12-02T15:30:37Z",
+   "gameMode": "squad",
+   "matchType": "official",
+   "teammateNames": [
+    "ckadmfdls__",
+    "MiaeQ_Q",
+    "da_young_m"
+   ],
+   "death": {
+    "type": "bledOut",
+    "cause": "gun",
+    "phase": 2,
+    "killer": "DBL_kele",
+    "timeMs": 768565,
+    "weapon": "WeapAUG_C",
+    "openedBy": "them",
+    "distanceM": 101,
+    "inVehicle": false,
+    "killerIsBot": false,
+    "knockedAtMs": 750123,
+    "killerTeamId": 9,
+    "nearestTeammateM": 15,
+    "movedBeforeFightM": 52,
+    "teamsInLastMinute": 1
+   },
+   "summarySource": "processed_match_telemetry",
+   "isSummary": true,
+   "deathPhase": 2,
+   "totalTeams": 26
+  },
+  {
+   "matchId": "4c42b255-51e7-4e53-a1e0-92fc595173c9",
+   "stats": {
+    "winPlace": 6,
+    "kills": 3,
+    "damageDealt": 349.46796,
+    "DBNOs": 2,
+    "name": "KangHeeSung_"
+   },
+   "mapName": "태이고",
+   "mapId": "erangel",
+   "createdAt": "2026-12-02T16:30:32Z",
+   "gameMode": "squad",
+   "matchType": "official",
+   "teammateNames": [
+    "MiaeQ_Q",
+    "da_young_m",
+    "ckadmfdls__"
+   ],
+   "death": {
+    "type": "thirdParty",
+    "cause": "gun",
+    "phase": 5,
+    "killer": "oyshuaib",
+    "timeMs": 1298363,
+    "weapon": "WeapACE32_C",
+    "openedBy": "them",
+    "distanceM": 55,
+    "inVehicle": false,
+    "killerIsBot": false,
+    "knockedAtMs": null,
+    "killerTeamId": 26,
+    "nearestTeammateM": null,
+    "movedBeforeFightM": 73,
+    "teamsInLastMinute": 2
+   },
+   "summarySource": "processed_match_telemetry",
+   "isSummary": true,
+   "deathPhase": 5,
+   "totalTeams": 27
+  },
+  {
+   "matchId": "51de7fe4-45dd-487e-858d-20990fe02aa3",
+   "stats": {
+    "winPlace": 7,
+    "kills": 0,
+    "damageDealt": 139.02417,
+    "DBNOs": 0,
+    "name": "KangHeeSung_"
+   },
+   "mapName": "태이고",
+   "mapId": "erangel",
+   "createdAt": "2026-11-29T13:41:05Z",
+   "gameMode": "duo",
+   "matchType": "competitive",
+   "teammateNames": [
+    "MiaeQ_Q"
+   ],
+   "death": {
+    "type": "thirdParty",
+    "cause": "gun",
+    "phase": 6,
+    "killer": "HaoziJJ23cm",
+    "timeMs": 1359160,
+    "weapon": "WeapM16A4_C",
+    "openedBy": "them",
+    "distanceM": 50,
+    "inVehicle": false,
+    "killerIsBot": false,
+    "knockedAtMs": null,
+    "killerTeamId": 2,
+    "nearestTeammateM": null,
+    "movedBeforeFightM": 257,
+    "teamsInLastMinute": 2
+   },
+   "summarySource": "processed_match_telemetry",
+   "isSummary": true,
+   "deathPhase": 6,
+   "totalTeams": 32
+  },
+  {
+   "matchId": "58f52fed-f96a-40d2-b024-3e075b6c34f5",
+   "stats": {
+    "winPlace": 10,
+    "kills": 3,
+    "damageDealt": 454.5494,
+    "DBNOs": 5,
+    "name": "KangHeeSung_"
+   },
+   "mapName": "태이고",
+   "mapId": "erangel",
+   "createdAt": "2026-12-02T16:10:33Z",
+   "gameMode": "squad",
+   "matchType": "official",
+   "teammateNames": [
+    "da_young_m",
+    "ckadmfdls__",
+    "MiaeQ_Q"
+   ],
+   "death": {
+    "type": "outfought",
+    "cause": "gun",
+    "phase": 4,
+    "killer": "Mine_ri",
+    "timeMs": 1083237,
+    "weapon": "WeapThompson_C",
+    "openedBy": "them",
+    "distanceM": 5,
+    "inVehicle": false,
+    "killerIsBot": false,
+    "knockedAtMs": null,
+    "killerTeamId": 8,
+    "nearestTeammateM": null,
+    "movedBeforeFightM": 33,
+    "teamsInLastMinute": 1
+   },
+   "summarySource": "processed_match_telemetry",
+   "isSummary": true,
+   "deathPhase": 4,
+   "totalTeams": 27
+  },
+  {
+   "matchId": "a3a27f50-b67e-484e-8653-8b7a9c244c8b",
+   "stats": {
+    "winPlace": 11,
+    "kills": 3,
+    "damageDealt": 266.79724,
+    "DBNOs": 2,
+    "name": "KangHeeSung_"
+   },
+   "mapName": "태이고",
+   "mapId": "erangel",
+   "createdAt": "2026-12-02T14:49:29Z",
+   "gameMode": "squad",
+   "matchType": "official",
+   "teammateNames": [
+    "ckadmfdls__",
+    "da_young_m",
+    "MiaeQ_Q"
+   ],
+   "death": {
+    "type": "thirdParty",
+    "cause": "gun",
+    "phase": 3,
+    "killer": "HughZ666",
+    "timeMs": 959857,
+    "weapon": "WeapM249_C",
+    "openedBy": "us",
+    "distanceM": 10,
+    "inVehicle": false,
+    "killerIsBot": false,
+    "knockedAtMs": 741269,
+    "killerTeamId": 23,
+    "nearestTeammateM": null,
+    "movedBeforeFightM": 489,
+    "teamsInLastMinute": 3
+   },
+   "summarySource": "processed_match_telemetry",
+   "isSummary": true,
+   "deathPhase": 3,
+   "totalTeams": 27
+  },
+  {
+   "matchId": "d44fbb8b-5b38-4968-9d8e-40751f452c22",
+   "stats": {
+    "winPlace": 12,
+    "kills": 1,
+    "damageDealt": 346.86548,
+    "DBNOs": 2,
+    "name": "KangHeeSung_"
+   },
+   "mapName": "론도",
+   "mapId": "erangel",
+   "createdAt": "2026-11-29T14:13:36Z",
+   "gameMode": "duo",
+   "matchType": "competitive",
+   "teammateNames": [
+    "MiaeQ_Q"
+   ],
+   "death": {
+    "type": "bledOut",
+    "cause": "gun",
+    "phase": 4,
+    "killer": "bplct1366",
+    "timeMs": 951389,
+    "weapon": "WeapM24_C",
+    "openedBy": "them",
+    "distanceM": 296,
+    "inVehicle": false,
+    "killerIsBot": false,
+    "knockedAtMs": 951109,
+    "killerTeamId": 2,
+    "nearestTeammateM": 16,
+    "movedBeforeFightM": 49,
+    "teamsInLastMinute": 2
+   },
+   "summarySource": "processed_match_telemetry",
+   "isSummary": true,
+   "deathPhase": 4,
+   "totalTeams": 32
+  },
+  {
+   "matchId": "de7d7c9d-848d-41d9-9a72-6aba71a041de",
+   "stats": {
+    "winPlace": 7,
+    "kills": 5,
+    "damageDealt": 441.366,
+    "DBNOs": 3,
+    "name": "KangHeeSung_"
+   },
+   "mapName": "태이고",
+   "mapId": "erangel",
+   "createdAt": "2026-12-02T13:55:09Z",
+   "gameMode": "squad",
+   "matchType": "official",
+   "teammateNames": [
+    "MiaeQ_Q",
+    "ckadmfdls__",
+    "da_young_m"
+   ],
+   "death": {
+    "type": "thirdParty",
+    "cause": "gun",
+    "phase": 5,
+    "killer": "ZHENG-999-888",
+    "timeMs": 1227194,
+    "weapon": "WeapMP5K_C",
+    "openedBy": "them",
+    "distanceM": 41,
+    "inVehicle": true,
+    "killerIsBot": false,
+    "knockedAtMs": null,
+    "killerTeamId": 27,
+    "nearestTeammateM": null,
+    "movedBeforeFightM": 129,
+    "teamsInLastMinute": 2
+   },
+   "summarySource": "processed_match_telemetry",
+   "isSummary": true,
+   "deathPhase": 5,
+   "totalTeams": 28
+  },
+  {
+   "matchId": "88947797-6697-4ee9-8dcc-e1f92c0e268f",
+   "stats": {
+    "winPlace": 1,
+    "kills": 0,
+    "damageDealt": 0,
+    "DBNOs": 0,
+    "name": ""
+   },
+   "mapName": "Baltic_Main",
+   "mapId": "Baltic_Main",
+   "createdAt": "2026-12-02T11:32:20+00:00",
+   "gameMode": "normal-solo",
+   "matchType": "custom",
+   "summarySource": "pubg_player_matches",
+   "isSummary": true,
+   "totalTeams": 0
+  },
+  {
+   "matchId": "42a85b64-fed3-4d87-850f-e3ad4319a711",
+   "stats": {
+    "winPlace": 27,
+    "kills": 1,
+    "damageDealt": 172,
+    "DBNOs": 1,
+    "name": ""
+   },
+   "mapName": "Tiger_Main",
+   "mapId": "Tiger_Main",
+   "createdAt": "2026-12-02T13:44:39+00:00",
+   "gameMode": "squad",
+   "matchType": "official",
+   "teammateNames": [
+    "MiaeQ_Q",
+    "da_young_m",
+    "ckadmfdls__"
+   ],
+   "summarySource": "pubg_player_matches",
+   "isSummary": true,
+   "totalTeams": 0
+  },
+  {
+   "matchId": "5daa8701-cba1-48ea-93b4-5d539df33423",
+   "stats": {
+    "winPlace": 17,
+    "kills": 0,
+    "damageDealt": 100,
+    "DBNOs": 1,
+    "name": ""
+   },
+   "mapName": "Tiger_Main",
+   "mapId": "Tiger_Main",
+   "createdAt": "2026-12-02T13:31:04+00:00",
+   "gameMode": "squad",
+   "matchType": "official",
+   "teammateNames": [
+    "MiaeQ_Q",
+    "ckadmfdls__",
+    "da_young_m"
+   ],
+   "summarySource": "pubg_player_matches",
+   "isSummary": true,
+   "totalTeams": 0
+  },
+  {
+   "matchId": "5e2f8570-9477-4fd9-bae4-6a12677a054f",
+   "stats": {
+    "winPlace": 22,
+    "kills": 1,
+    "damageDealt": 230,
+    "DBNOs": 2,
+    "name": ""
+   },
+   "mapName": "Tiger_Main",
+   "mapId": "Tiger_Main",
+   "createdAt": "2026-12-02T13:39:50+00:00",
+   "gameMode": "squad",
+   "matchType": "official",
+   "teammateNames": [
+    "da_young_m",
+    "MiaeQ_Q",
+    "ckadmfdls__"
+   ],
+   "summarySource": "pubg_player_matches",
+   "isSummary": true,
+   "totalTeams": 0
+  },
+  {
+   "matchId": "e5a53a8f-360d-43aa-ba22-82e22c7459a6",
+   "stats": {
+    "winPlace": 12,
+    "kills": 5,
+    "damageDealt": 310,
+    "DBNOs": 4,
+    "name": ""
+   },
+   "mapName": "Tiger_Main",
+   "mapId": "Tiger_Main",
+   "createdAt": "2026-12-02T13:15:52+00:00",
+   "gameMode": "squad",
+   "matchType": "official",
+   "teammateNames": [
+    "ckadmfdls__",
+    "da_young_m",
+    "MiaeQ_Q"
+   ],
+   "summarySource": "pubg_player_matches",
+   "isSummary": true,
+   "totalTeams": 0
+  },
+  {
+   "matchId": "14ec4db3-4e64-45e1-80f6-061fff9686ec",
+   "stats": {
+    "winPlace": 24,
+    "kills": 0,
+    "damageDealt": 247,
+    "DBNOs": 2,
+    "name": ""
+   },
+   "mapName": "Tiger_Main",
+   "mapId": "Tiger_Main",
+   "createdAt": "2026-12-02T13:26:26+00:00",
+   "gameMode": "squad",
+   "matchType": "official",
+   "teammateNames": [
+    "ckadmfdls__",
+    "da_young_m",
+    "MiaeQ_Q"
+   ],
+   "summarySource": "pubg_player_matches",
+   "isSummary": true,
+   "totalTeams": 0
+  },
+  {
+   "matchId": "32927984-3810-48a3-9d16-e6defebbf1c4",
+   "stats": {
+    "winPlace": 21,
+    "kills": 3,
+    "damageDealt": 368,
+    "DBNOs": 3,
+    "name": ""
+   },
+   "mapName": "Tiger_Main",
+   "mapId": "Tiger_Main",
+   "createdAt": "2026-12-02T13:49:58+00:00",
+   "gameMode": "squad",
+   "matchType": "official",
+   "teammateNames": [
+    "MiaeQ_Q",
+    "ckadmfdls__",
+    "da_young_m"
+   ],
+   "summarySource": "pubg_player_matches",
+   "isSummary": true,
+   "totalTeams": 0
+  }
+ ]
+}

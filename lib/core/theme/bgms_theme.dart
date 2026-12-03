@@ -15,7 +15,8 @@ class BgmsColors {
   static const success = Color(0xFF57C785);
   static const danger = Color(0xFFE5484D);
   static const knock = Color(0xFFF08A24);
-  static const top10 = Color(0xFF57C785);
+  // 웹 전적 상위권(blue-400)과 같은 파랑. 성공 상태(success)와 분리한다.
+  static const top10 = Color(0xFF60A5FA);
   static const defeat = Color(0xFF8B958C);
   static const glassBg = Color(0xF2121513);
   static const glassBorder = border;
@@ -88,11 +89,37 @@ class BgmsShape {
     borderRadius: BorderRadius.all(Radius.circular(size)),
     side: side,
   );
+
+  /// 패널 모양 배경. BoxDecoration(borderRadius) 대신 써서 모서리를 사선으로 맞춘다.
+  static ShapeDecoration box({
+    Color color = BgmsColors.surface,
+    BorderSide side = const BorderSide(color: BgmsColors.border),
+    double size = cut,
+  }) => ShapeDecoration(
+    color: color,
+    shape: panel(side: side, size: size),
+  );
+
+  /// 잉크·클립용 테두리 없는 패널 모양.
+  static BeveledRectangleBorder ink({double size = cut}) =>
+      panel(side: BorderSide.none, size: size);
+
+  /// 이미지 등 자식 위젯을 패널 모양으로 잘라낸다.
+  static Widget clip({required Widget child, double size = cut}) => ClipPath(
+    clipper: ShapeBorderClipper(shape: ink(size: size)),
+    child: child,
+  );
 }
 
 /// 큰 숫자·지표 전용 서체. 탭룰러 숫자로 자릿수를 정렬한다.
 class BgmsText {
   const BgmsText._();
+
+  /// 정수 표기에 천 단위 쉼표를 넣는다. (3408 → 3,408)
+  static String count(num value) => value.round().toString().replaceAllMapped(
+    RegExp(r'\B(?=(\d{3})+(?!\d))'),
+    (_) => ',',
+  );
 
   static const numberFamily = 'BarlowCondensed';
 
@@ -244,6 +271,9 @@ class BgmsTheme {
         iconTheme: WidgetStatePropertyAll(
           IconThemeData(color: BgmsColors.textPrimary),
         ),
+      ),
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        shape: BgmsShape.ink(),
       ),
       listTileTheme: const ListTileThemeData(
         iconColor: BgmsColors.textSecondary,

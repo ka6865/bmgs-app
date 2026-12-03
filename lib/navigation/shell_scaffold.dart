@@ -53,6 +53,7 @@ class _ShellScaffoldState extends State<ShellScaffold> {
                 surfaceTintColor: Colors.transparent,
                 elevation: 0,
                 indicatorColor: BgmsColors.accent.withValues(alpha: 0.15),
+                indicatorShape: BgmsShape.ink(size: BgmsShape.cutSmall),
                 labelTextStyle: WidgetStateProperty.resolveWith((states) {
                   final isSelected = states.contains(WidgetState.selected);
                   return TextStyle(

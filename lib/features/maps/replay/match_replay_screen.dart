@@ -612,7 +612,7 @@ Color? _squadColorOrNull(MatchReplay replay, String name) {
 Color _fightColor(String type) => switch (type) {
   'kill' => BgmsColors.danger,
   'groggy' => BgmsColors.knock,
-  _ => BgmsColors.top10,
+  _ => BgmsColors.success,
 };
 
 IconData _vehicleIcon(ReplayVehicleKind kind) => switch (kind) {

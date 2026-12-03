@@ -98,8 +98,8 @@ class RankingBoard {
   String get displayMessage {
     if (source == RankingSource.api) {
       return query.tab == 'tier'
-          ? '최근 7일 내 BGMS 전술 분석 최고 경기 점수입니다. PUBG 시즌 RP 순위와 다릅니다.'
-          : '최근 7일 내 단일 경기 최고 기록입니다. 플레이어마다 최고 경기만 표시합니다.';
+          ? '최근 7일 BGMS 전술 분석 최고 점수 · 시즌 RP 순위와 다름'
+          : '최근 7일 단일 경기 최고 기록 · 플레이어당 1경기';
     }
     if (message.contains('비어')) {
       return '아직 이 조건에 맞는 랭킹 데이터가 없습니다. 필터를 바꾸거나 잠시 후 다시 확인해 주세요.';

@@ -110,6 +110,7 @@ class CrateTemplate {
     this.imageUrl,
     this.priceGcoin,
     this.bundlePriceGcoin,
+    this.type,
   });
 
   final String id;
@@ -121,8 +122,13 @@ class CrateTemplate {
   /// 단발 가격(G코인).
   final int? priceGcoin;
 
-  /// 10연차 묶음 가격(G코인).
+  /// 10연뽑 묶음 가격(G코인).
   final int? bundlePriceGcoin;
+
+  /// 웹 crate_templates.type. `loot_crate`(보급고 화물)는 낙하 연출을 쓴다.
+  final String? type;
+
+  bool get isLootCrate => type == 'loot_crate';
 
   /// 기본 당첨 그룹. 프라임 소포 자체도 기본 풀에 포함한다.
   List<CrateItem> get baseItems => items
@@ -160,6 +166,7 @@ class CrateTemplate {
       imageUrl: (json['image_url'] as String?)?.trim(),
       priceGcoin: _toNullableInt(json['price_gcoin']),
       bundlePriceGcoin: _toNullableInt(json['bundle_price_gcoin']),
+      type: (json['type'] as String?)?.trim(),
     );
   }
 }

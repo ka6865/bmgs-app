@@ -26,14 +26,10 @@ class PlayerSuggestionList extends StatelessWidget {
 
     return Container(
       margin: const EdgeInsets.only(top: 8),
-      decoration: BoxDecoration(
-        color: BgmsColors.surface,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: BgmsColors.border),
-      ),
+      decoration: BgmsShape.box(),
       child: Material(
         type: MaterialType.transparency,
-        borderRadius: BorderRadius.circular(8),
+        shape: BgmsShape.ink(),
         clipBehavior: Clip.antiAlias,
         child: Column(
           children: [
@@ -94,10 +90,9 @@ class _SuggestionRow extends StatelessWidget {
             const SizedBox(width: 8),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-              decoration: BoxDecoration(
+              decoration: BgmsShape.box(
                 color: BgmsColors.elevated,
-                borderRadius: BorderRadius.circular(4),
-                border: Border.all(color: BgmsColors.border),
+                size: BgmsShape.cutSmall,
               ),
               child: Text(
                 suggestion.platform,

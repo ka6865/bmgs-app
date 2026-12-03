@@ -109,7 +109,7 @@ class _HomeScreenState extends State<HomeScreen> {
       await _refreshPlayers();
     } catch (error, stackTrace) {
       AppObservability.logger.warning(
-        '홈 플레이어 저장소를 불러오지 못했습니다.',
+        '최근 검색 기록을 불러오지 못했습니다.',
         error: error,
         stackTrace: stackTrace,
         context: {'feature': 'home', 'operation': 'load_player_store'},

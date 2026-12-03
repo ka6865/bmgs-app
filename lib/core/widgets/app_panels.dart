@@ -11,12 +11,12 @@ class InkSurface extends StatelessWidget {
     super.key,
     required this.decoration,
     required this.child,
-    this.borderRadius = 8,
+    this.cut = BgmsShape.cut,
   });
 
-  final BoxDecoration decoration;
+  final Decoration decoration;
   final Widget child;
-  final double borderRadius;
+  final double cut;
 
   @override
   Widget build(BuildContext context) {
@@ -24,7 +24,7 @@ class InkSurface extends StatelessWidget {
       decoration: decoration,
       child: Material(
         type: MaterialType.transparency,
-        borderRadius: BorderRadius.circular(borderRadius),
+        shape: BgmsShape.ink(size: cut),
         clipBehavior: Clip.antiAlias,
         child: child,
       ),

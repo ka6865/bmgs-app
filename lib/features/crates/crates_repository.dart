@@ -1,6 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/config/app_config.dart';
+import '../../core/network/api_exception.dart';
 import 'crate_models.dart';
 
 /// 상자 데이터 조회 실패를 알리는 예외.
@@ -28,7 +29,7 @@ class CratesRepository {
       final response = await Supabase.instance.client
           .from('crate_templates')
           .select(
-            'id, name, description, image_url, price_gcoin, '
+            'id, name, type, description, image_url, price_gcoin, '
             'bundle_price_gcoin, '
             'crate_item_relations(id, drop_type, probability, token_count, '
             'is_prime_parcel, crate_item_assets(id, display_name, rarity, '
@@ -50,7 +51,9 @@ class CratesRepository {
     } on CratesException {
       rethrow;
     } catch (error) {
-      throw CratesException('상자 데이터를 불러오지 못했습니다. ($error)');
+      throw CratesException(
+        '상자 정보를 불러오지 못했습니다. ${ApiException.from(error).message}',
+      );
     }
   }
 }

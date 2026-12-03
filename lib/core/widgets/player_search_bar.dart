@@ -8,7 +8,7 @@ const double _controlHeight = 48;
 /// 화면 폭에 맞춰 배치하는 플레이어 검색 바.
 ///
 /// 홈과 전적 탭이 같은 위젯을 공유해 검색 UI가 중복되지 않게 한다.
-/// 좁은 화면에서는 입력과 플랫폼·실행 버튼을 두 줄로 배치한다.
+/// 플랫폼 전환·입력·검색 버튼을 한 줄 막대에 넣는다. 큰 글자에서만 플랫폼 전환이 위로 올라간다.
 class PlayerSearchBar extends StatelessWidget {
   const PlayerSearchBar({
     super.key,
@@ -37,15 +37,19 @@ class PlayerSearchBar extends StatelessWidget {
         return TextField(
           controller: controller,
           textInputAction: TextInputAction.search,
+          textAlignVertical: TextAlignVertical.center,
           enabled: !searching,
           onChanged: (_) => onTextChanged(),
           onSubmitted: (_) => onSearch(),
           decoration: InputDecoration(
             isDense: true,
-            labelText: 'PUBG 플레이어 검색',
-            hintText: 'KangHeeSung_',
-            errorText: errorText,
-            prefixIcon: const Icon(Icons.search, size: 20),
+            filled: false,
+            border: InputBorder.none,
+            enabledBorder: InputBorder.none,
+            focusedBorder: InputBorder.none,
+            disabledBorder: InputBorder.none,
+            hintText: '닉네임 검색',
+            contentPadding: const EdgeInsets.symmetric(horizontal: 4),
             suffixIcon: value.text.isEmpty || searching
                 ? null
                 : IconButton(
@@ -60,40 +64,48 @@ class PlayerSearchBar extends StatelessWidget {
         );
       },
     );
-    final controls = Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        _PlatformToggle(
-          platform: platform,
-          enabled: !searching,
-          onChanged: onPlatformChanged,
-        ),
-        const SizedBox(width: 8),
-        _SearchButton(searching: searching, onSearch: onSearch),
-      ],
+    final toggle = _PlatformToggle(
+      platform: platform,
+      enabled: !searching,
+      onChanged: onPlatformChanged,
     );
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        if (constraints.maxWidth < 520 ||
-            MediaQuery.textScalerOf(context).scale(14) > 20) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              input,
-              const SizedBox(height: 8),
-              Align(alignment: Alignment.centerRight, child: controls),
-            ],
-          );
-        }
-        return Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(child: input),
-            const SizedBox(width: 8),
-            controls,
-          ],
-        );
-      },
+    // 큰 글자 설정에서는 한 줄에 다 들어가지 않으므로 플랫폼 전환만 위로 올린다.
+    final stacked = MediaQuery.textScalerOf(context).scale(14) > 18;
+    final bar = Container(
+      height: _controlHeight + 4,
+      padding: const EdgeInsets.all(2),
+      decoration: BgmsShape.box(
+        side: BorderSide(
+          color: errorText == null ? BgmsColors.border : BgmsColors.danger,
+        ),
+      ),
+      child: Row(
+        children: [
+          if (!stacked) ...[toggle, const SizedBox(width: 8)],
+          Expanded(child: input),
+          _SearchButton(searching: searching, onSearch: onSearch),
+        ],
+      ),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (stacked) ...[
+          Align(alignment: Alignment.centerLeft, child: toggle),
+          const SizedBox(height: 8),
+        ],
+        bar,
+        if (errorText != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 6, left: 4),
+            child: Text(
+              errorText!,
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: BgmsColors.danger),
+            ),
+          ),
+      ],
     );
   }
 }
@@ -112,14 +124,10 @@ class _PlatformToggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return SizedBox(
       height: _controlHeight,
-      decoration: BoxDecoration(
-        color: BgmsColors.surface,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: BgmsColors.border),
-      ),
       child: Row(
+        mainAxisSize: MainAxisSize.min,
         children: [
           _PlatformChip(
             label: 'Steam',
@@ -164,15 +172,18 @@ class _PlatformChip extends StatelessWidget {
       label: '$label 플랫폼',
       child: InkWell(
         onTap: enabled ? () => onChanged(value) : null,
-        borderRadius: BorderRadius.circular(8),
+        customBorder: BgmsShape.ink(size: BgmsShape.cutSmall),
         child: Container(
           height: _controlHeight,
           alignment: Alignment.center,
           padding: const EdgeInsets.symmetric(horizontal: 12),
-          decoration: BoxDecoration(
-            color: selected ? BgmsColors.accent : Colors.transparent,
-            borderRadius: BorderRadius.circular(8),
-          ),
+          decoration: selected
+              ? BgmsShape.box(
+                  color: BgmsColors.accent,
+                  side: BorderSide.none,
+                  size: BgmsShape.cutSmall,
+                )
+              : null,
           child: Text(
             label,
             style: Theme.of(context).textTheme.labelMedium?.copyWith(
@@ -205,9 +216,7 @@ class _SearchButton extends StatelessWidget {
           onPressed: searching ? null : onSearch,
           style: FilledButton.styleFrom(
             padding: EdgeInsets.zero,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(8),
-            ),
+            shape: BgmsShape.ink(size: BgmsShape.cutSmall),
           ),
           child: searching
               ? const SizedBox(
@@ -215,7 +224,7 @@ class _SearchButton extends StatelessWidget {
                   height: 18,
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
-              : const Icon(Icons.arrow_forward, size: 20),
+              : const Icon(Icons.search, size: 22),
         ),
       ),
     );

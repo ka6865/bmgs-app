@@ -121,7 +121,14 @@ void main() {
     expect(repository.styles, [false]);
     expect(find.text('돌격대장'), findsOneWidget);
     expect(find.text('엄폐하세요'), findsOneWidget);
-    expect(find.text('다시 분석'), findsOneWidget);
+    // 결과가 나오면 같은 맛으로 다시 요청하는 버튼은 숨긴다.
+    expect(find.text('다시 분석'), findsNothing);
+    await tester.tap(find.text('매운맛'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('매운맛으로 분석'));
+    await tester.pumpAndSettle();
+    expect(repository.styles, [false, true]);
+    expect(find.text('매운맛으로 분석'), findsNothing);
   });
 
   testWidgets('로그인이 없으면 로그인 안내를, 분석 준비 전이면 다시 시도를 안내한다', (tester) async {

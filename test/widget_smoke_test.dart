@@ -38,13 +38,13 @@ void main() {
     await tester.pumpWidget(const BgmsApp(enableSuggestions: false));
     await tester.pumpAndSettle();
 
-    expect(find.text('PUBG 플레이어 검색'), findsOneWidget);
+    expect(find.text('닉네임 검색'), findsOneWidget);
     expect(find.text('도감'), findsWidgets);
     expect(find.text('지도'), findsWidgets);
     expect(find.text('커뮤니티'), findsWidgets);
     expect(find.byKey(const Key('home_continue_player')), findsNothing);
     expect(find.text('즐겨찾는 플레이어'), findsOneWidget);
-    expect(find.text('즐겨찾기를 추가하면 빠르게 전적을 확인할 수 있습니다.'), findsOneWidget);
+    expect(find.text('즐겨찾기한 플레이어가 여기에 표시됩니다.'), findsOneWidget);
   });
 
   testWidgets('home separates latest, favorites, and activity', (tester) async {
@@ -195,7 +195,7 @@ void main() {
         isFalse,
       );
       expect(find.text('favoriteCandidate'), findsOneWidget);
-      expect(find.text('즐겨찾기를 추가하면 빠르게 전적을 확인할 수 있습니다.'), findsOneWidget);
+      expect(find.text('즐겨찾기한 플레이어가 여기에 표시됩니다.'), findsOneWidget);
     },
   );
 
@@ -241,7 +241,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('managedPlayer'), findsNothing);
-    expect(find.text('즐겨찾기를 추가하면 빠르게 전적을 확인할 수 있습니다.'), findsOneWidget);
+    expect(find.text('즐겨찾기한 플레이어가 여기에 표시됩니다.'), findsOneWidget);
   });
 
   testWidgets('home search shows validation message for empty nickname', (
@@ -255,7 +255,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('닉네임을 입력해 주세요.'), findsOneWidget);
-    expect(find.text('PUBG 플레이어 검색'), findsOneWidget);
+    expect(find.text('닉네임 검색'), findsOneWidget);
   });
 
   testWidgets('home search clear button appears with input and resets it', (

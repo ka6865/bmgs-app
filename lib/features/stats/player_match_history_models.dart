@@ -78,6 +78,7 @@ class PlayerMatchHistoryPage {
       deathPhase: deathPhase is num && deathPhase >= 0
           ? deathPhase.toInt()
           : null,
+      teammateNames: MatchSummary.parseTeammateNames(record['teammate_names']),
     );
   }
 }

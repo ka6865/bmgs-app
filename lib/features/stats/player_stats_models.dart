@@ -342,6 +342,8 @@ class MatchSummary {
     this.headshotKills = 0,
     this.timeSurvived = 0.0,
     this.deathPhase,
+    this.teammateNames = const [],
+    this.death,
   });
 
   final String matchId;
@@ -364,6 +366,65 @@ class MatchSummary {
 
   /// 사망 시점 자기장 페이즈(0은 첫 자기장 전). 서버 분석이 없으면 null이다.
   final int? deathPhase;
+
+  /// 같은 팀 공개 참가자 닉네임. 관측하지 못하면 비어 있다.
+  final List<String> teammateNames;
+
+  /// 분석된 경기의 사망 판정. 우승했거나 분석 전 경기에는 없다.
+  final MatchDeath? death;
+
+  /// 웹 statsPageModel.classifyMatchMode와 같은 분류:
+  /// casual(AI·봇·시즌 이벤트) > tdm > ranked > unknown/unavailable > normal.
+  MatchQueue get queue {
+    final type = (matchType ?? '').trim().toLowerCase();
+    final mode = gameMode.trim().toLowerCase();
+    bool aiOrBot(String value) {
+      const tokens = {'ai', 'aimatch', 'airoyale', 'bot', 'botmatch'};
+      final compact = value.replaceAll(RegExp(r'[^a-z0-9]'), '');
+      return tokens.contains(compact) ||
+          value.split(RegExp(r'[^a-z0-9]+')).any(tokens.contains);
+    }
+
+    if (aiOrBot(type) ||
+        aiOrBot(mode) ||
+        type == 'seasonal' ||
+        type.startsWith('seasonal-') ||
+        mode.split(RegExp(r'[^a-z0-9]+')).contains('seasonal')) {
+      return MatchQueue.casual;
+    }
+    if (mode.contains('tdm') || mapName.toLowerCase().contains('tdm')) {
+      return MatchQueue.tdm;
+    }
+    if ('$mode $type'.contains('competitive') ||
+        '$mode $type'.contains('ranked')) {
+      return MatchQueue.ranked;
+    }
+    if (type.isEmpty || type == 'unknown') return MatchQueue.unknown;
+    if (type == 'unavailable') return MatchQueue.unavailable;
+    return MatchQueue.normal;
+  }
+
+  /// 상세 분석 없이 목록에서 얻은 경기에 다른 출처의 사망 판정을 덧붙인다.
+  MatchSummary withDeath(MatchDeath? value) => value == null || death != null
+      ? this
+      : MatchSummary(
+          matchId: matchId,
+          mapName: mapName,
+          mapId: mapId,
+          gameMode: gameMode,
+          kills: kills,
+          damage: damage,
+          rank: rank,
+          isFallback: isFallback,
+          tier: tier,
+          createdAt: createdAt,
+          matchType: matchType,
+          headshotKills: headshotKills,
+          timeSurvived: timeSurvived,
+          deathPhase: deathPhase,
+          teammateNames: teammateNames,
+          death: value,
+        );
 
   String get tierName {
     if (tier == null) return '';
@@ -458,8 +519,17 @@ class MatchSummary {
         stats?['timeSurvived'],
       ]),
       deathPhase: _nullableInt([json['deathPhase']]),
+      teammateNames: parseTeammateNames(json['teammateNames']),
+      death: MatchDeath.tryParse(json['death']),
     );
   }
+
+  static List<String> parseTeammateNames(Object? value) => value is List
+      ? value
+            .map((name) => name?.toString().trim() ?? '')
+            .where((name) => name.isNotEmpty)
+            .toList()
+      : const [];
 
   static String _firstText(List<Object?> values, {required String fallback}) {
     for (final value in values) {
@@ -561,4 +631,69 @@ class MatchModeFilters {
     if (mode == 'all') return matches;
     return matches.where((match) => normalize(match.gameMode) == mode).toList();
   }
+}
+
+/// 웹 lib/pubg-analysis/matchReport.ts MatchDeath 중 목록에 쓰는 값.
+class MatchDeath {
+  const MatchDeath({
+    required this.timeMs,
+    required this.type,
+    this.killer,
+    this.killerIsBot = false,
+    this.weapon,
+  });
+
+  final int timeMs;
+  final String type;
+  final String? killer;
+  final bool killerIsBot;
+  final String? weapon;
+
+  /// 웹 matchReportView.ts DEATH_TYPE_LABELS와 같은 표기.
+  static const typeLabels = {
+    'zone': '자기장',
+    'bledOut': '기절 후 사망',
+    'thirdParty': '다른 팀 개입',
+    'rotating': '이동 중 잡힘',
+    'ambushed': '기습 당함',
+    'isolated': '고립',
+    'outfought': '정면 교전 패배',
+    'other': '기타',
+  };
+
+  String get typeLabel => typeLabels[type] ?? '기타';
+
+  /// 경기 시각 m:ss
+  String get clock {
+    final total = timeMs < 0 ? 0 : timeMs ~/ 1000;
+    return '${total ~/ 60}:${(total % 60).toString().padLeft(2, '0')}';
+  }
+
+  static MatchDeath? tryParse(Object? value) {
+    if (value is! Map) return null;
+    final time = value['timeMs'];
+    if (time is! num || !time.isFinite) return null;
+    final killer = value['killer']?.toString().trim();
+    final weapon = value['weapon']?.toString().trim();
+    return MatchDeath(
+      timeMs: time.round(),
+      type: value['type']?.toString() ?? 'other',
+      killer: killer == null || killer.isEmpty ? null : killer,
+      killerIsBot: value['killerIsBot'] == true,
+      weapon: weapon == null || weapon.isEmpty ? null : weapon,
+    );
+  }
+}
+
+/// 웹 CompactMatchRow MODE_LABELS와 같은 표기.
+enum MatchQueue {
+  ranked('경쟁전'),
+  normal('일반전'),
+  casual('캐주얼'),
+  tdm('팀 데스매치'),
+  unknown('확인 중'),
+  unavailable('확인 불가');
+
+  const MatchQueue(this.label);
+  final String label;
 }

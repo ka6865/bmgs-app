@@ -105,7 +105,7 @@ class _WeaponsScreenState extends State<WeaponsScreen> {
         final weapons = snapshot.data!;
         final shown = weapons
             .where((weapon) => _inCategory(weapon, _category))
-            .where((weapon) => weapon.name.toLowerCase().contains(_search))
+            .where((weapon) => weaponMatches(weapon, _search))
             .toList();
         final compared = [
           for (final id in _selected)
@@ -120,8 +120,7 @@ class _WeaponsScreenState extends State<WeaponsScreen> {
                 hintText: '무기 이름 검색',
                 prefixIcon: Icon(Icons.search),
               ),
-              onChanged: (value) =>
-                  setState(() => _search = value.trim().toLowerCase()),
+              onChanged: (value) => setState(() => _search = value),
             ),
             const SizedBox(height: BgmsSpacing.md),
             SizedBox(

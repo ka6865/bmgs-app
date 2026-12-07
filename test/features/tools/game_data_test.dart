@@ -49,4 +49,27 @@ void main() {
     expect(weapon.damage, isNull);
     expect(weapon.bulletSpeed, isNull);
   });
+  test('설치형 무기는 슬롯이 없고 검색은 영문 id·구두점 생략을 허용한다', () {
+    expect(
+      weaponAttachmentSlots(
+        const GameWeapon(
+          id: 'folded_shield',
+          name: '접이식 방패',
+          type: 'Deployable',
+        ),
+      ),
+      isEmpty,
+    );
+    const beryl = GameWeapon(id: 'ar_beryl', name: '베릴 M762', type: 'AR');
+    const mk14 = GameWeapon(id: 'dmr_mk14', name: 'Mk.14', type: 'DMR');
+    expect(weaponMatches(beryl, 'Beryl'), isTrue);
+    expect(weaponMatches(beryl, '베릴'), isTrue);
+    expect(weaponMatches(beryl, 'ar'), isFalse);
+    expect(weaponMatches(mk14, 'mk 14'), isTrue);
+    expect(weaponMatches(mk14, ''), isTrue);
+    expect(
+      GameWeapon.fromJson({'id': 'sg_o12', 'name': 'O12', 'ammo': ''}).ammo,
+      isNull,
+    );
+  });
 }

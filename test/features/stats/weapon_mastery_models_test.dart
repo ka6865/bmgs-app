@@ -30,4 +30,13 @@ void main() {
     expect(weapons.last.label, 'AKM');
     expect(weapons.last.totalKills, 15);
   });
+  test('서버가 잘못 분류한 LMG를 바로잡고 킬이 같으면 레벨 순으로 둔다', () {
+    final weapons = WeaponMasteryItem.parseList([
+      {'weaponId': 'Item_Weapon_M249_C', 'category': 'SR', 'level': 1},
+      {'weaponId': 'Item_Weapon_RPD_C', 'category': '기타', 'level': 5},
+      {'weaponId': 'Item_Weapon_M24_C', 'category': 'SR', 'level': 3},
+    ]);
+    expect(weapons.map((w) => w.category), ['LMG', 'SR', 'LMG']);
+    expect(weapons.first.label, 'RPD');
+  });
 }

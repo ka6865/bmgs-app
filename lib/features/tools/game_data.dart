@@ -44,7 +44,9 @@ class GameAttachment {
 
 /// 웹 도감의 슬롯 규칙이다. 개별 파츠 호환표를 보증하지 않는다.
 List<String> weaponAttachmentSlots(GameWeapon weapon) {
-  if (const ['sr_win94', 'sr_lynx', 'smg_p90'].contains(weapon.id)) {
+  // 설치형·기타(방패, 박격포)는 총기가 아니라 슬롯이 없다.
+  if (!const ['AR', 'DMR', 'SR', 'SMG', 'SG', 'LMG'].contains(weapon.type) ||
+      const ['sr_win94', 'sr_lynx', 'smg_p90'].contains(weapon.id)) {
     return const [];
   }
   final standard = const ['AR', 'DMR', 'SMG', 'SR'].contains(weapon.type);
@@ -114,11 +116,24 @@ class GameWeapon {
     id: json['id'].toString(),
     name: json['name'].toString(),
     type: json['type']?.toString() ?? '',
-    ammo: json['ammo']?.toString(),
+    ammo: switch (json['ammo']?.toString().trim()) {
+      '' => null,
+      final ammo => ammo,
+    },
     damage: gameNumber(json['damage']),
     bulletSpeed: gameNumber(json['bullet_speed']),
     spawnMaps: json['spawn_maps']?.toString(),
   );
+}
+
+String _searchKey(String value) =>
+    value.toLowerCase().replaceAll(RegExp(r'[\s.\-_]'), '');
+
+/// 이름과 영문 id(접두사 제외)로 찾는다. 공백·점·하이픈은 무시해 `mk14`가 `Mk.14`를 찾는다.
+bool weaponMatches(GameWeapon weapon, String query) {
+  final key = _searchKey(query);
+  return _searchKey(weapon.name).contains(key) ||
+      _searchKey(weapon.id.substring(weapon.id.indexOf('_') + 1)).contains(key);
 }
 
 /// 웹의 공개 SELECT 정책을 사용한다. 관리 API나 서버 키는 사용하지 않는다.

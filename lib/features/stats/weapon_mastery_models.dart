@@ -28,7 +28,10 @@ class WeaponMasteryItem {
   static WeaponMasteryItem fromJson(Map<String, dynamic> json) =>
       WeaponMasteryItem(
         weaponId: json['weaponId']?.toString() ?? '',
-        category: json['category']?.toString() ?? '기타',
+        category: _fixedCategory(
+          json['weaponId']?.toString() ?? '',
+          json['category']?.toString() ?? '기타',
+        ),
         level: _int(json['level']),
         kills: _int(json['kills']),
         rankKills: _int(json['rankKills']),
@@ -45,8 +48,37 @@ class WeaponMasteryItem {
           )
           .where((item) => item.weaponId.isNotEmpty)
           .toList()
-        ..sort((a, b) => b.totalKills.compareTo(a.totalKills));
+        ..sort((a, b) {
+          final kills = b.totalKills.compareTo(a.totalKills);
+          return kills != 0 ? kills : b.level.compareTo(a.level);
+        });
 }
+
+/// 웹 숙련도 화면과 같은 분류 칩 순서.
+const weaponMasteryCategories = [
+  '전체',
+  'AR',
+  'SMG',
+  'DMR',
+  'SR',
+  '샷건',
+  'LMG',
+  '권총',
+  '투척류',
+  '근접/특수',
+  '기타',
+];
+
+// 서버 매처가 M249를 SR로, RPD·프라이팬을 기타로 분류하던 시기(2026-11 수정 전)의 결과가
+// 기기 캐시에 남아 있을 수 있어 그대로 보정한다. 새 서버 응답에는 영향이 없다.
+const _categoryFixes = {
+  'Item_Weapon_M249_C': 'LMG',
+  'Item_Weapon_RPD_C': 'LMG',
+  'Item_Weapon_Pan_C': '근접/특수',
+};
+
+String _fixedCategory(String weaponId, String category) =>
+    _categoryFixes[weaponId] ?? category;
 
 int _int(Object? value) =>
     value is num ? value.round() : int.tryParse(value?.toString() ?? '') ?? 0;
@@ -135,6 +167,13 @@ const _weaponNames = {
   'Item_Weapon_DecoyGrenade_C': '디코이 수류탄',
   'Item_Weapon_Mortar_C': '박격포',
   'Item_Weapon_PanzerFaust_C': '판저파우스트',
+  'Item_Weapon_PanzerFaust100M_C': '판저파우스트',
+  'Item_Weapon_RPD_C': 'RPD',
+  'Item_Weapon_G18_C': 'P18C',
+  'Item_Weapon_vz61Skorpion_C': '스콜피온',
+  'Item_Weapon_Rhino_C': 'R45',
+  'Item_Weapon_StickyGrenade_C': '접착 폭탄',
+  'Item_Weapon_Crossbow_C': '석궁',
   'Item_Weapon_M79_C': 'M79',
   'Item_Weapon_Pan_C': '프라이팬',
   'Item_Weapon_Sickle_C': '낫',

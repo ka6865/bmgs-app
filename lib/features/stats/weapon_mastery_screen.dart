@@ -82,9 +82,17 @@ class _WeaponMasteryScreenState extends State<WeaponMasteryScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final categories = ['전체', ..._items.map((item) => item.category).toSet()];
+    final present = _items.map((item) => item.category).toSet();
+    final categories = [
+      for (final category in weaponMasteryCategories)
+        if (category == '전체' || present.contains(category)) category,
+      // 서버가 새 분류를 보내도 칩에서 빠지지 않게 한다.
+      ...present.difference(weaponMasteryCategories.toSet()),
+    ];
+    // 갱신 후 선택한 분류가 사라지면 빈 목록 대신 전체를 보여준다.
+    final category = categories.contains(_category) ? _category : '전체';
     final visible = _items
-        .where((item) => _category == '전체' || item.category == _category)
+        .where((item) => category == '전체' || item.category == category)
         .toList();
     final saved = _savedAt?.toLocal();
 
@@ -145,19 +153,19 @@ class _WeaponMasteryScreenState extends State<WeaponMasteryScreen> {
               spacing: 8,
               runSpacing: 4,
               children: [
-                for (final category in categories)
+                for (final chip in categories)
                   ChoiceChip(
-                    label: Text(category),
-                    selected: category == _category,
+                    label: Text(chip),
+                    selected: chip == category,
                     showCheckmark: false,
-                    onSelected: (_) => setState(() => _category = category),
+                    onSelected: (_) => setState(() => _category = chip),
                   ),
               ],
             ),
           ],
           const SizedBox(height: 12),
           for (final (index, item) in visible.indexed)
-            _MasteryRow(item: item, top: index == 0 && _category == '전체'),
+            _MasteryRow(item: item, top: index == 0 && category == '전체'),
         ],
       ),
     );

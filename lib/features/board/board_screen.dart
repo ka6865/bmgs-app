@@ -7,6 +7,7 @@ import '../../core/widgets/bgms_brand_header.dart';
 import 'board_models.dart';
 import 'board_categories.dart';
 import 'board_repository.dart';
+import 'board_safety.dart';
 import 'board_write_dialog.dart';
 import '../../core/widgets/cached_image.dart';
 
@@ -34,6 +35,7 @@ class _BoardScreenState extends State<BoardScreen> {
   @override
   void initState() {
     super.initState();
+    BoardSafety.load();
     _load(reset: true);
   }
 
@@ -99,6 +101,7 @@ class _BoardScreenState extends State<BoardScreen> {
       );
       return;
     }
+    if (!await BoardSafety.ensureTermsAccepted(context) || !mounted) return;
 
     final createdId = await showDialog<int>(
       context: context,
@@ -195,21 +198,51 @@ class _BoardScreenState extends State<BoardScreen> {
                   : '이 조건에 맞는 글이 없습니다. 다른 분류를 선택해 보세요.',
             )
           else
-            Material(
-              color: BgmsColors.surface,
-              shape: BgmsShape.panel(
-                side: const BorderSide(color: BgmsColors.border),
-              ),
-              clipBehavior: Clip.antiAlias,
-              child: Column(
-                children: [
-                  for (final (index, post) in _posts.indexed) ...[
-                    if (index > 0)
-                      const Divider(height: 1, color: BgmsColors.border),
-                    _PostTile(post: post),
+            ValueListenableBuilder<Set<String>>(
+              valueListenable: BoardSafety.blocked,
+              builder: (context, blocked, _) {
+                final visible = _posts
+                    .where((post) => !blocked.contains(post.author))
+                    .toList();
+                final hidden = _posts.length - visible.length;
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (visible.isNotEmpty)
+                      Material(
+                        color: BgmsColors.surface,
+                        shape: BgmsShape.panel(
+                          side: const BorderSide(color: BgmsColors.border),
+                        ),
+                        clipBehavior: Clip.antiAlias,
+                        child: Column(
+                          children: [
+                            for (final (index, post) in visible.indexed) ...[
+                              if (index > 0)
+                                const Divider(
+                                  height: 1,
+                                  color: BgmsColors.border,
+                                ),
+                              _PostTile(post: post),
+                            ],
+                          ],
+                        ),
+                      ),
+                    if (blocked.isNotEmpty)
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: TextButton(
+                          onPressed: () => BoardSafety.showBlockedList(context),
+                          child: Text(
+                            hidden > 0
+                                ? '차단한 사용자의 글 $hidden개 숨김 · 관리'
+                                : '차단 목록 관리',
+                          ),
+                        ),
+                      ),
                   ],
-                ],
-              ),
+                );
+              },
             ),
           if (_hasMore && !_loading)
             Padding(

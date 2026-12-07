@@ -9,6 +9,7 @@ import 'board_post_body.dart';
 import 'board_repository.dart';
 import 'board_write_dialog.dart';
 import 'board_report_dialog.dart';
+import 'board_safety.dart';
 import '../../core/widgets/cached_image.dart';
 import '../../core/widgets/share_button.dart';
 
@@ -231,6 +232,7 @@ class _BoardDetailScreenState extends State<BoardDetailScreen> {
   void initState() {
     super.initState();
     _repository = widget.repository ?? BoardRepository();
+    BoardSafety.load();
     _observedUser = _repository.userId;
     _future = _fetchPost();
     _auth = _repository.authChanges.listen((user) {
@@ -296,6 +298,12 @@ class _BoardDetailScreenState extends State<BoardDetailScreen> {
     final postId = widget.postId;
     final generation = _generation;
     final actor = _repository.userId;
+    if (!await BoardSafety.ensureTermsAccepted(context) ||
+        !mounted ||
+        widget.postId != postId ||
+        generation != _generation) {
+      return;
+    }
     setState(() {
       _commentSubmitting = true;
       _commentError = null;
@@ -354,210 +362,267 @@ class _BoardDetailScreenState extends State<BoardDetailScreen> {
         }
 
         final post = snapshot.data!;
-        return ListView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-          children: [
-            Text(
-              post.title,
-              style: Theme.of(
-                context,
-              ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w900),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              '${post.author} · ${_shortDate(post.createdAt)} · 조회 ${post.views} · 추천 ${_likes ?? post.likes}',
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-            if (_actionError != null)
-              Text(
-                _actionError!,
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
-              ),
-            if (post.canEdit && post.revision != null && _repository.canWrite)
-              Wrap(
-                spacing: 8,
+        return ValueListenableBuilder<Set<String>>(
+          valueListenable: BoardSafety.blocked,
+          builder: (context, blocked, _) {
+            if (!post.canEdit && blocked.contains(post.author)) {
+              return ListView(
+                padding: const EdgeInsets.all(BgmsSpacing.xl),
                 children: [
-                  TextButton.icon(
-                    onPressed: _acting ? null : () => _editPost(post),
-                    icon: const Icon(Icons.edit),
-                    label: const Text('수정'),
+                  InfoPanel(
+                    icon: Icons.block,
+                    title: '차단한 사용자의 글입니다',
+                    body: '${post.author}님을 차단해 이 글을 숨겼습니다.',
                   ),
-                  TextButton.icon(
-                    onPressed: _acting ? null : () => _deletePost(post),
-                    icon: const Icon(Icons.delete_outline),
-                    label: const Text('삭제'),
+                  TextButton(
+                    onPressed: () => BoardSafety.setBlocked(post.author, false),
+                    child: const Text('차단 해제'),
                   ),
                 ],
-              ),
-            Row(
+              );
+            }
+            final comments = _comments
+                .where((comment) => !blocked.contains(comment.author))
+                .toList();
+            final hiddenComments = _comments.length - comments.length;
+            return ListView(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
               children: [
-                Expanded(
-                  child: FilledButton.tonalIcon(
-                    onPressed: _acting || _liked
-                        ? null
-                        : () {
-                            if (!_repository.canWrite) {
-                              context.push('/my');
-                              return;
-                            }
-                            _like(post.id);
-                          },
-                    icon: Icon(
-                      _liked ? Icons.thumb_up : Icons.thumb_up_outlined,
-                    ),
-                    label: Text(_liked ? '추천 완료' : '추천'),
+                Text(
+                  post.title,
+                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                    fontWeight: FontWeight.w900,
                   ),
                 ),
-                ShareButton(
-                  title: '${post.title} - BGMS 커뮤니티',
-                  path: '/board/${post.id}',
+                const SizedBox(height: 8),
+                Text(
+                  '${post.author} · ${_shortDate(post.createdAt)} · 조회 ${post.views} · 추천 ${_likes ?? post.likes}',
+                  style: Theme.of(context).textTheme.bodySmall,
                 ),
-              ],
-            ),
-            if (_repository.canWrite)
-              Align(
-                alignment: Alignment.centerRight,
-                child: TextButton.icon(
-                  onPressed: _acting ? null : () => _report('post', post.id),
-                  icon: const Icon(Icons.flag_outlined),
-                  label: const Text('게시글 신고'),
-                ),
-              ),
-            const SizedBox(height: 18),
-            if (post.imageUrls.isNotEmpty) ...[
-              ...post.imageUrls.map(
-                (url) => Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: BgmsShape.clip(
-                    child: Image(
-                      image: cachedImageProvider(url),
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, _, _) => const Card(
-                        child: Padding(
-                          padding: EdgeInsets.all(12),
-                          child: Text('이미지를 불러오지 못했습니다.'),
-                        ),
+                if (_actionError != null)
+                  Text(
+                    _actionError!,
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                  ),
+                if (post.canEdit &&
+                    post.revision != null &&
+                    _repository.canWrite)
+                  Wrap(
+                    spacing: 8,
+                    children: [
+                      TextButton.icon(
+                        onPressed: _acting ? null : () => _editPost(post),
+                        icon: const Icon(Icons.edit),
+                        label: const Text('수정'),
                       ),
-                    ),
+                      TextButton.icon(
+                        onPressed: _acting ? null : () => _deletePost(post),
+                        icon: const Icon(Icons.delete_outline),
+                        label: const Text('삭제'),
+                      ),
+                    ],
                   ),
-                ),
-              ),
-              const SizedBox(height: 8),
-            ],
-            BoardPostBody(html: _contentHtml, text: post.contentText),
-            const SizedBox(height: 18),
-            Text(
-              '댓글 ${_commentPage?.totalCount ?? _comments.length}${_commentPage == null && post.commentsMayBeTruncated ? '개 이상' : '개'}',
-              style: Theme.of(
-                context,
-              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
-            ),
-            const SizedBox(height: 10),
-            if (_commentPage == null) const Text('댓글은 오래된 순으로 50개까지 보입니다.'),
-            if (_commentPage == null && post.commentsMayBeTruncated)
-              const Text('댓글 페이지를 불러오지 못해 일부 댓글만 표시됩니다.'),
-            if (_commentsError != null)
-              Text(
-                _commentsError!,
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
-              ),
-            if (_comments.isEmpty)
-              const Card(
-                child: Padding(
-                  padding: EdgeInsets.all(14),
-                  child: Text('댓글이 없습니다.'),
-                ),
-              )
-            else
-              ..._comments.map(
-                (comment) => _CommentTile(
-                  comment: comment,
-                  onReport: !_repository.canWrite || _acting
-                      ? null
-                      : () => _report('comment', comment.id),
-                  parentAuthor: _comments
-                      .where((item) => item.id == comment.parentId)
-                      .firstOrNull
-                      ?.author,
-                  onReply: !_repository.canWrite || _commentSubmitting
-                      ? null
-                      : () {
-                          setState(() => _replyingTo = comment);
-                          final formContext = _commentFormKey.currentContext;
-                          if (formContext != null) {
-                            Scrollable.ensureVisible(
-                              formContext,
-                              duration: const Duration(milliseconds: 250),
-                              alignment: 0.1,
-                            );
-                          }
-                        },
-                ),
-              ),
-            if ((_commentPage?.hasMore == true || _commentsError != null))
-              OutlinedButton(
-                onPressed: _loadingComments ? null : _moreComments,
-                child: Text(_loadingComments ? '불러오는 중...' : '댓글 더 보기'),
-              ),
-            const SizedBox(height: 14),
-            Card(
-              key: _commentFormKey,
-              child: Padding(
-                padding: const EdgeInsets.all(14),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                Row(
                   children: [
-                    if (_commentError != null) ...[
-                      Text(
-                        _commentError!,
-                        style: TextStyle(
-                          color: Theme.of(context).colorScheme.error,
+                    Expanded(
+                      child: FilledButton.tonalIcon(
+                        onPressed: _acting || _liked
+                            ? null
+                            : () {
+                                if (!_repository.canWrite) {
+                                  context.push('/my');
+                                  return;
+                                }
+                                _like(post.id);
+                              },
+                        icon: Icon(
+                          _liked ? Icons.thumb_up : Icons.thumb_up_outlined,
                         ),
+                        label: Text(_liked ? '추천 완료' : '추천'),
                       ),
-                      const SizedBox(height: 8),
-                    ],
-                    // 입력 후 401을 받는 대신 로그인 필요를 먼저 알린다.
-                    if (!_repository.canWrite)
-                      _CommentLoginNotice(onLogin: () => context.push('/my'))
-                    else ...[
-                      if (_replyingTo != null)
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Text('${_replyingTo!.author}님에게 답글'),
-                            ),
-                            TextButton(
-                              onPressed: _commentSubmitting
-                                  ? null
-                                  : () => setState(() => _replyingTo = null),
-                              child: const Text('취소'),
-                            ),
-                          ],
-                        ),
-                      TextField(
-                        controller: _commentController,
-                        decoration: InputDecoration(
-                          labelText: _replyingTo == null ? '댓글' : '답글',
-                          helperText: '사진 첨부는 앱에서 지원하지 않습니다.',
-                        ),
-                        minLines: 2,
-                        maxLines: 4,
-                        maxLength: 1000,
-                      ),
-                      Align(
-                        alignment: Alignment.centerRight,
-                        child: FilledButton.icon(
-                          onPressed: _commentSubmitting ? null : _submitComment,
-                          icon: const Icon(Icons.send),
-                          label: Text(_commentSubmitting ? '등록 중...' : '댓글 등록'),
-                        ),
-                      ),
-                    ],
+                    ),
+                    ShareButton(
+                      title: '${post.title} - BGMS 커뮤니티',
+                      path: '/board/${post.id}',
+                    ),
                   ],
                 ),
-              ),
-            ),
-          ],
+                Wrap(
+                  alignment: WrapAlignment.end,
+                  children: [
+                    if (_repository.canWrite)
+                      TextButton.icon(
+                        onPressed: _acting
+                            ? null
+                            : () => _report('post', post.id),
+                        icon: const Icon(Icons.flag_outlined),
+                        label: const Text('게시글 신고'),
+                      ),
+                    if (!post.canEdit)
+                      TextButton.icon(
+                        onPressed: () =>
+                            BoardSafety.confirmBlock(context, post.author),
+                        icon: const Icon(Icons.block),
+                        label: const Text('작성자 차단'),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 18),
+                if (post.imageUrls.isNotEmpty) ...[
+                  ...post.imageUrls.map(
+                    (url) => Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: BgmsShape.clip(
+                        child: Image(
+                          image: cachedImageProvider(url),
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, _, _) => const Card(
+                            child: Padding(
+                              padding: EdgeInsets.all(12),
+                              child: Text('이미지를 불러오지 못했습니다.'),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                ],
+                BoardPostBody(html: _contentHtml, text: post.contentText),
+                const SizedBox(height: 18),
+                Text(
+                  '댓글 ${_commentPage?.totalCount ?? _comments.length}${_commentPage == null && post.commentsMayBeTruncated ? '개 이상' : '개'}',
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                if (_commentPage == null) const Text('댓글은 오래된 순으로 50개까지 보입니다.'),
+                if (_commentPage == null && post.commentsMayBeTruncated)
+                  const Text('댓글 페이지를 불러오지 못해 일부 댓글만 표시됩니다.'),
+                if (_commentsError != null)
+                  Text(
+                    _commentsError!,
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                  ),
+                if (hiddenComments > 0)
+                  TextButton(
+                    onPressed: () => BoardSafety.showBlockedList(context),
+                    child: Text('차단한 사용자의 댓글 $hiddenComments개 숨김 · 관리'),
+                  ),
+                if (comments.isEmpty)
+                  const Card(
+                    child: Padding(
+                      padding: EdgeInsets.all(14),
+                      child: Text('댓글이 없습니다.'),
+                    ),
+                  )
+                else
+                  ...comments.map(
+                    (comment) => _CommentTile(
+                      comment: comment,
+                      onBlock: () =>
+                          BoardSafety.confirmBlock(context, comment.author),
+                      onReport: !_repository.canWrite || _acting
+                          ? null
+                          : () => _report('comment', comment.id),
+                      parentAuthor: _comments
+                          .where((item) => item.id == comment.parentId)
+                          .firstOrNull
+                          ?.author,
+                      onReply: !_repository.canWrite || _commentSubmitting
+                          ? null
+                          : () {
+                              setState(() => _replyingTo = comment);
+                              final formContext =
+                                  _commentFormKey.currentContext;
+                              if (formContext != null) {
+                                Scrollable.ensureVisible(
+                                  formContext,
+                                  duration: const Duration(milliseconds: 250),
+                                  alignment: 0.1,
+                                );
+                              }
+                            },
+                    ),
+                  ),
+                if ((_commentPage?.hasMore == true || _commentsError != null))
+                  OutlinedButton(
+                    onPressed: _loadingComments ? null : _moreComments,
+                    child: Text(_loadingComments ? '불러오는 중...' : '댓글 더 보기'),
+                  ),
+                const SizedBox(height: 14),
+                Card(
+                  key: _commentFormKey,
+                  child: Padding(
+                    padding: const EdgeInsets.all(14),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (_commentError != null) ...[
+                          Text(
+                            _commentError!,
+                            style: TextStyle(
+                              color: Theme.of(context).colorScheme.error,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                        ],
+                        // 입력 후 401을 받는 대신 로그인 필요를 먼저 알린다.
+                        if (!_repository.canWrite)
+                          _CommentLoginNotice(
+                            onLogin: () => context.push('/my'),
+                          )
+                        else ...[
+                          if (_replyingTo != null)
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: Text('${_replyingTo!.author}님에게 답글'),
+                                ),
+                                TextButton(
+                                  onPressed: _commentSubmitting
+                                      ? null
+                                      : () =>
+                                            setState(() => _replyingTo = null),
+                                  child: const Text('취소'),
+                                ),
+                              ],
+                            ),
+                          TextField(
+                            controller: _commentController,
+                            decoration: InputDecoration(
+                              labelText: _replyingTo == null ? '댓글' : '답글',
+                              helperText: '사진 첨부는 앱에서 지원하지 않습니다.',
+                            ),
+                            minLines: 2,
+                            maxLines: 4,
+                            maxLength: 1000,
+                          ),
+                          Align(
+                            alignment: Alignment.centerRight,
+                            child: FilledButton.icon(
+                              onPressed: _commentSubmitting
+                                  ? null
+                                  : _submitComment,
+                              icon: const Icon(Icons.send),
+                              label: Text(
+                                _commentSubmitting ? '등록 중...' : '댓글 등록',
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            );
+          },
         );
       },
     );
@@ -570,12 +635,14 @@ class _CommentTile extends StatelessWidget {
     this.parentAuthor,
     this.onReply,
     this.onReport,
+    this.onBlock,
   });
 
   final BoardComment comment;
   final String? parentAuthor;
   final VoidCallback? onReply;
   final VoidCallback? onReport;
+  final VoidCallback? onBlock;
 
   @override
   Widget build(BuildContext context) {
@@ -616,6 +683,8 @@ class _CommentTile extends StatelessWidget {
                   TextButton(onPressed: onReply, child: const Text('답글')),
                 if (onReport != null)
                   TextButton(onPressed: onReport, child: const Text('댓글 신고')),
+                if (onBlock != null)
+                  TextButton(onPressed: onBlock, child: const Text('차단')),
               ],
             ),
           ],

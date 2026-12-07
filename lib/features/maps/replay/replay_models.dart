@@ -226,7 +226,7 @@ class MatchReplay {
         .firstOrNull
         ?.id;
     if (mapId == null) {
-      throw const FormatException('현재 리플레이 지도는 6개 전술 맵을 지원합니다.');
+      throw const FormatException('이 맵은 리플레이를 지원하지 않습니다.');
     }
     final events = json['events'];
     final zoneEvents = json['zoneEvents'];

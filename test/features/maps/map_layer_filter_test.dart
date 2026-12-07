@@ -43,8 +43,9 @@ void main() {
     }
     expect(bgmsMapDisplayName(null), '맵 정보 없음');
     expect(repository.availableMaps, same(bgmsMapCatalog));
-    expect(bgmsMapCatalog, hasLength(6));
-    expect(normalizeBgmsMapId('Savage_Main'), 'savage_main');
+    expect(bgmsMapCatalog, hasLength(7));
+    expect(normalizeBgmsMapId('Savage_Main'), 'sanhok');
+    expect(repository.resolveMap('Savage_Main').id, 'Sanhok');
     expect(repository.resolveMap('Desert_Main').id, 'Miramar');
   });
 

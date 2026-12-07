@@ -43,7 +43,8 @@ void main() {
   testWidgets('지원 맵만 맨 아래에 2D 리플레이 버튼을 보여준다', (tester) async {
     for (final (map, expected) in [
       ('Desert_Main', '2D 리플레이 보기'),
-      ('Savage_Main', '이 맵은 2D 리플레이를 지원하지 않습니다.'),
+      ('Savage_Main', '2D 리플레이 보기'),
+      ('Summerland_Main', '이 맵은 2D 리플레이를 지원하지 않습니다.'),
     ]) {
       final match = MatchSummary(
         matchId: 'replay-$map',

@@ -17,6 +17,8 @@ const bgmsMapCatalog = [
   BgmsMap(id: 'Rondo', name: '론도', tilePath: 'Rondo'),
   BgmsMap(id: 'Vikendi', name: '비켄디', tilePath: 'Vikendi'),
   BgmsMap(id: 'Deston', name: '데스턴', tilePath: 'Deston'),
+  // 4km 맵이지만 서버가 좌표를 다른 맵과 같은 8192 단위로 보내 배율 처리가 필요 없다.
+  BgmsMap(id: 'Sanhok', name: '사녹', tilePath: 'Sanhok'),
 ];
 
 String normalizeBgmsMapId(String? mapId) {
@@ -28,6 +30,7 @@ String normalizeBgmsMapId(String? mapId) {
     'neon_main' || 'rondo' || '론도' => 'rondo',
     'dihorotok_main' || 'vikendi' || '비켄디' => 'vikendi',
     'kiki_main' || 'deston' || '데스턴' => 'deston',
+    'savage_main' || 'sanhok' || '사녹' => 'sanhok',
     _ => value,
   };
 }
@@ -40,7 +43,6 @@ String bgmsMapDisplayName(String? mapName) {
   }
   final original = mapName?.trim() ?? '';
   return switch (normalized) {
-    'savage_main' || 'sanhok' || '사녹' => '사녹',
     'summerland_main' || 'karakin' || '카라킨' => '카라킨',
     'chimera_main' || 'paramo' || '파라모' => '파라모',
     'heaven_main' || 'haven' || '헤이븐' => '헤이븐',

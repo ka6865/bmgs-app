@@ -608,6 +608,10 @@ class _SupabaseAuthCardState extends State<_SupabaseAuthCard> {
       );
     }
 
+    const buttonShape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.all(Radius.circular(12)),
+    );
+
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -633,6 +637,7 @@ class _SupabaseAuthCardState extends State<_SupabaseAuthCard> {
                 style: FilledButton.styleFrom(
                   backgroundColor: const Color(0xFFFEE500),
                   foregroundColor: Colors.black,
+                  shape: buttonShape,
                 ),
                 icon: _loading
                     ? const SizedBox(
@@ -660,6 +665,7 @@ class _SupabaseAuthCardState extends State<_SupabaseAuthCard> {
                 style: FilledButton.styleFrom(
                   backgroundColor: Colors.black,
                   foregroundColor: Colors.white,
+                  shape: buttonShape,
                 ),
                 icon: const Icon(Icons.apple),
                 label: const Text('Apple로 로그인'),

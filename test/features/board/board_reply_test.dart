@@ -1,8 +1,10 @@
 import 'package:bgms_mobile_app/features/board/board_detail_screen.dart';
 import 'package:bgms_mobile_app/features/board/board_models.dart';
 import 'package:bgms_mobile_app/features/board/board_repository.dart';
+import 'package:bgms_mobile_app/features/board/board_safety.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class _ReplyRepository extends BoardRepository {
   int? sentParentId;
@@ -40,6 +42,11 @@ class _ReplyRepository extends BoardRepository {
 }
 
 void main() {
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    BoardSafety.reset();
+  });
+
   testWidgets('답글 대상을 선택하고 부모 ID와 내용을 전송한다', (tester) async {
     final repository = _ReplyRepository();
     await tester.pumpWidget(
@@ -61,6 +68,9 @@ void main() {
     final send = find.text('댓글 등록');
     await tester.ensureVisible(send);
     await tester.tap(send);
+    await tester.pumpAndSettle();
+    // 첫 작성에는 커뮤니티 규칙 동의를 받는다.
+    await tester.tap(find.text('동의하고 계속'));
     await tester.pumpAndSettle();
     expect(repository.sentParentId, 9);
     expect(repository.sentContent, '답글을 남깁니다');

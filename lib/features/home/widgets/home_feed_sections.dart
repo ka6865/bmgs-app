@@ -4,6 +4,7 @@ import '../../../core/theme/bgms_theme.dart';
 import '../../../core/widgets/app_panels.dart';
 import '../../board/board_models.dart';
 import '../../board/board_repository.dart';
+import '../../board/board_safety.dart';
 import '../../rankings/ranking_models.dart';
 import '../../rankings/rankings_repository.dart';
 
@@ -98,8 +99,9 @@ class HomeCommunitySection extends StatefulWidget {
 }
 
 class _HomeCommunitySectionState extends State<HomeCommunitySection> {
-  late final Future<BoardPostPage> _future =
-      (widget.repository ?? BoardRepository()).fetchPosts();
+  late final Future<BoardPostPage> _future = BoardSafety.load().then(
+    (_) => (widget.repository ?? BoardRepository()).fetchPosts(),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -108,36 +110,44 @@ class _HomeCommunitySectionState extends State<HomeCommunitySection> {
       action: TextButton(onPressed: widget.onOpenAll, child: const Text('전체')),
       child: FutureBuilder<BoardPostPage>(
         future: _future,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState != ConnectionState.done) {
-            return const SkeletonBox(height: 132);
-          }
-          final posts = snapshot.data?.items.take(3).toList() ?? const [];
-          if (snapshot.hasError) {
-            return const _QuietNote(text: '커뮤니티 글을 불러오지 못했습니다.');
-          }
-          if (posts.isEmpty) return const _QuietNote(text: '아직 글이 없습니다.');
-          return _Panel(
-            children: [
-              for (final post in posts)
-                ListTile(
-                  minTileHeight: 48,
-                  onTap: () => widget.onPostTap(post.id),
-                  title: Text(
-                    post.title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontWeight: FontWeight.w600),
+        builder: (context, snapshot) => ValueListenableBuilder<Set<String>>(
+          valueListenable: BoardSafety.blocked,
+          builder: (context, blocked, _) {
+            if (snapshot.connectionState != ConnectionState.done) {
+              return const SkeletonBox(height: 132);
+            }
+            final posts =
+                snapshot.data?.items
+                    .where((post) => !blocked.contains(post.author))
+                    .take(3)
+                    .toList() ??
+                const [];
+            if (snapshot.hasError) {
+              return const _QuietNote(text: '커뮤니티 글을 불러오지 못했습니다.');
+            }
+            if (posts.isEmpty) return const _QuietNote(text: '아직 글이 없습니다.');
+            return _Panel(
+              children: [
+                for (final post in posts)
+                  ListTile(
+                    minTileHeight: 48,
+                    onTap: () => widget.onPostTap(post.id),
+                    title: Text(
+                      post.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                    subtitle: Text(
+                      '${post.author} · 댓글 ${post.commentCount} · 추천 ${post.likes}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
-                  subtitle: Text(
-                    '${post.author} · 댓글 ${post.commentCount} · 추천 ${post.likes}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-            ],
-          );
-        },
+              ],
+            );
+          },
+        ),
       ),
     );
   }

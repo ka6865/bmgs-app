@@ -643,7 +643,12 @@ class _SupabaseAuthCardState extends State<_SupabaseAuthCard> {
                           color: Colors.black,
                         ),
                       )
-                    : const Icon(Icons.chat_bubble_outline),
+                    : Image.asset(
+                        'assets/branding/kakao_login_symbol.png',
+                        width: 18,
+                        height: 18,
+                        excludeFromSemantics: true,
+                      ),
                 label: const Text('카카오 로그인'),
               ),
             ),

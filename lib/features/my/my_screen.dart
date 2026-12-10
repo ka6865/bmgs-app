@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -17,6 +18,7 @@ import '../../core/player/player_search_flow.dart';
 import '../../core/storage/local_player_store.dart';
 import '../../core/theme/bgms_theme.dart';
 import '../../core/widgets/bgms_brand_header.dart';
+import '../notifications/notification_providers.dart';
 import '../notifications/notification_settings_card.dart';
 
 class MyScreen extends StatefulWidget {
@@ -459,6 +461,13 @@ class _SupabaseAuthCardState extends State<_SupabaseAuthCard> {
 
   Future<void> _signOut() async {
     setState(() => _loading = true);
+    final session = _supabase.auth.currentSession;
+    if (session != null) {
+      await ProviderScope.containerOf(
+        context,
+        listen: false,
+      ).read(pushServiceProvider).unregister(session.accessToken);
+    }
     await _supabase.auth.signOut();
     if (mounted) {
       setState(() => _loading = false);

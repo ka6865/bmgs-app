@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'core/platform/orientation_policy.dart';
+import 'core/providers.dart';
 import 'core/theme/app_theme.dart';
 import 'features/notifications/notification_providers.dart';
 import 'navigation/app_router.dart';
@@ -44,6 +45,20 @@ class _BgmsAppViewState extends ConsumerState<_BgmsAppView>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _checkNotifications();
+    _setUpPush();
+  }
+
+  /// 로그인한 계정에 이 기기를 푸시 대상으로 등록하고, 알림 탭을 게시글로 연결한다.
+  void _setUpPush() {
+    final push = ref.read(pushServiceProvider);
+    push.listenTaps((postId) => _router.go('/board/$postId'));
+    ref.listenManual(authSessionProvider, (previous, next) {
+      final session = next.value;
+      if (session == null) return;
+      // 토큰 갱신 이벤트마다 다시 등록하지 않도록 계정이 바뀔 때만 등록한다.
+      if (previous?.value?.user.id == session.user.id) return;
+      push.register(session.accessToken);
+    }, fireImmediately: true);
   }
 
   @override

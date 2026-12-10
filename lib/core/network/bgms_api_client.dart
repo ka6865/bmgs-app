@@ -138,6 +138,8 @@ class BgmsApiClient {
     return Uri.parse('$_baseUrl/api/auth/delete-account');
   }
 
+  Uri buildPushTokensUri() => Uri.parse('$_baseUrl/api/mobile/push-tokens');
+
   Future<Map<String, dynamic>> fetchPlayer({
     required String nickname,
     required String platform,
@@ -728,6 +730,35 @@ class BgmsApiClient {
           ? null
           : {'appleAuthorizationCode': appleAuthorizationCode},
     );
+  }
+
+  /// 이 기기의 APNs 토큰을 로그인 계정에 등록한다.
+  Future<Map<String, dynamic>> registerPushToken({
+    required String token,
+    required String environment,
+    required String accessToken,
+  }) {
+    return _postJson(
+      buildPushTokensUri(),
+      body: {'token': token, 'environment': environment},
+      accessToken: accessToken,
+    );
+  }
+
+  /// 로그아웃 전에 이 기기의 APNs 토큰을 계정에서 지운다.
+  Future<void> deletePushToken({
+    required String token,
+    required String accessToken,
+  }) async {
+    try {
+      await _dio.deleteUri<dynamic>(
+        buildPushTokensUri(),
+        data: {'token': token},
+        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+      );
+    } catch (error) {
+      throw ApiException.from(error);
+    }
   }
 
   // ---------------------------------------------------------------------------

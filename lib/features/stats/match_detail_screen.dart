@@ -12,6 +12,9 @@ import 'match_ai_repository.dart';
 import 'widgets/match_team_and_ai.dart';
 import '../../core/widgets/share_button.dart';
 
+/// 작은 숫자용 danger. 카드 배경 위에서 danger 원색은 약 4.3:1이라 4.5:1을 넘기도록 밝힌 값(약 5.7:1).
+const _dangerText = Color(0xFFF06A6E);
+
 class MatchDetailScreen extends StatefulWidget {
   const MatchDetailScreen({
     super.key,
@@ -306,13 +309,13 @@ class _MetadataCard extends StatelessWidget {
                 ),
                 decoration: BoxDecoration(
                   color: !detail.hasTacticalAnalysis
-                      ? Colors.amber.withValues(alpha: 0.15)
-                      : Colors.green.withValues(alpha: 0.15),
+                      ? BgmsColors.textMuted.withValues(alpha: 0.15)
+                      : BgmsColors.success.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(6),
                   border: Border.all(
                     color: !detail.hasTacticalAnalysis
-                        ? Colors.amber
-                        : Colors.green,
+                        ? BgmsColors.textMuted
+                        : BgmsColors.success,
                     width: 1,
                   ),
                 ),
@@ -324,8 +327,8 @@ class _MetadataCard extends StatelessWidget {
                       : '분석 불가',
                   style: TextStyle(
                     color: !detail.hasTacticalAnalysis
-                        ? Colors.amber
-                        : Colors.greenAccent,
+                        ? BgmsColors.textSecondary
+                        : BgmsColors.success,
                     fontWeight: FontWeight.bold,
                     fontSize: 12,
                   ),
@@ -426,7 +429,7 @@ class _MetricGrid extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         color: BgmsColors.textSecondary,
-                        fontSize: 11,
+                        fontSize: 12,
                       ),
                     ),
                   ],
@@ -486,7 +489,7 @@ class _BenchmarkScoreCard extends StatelessWidget {
                   child: _BenchmarkMetricIndicator(
                     label: '교전 능력',
                     score: benchmark.combat,
-                    color: Colors.redAccent,
+                    color: BgmsColors.accent,
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -494,7 +497,7 @@ class _BenchmarkScoreCard extends StatelessWidget {
                   child: _BenchmarkMetricIndicator(
                     label: '전술 운영',
                     score: benchmark.tactical,
-                    color: Colors.amberAccent,
+                    color: BgmsColors.accent,
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -502,7 +505,7 @@ class _BenchmarkScoreCard extends StatelessWidget {
                   child: _BenchmarkMetricIndicator(
                     label: '생존 관리',
                     score: benchmark.survival,
-                    color: Colors.greenAccent,
+                    color: BgmsColors.accent,
                   ),
                 ),
               ],
@@ -553,18 +556,18 @@ class _BenchmarkScoreCard extends StatelessWidget {
                             vertical: 2,
                           ),
                           decoration: BoxDecoration(
-                            color: Colors.deepPurple.withValues(alpha: 0.2),
+                            color: BgmsColors.accent.withValues(alpha: 0.12),
                             borderRadius: BorderRadius.circular(4),
                             border: Border.all(
-                              color: Colors.purpleAccent,
-                              width: 0.5,
+                              color: BgmsColors.accent,
+                              width: 1,
                             ),
                           ),
                           child: Text(
                             benchmark.impactGrade!,
                             style: const TextStyle(
-                              color: Colors.purpleAccent,
-                              fontSize: 11,
+                              color: BgmsColors.accent,
+                              fontSize: 12,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
@@ -594,7 +597,7 @@ class _BenchmarkScoreCard extends StatelessWidget {
                                 reason,
                                 style: const TextStyle(
                                   color: BgmsColors.textMuted,
-                                  fontSize: 11,
+                                  fontSize: 12,
                                 ),
                               ),
                             ),
@@ -644,7 +647,7 @@ class _BenchmarkMetricIndicator extends StatelessWidget {
         Text(
           '${score.toStringAsFixed(1)}점',
           style: TextStyle(
-            color: color,
+            color: BgmsColors.textPrimary,
             fontWeight: FontWeight.bold,
             fontSize: 12,
           ),
@@ -691,7 +694,7 @@ class _TacticalPositioningCard extends StatelessWidget {
                     label: '고립 지수 (Isolation)',
                     value: isolation.isolationIndex.toStringAsFixed(2),
                     valueColor: isHighlyIsolated
-                        ? Colors.redAccent
+                        ? _dangerText
                         : BgmsColors.accent,
                   ),
                 ),
@@ -719,8 +722,8 @@ class _TacticalPositioningCard extends StatelessWidget {
                     label: '교차 피격(포위) 여부',
                     value: isolation.isCrossfire ? '피격 노출' : '안전',
                     valueColor: isolation.isCrossfire
-                        ? Colors.redAccent
-                        : Colors.greenAccent,
+                        ? _dangerText
+                        : BgmsColors.success,
                   ),
                 ),
               ],
@@ -730,13 +733,13 @@ class _TacticalPositioningCard extends StatelessWidget {
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
                 color: isHighlyIsolated
-                    ? Colors.redAccent.withValues(alpha: 0.05)
-                    : Colors.greenAccent.withValues(alpha: 0.05),
+                    ? BgmsColors.danger.withValues(alpha: 0.05)
+                    : BgmsColors.success.withValues(alpha: 0.05),
                 borderRadius: BorderRadius.circular(8),
                 border: Border.all(
                   color: isHighlyIsolated
-                      ? Colors.redAccent.withValues(alpha: 0.2)
-                      : Colors.greenAccent.withValues(alpha: 0.2),
+                      ? BgmsColors.danger.withValues(alpha: 0.2)
+                      : BgmsColors.success.withValues(alpha: 0.2),
                   width: 0.5,
                 ),
               ),
@@ -747,8 +750,8 @@ class _TacticalPositioningCard extends StatelessWidget {
                         ? Icons.warning_amber_rounded
                         : Icons.check_circle_outline,
                     color: isHighlyIsolated
-                        ? Colors.redAccent
-                        : Colors.greenAccent,
+                        ? BgmsColors.danger
+                        : BgmsColors.success,
                     size: 20,
                   ),
                   const SizedBox(width: 10),
@@ -757,10 +760,8 @@ class _TacticalPositioningCard extends StatelessWidget {
                       isHighlyIsolated
                           ? '교전 중 대열을 이탈해 혼자 고립되는 경향이 발견되었습니다. 팀원과의 거리를 유지해 백업을 확보하세요.'
                           : '팀과의 안정적인 대열 유지를 유지하며 안전하게 교전을 진행했습니다.',
-                      style: TextStyle(
-                        color: isHighlyIsolated
-                            ? Colors.redAccent
-                            : BgmsColors.textSecondary,
+                      style: const TextStyle(
+                        color: BgmsColors.textSecondary,
                         fontSize: 12,
                       ),
                     ),
@@ -816,8 +817,8 @@ class _TeamBackupCard extends StatelessWidget {
                         : 'N/A',
                     valueColor: hasTradeLatency
                         ? (backupSec < 10.0
-                              ? Colors.greenAccent
-                              : Colors.amberAccent)
+                              ? BgmsColors.success
+                              : BgmsColors.knock)
                         : BgmsColors.textMuted,
                   ),
                 ),
@@ -859,8 +860,8 @@ class _TeamBackupCard extends StatelessWidget {
                 value: (20.0 - backupSec).clamp(0.0, 20.0) / 20.0,
                 backgroundColor: BgmsColors.border,
                 color: backupSec < 8
-                    ? Colors.greenAccent
-                    : (backupSec < 15 ? Colors.amberAccent : Colors.redAccent),
+                    ? BgmsColors.success
+                    : (backupSec < 15 ? BgmsColors.knock : BgmsColors.danger),
                 minHeight: 4,
                 borderRadius: BorderRadius.circular(2),
               ),
@@ -870,10 +871,10 @@ class _TeamBackupCard extends StatelessWidget {
                     ? '초광속 백업. 아군이 쓰러지자마자 적을 처리했습니다.'
                     : (backupSec < 15
                           ? '안정적인 대응 속도로 아군 교전을 지원했습니다.'
-                          : '백업 템포가 약간 느립니다. 팀원이 싸우는 위치에 더 빠르게 개입하세요.'),
+                          : '백업이 느립니다. 교전 중인 팀원에게 더 빨리 합류하세요.'),
                 style: const TextStyle(
                   color: BgmsColors.textMuted,
-                  fontSize: 11,
+                  fontSize: 12,
                 ),
               ),
             ],
@@ -966,10 +967,10 @@ class _SpecialCombatCard extends StatelessWidget {
                     label: '1대1 결투 승률',
                     value: '${duel.duelWinRate.toStringAsFixed(0)}%',
                     valueColor: duel.duelWinRate >= 60
-                        ? Colors.greenAccent
+                        ? BgmsColors.success
                         : (duel.duelWinRate >= 45
                               ? BgmsColors.textPrimary
-                              : Colors.redAccent),
+                              : _dangerText),
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -1067,8 +1068,8 @@ class _MiniDataBox extends StatelessWidget {
         children: [
           Text(
             label,
-            style: const TextStyle(fontSize: 10, color: BgmsColors.textMuted),
-            maxLines: 1,
+            style: const TextStyle(fontSize: 12, color: BgmsColors.textMuted),
+            maxLines: 2,
             overflow: TextOverflow.ellipsis,
           ),
           const SizedBox(height: 4),

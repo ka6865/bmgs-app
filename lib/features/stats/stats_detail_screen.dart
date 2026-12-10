@@ -1209,7 +1209,7 @@ class _MetricsGrid extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        fontSize: 10,
+                        fontSize: 12,
                         color: BgmsColors.textSecondary,
                       ),
                     ),

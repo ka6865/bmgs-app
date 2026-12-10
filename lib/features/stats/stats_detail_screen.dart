@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/widgets/tier_icon.dart';
 import '../../core/network/api_exception.dart';
 import '../../core/observability/app_logger.dart';
 import '../../core/player/player_search_flow.dart';
@@ -1027,22 +1028,6 @@ Color _getTierColor(String tierName) {
   return color == BgmsColors.textMuted ? BgmsColors.accent : color;
 }
 
-IconData _getTierIcon(String tierName) {
-  if (tierName.contains('Bronze') || tierName.contains('Silver')) {
-    return Icons.shield;
-  }
-  if (tierName.contains('Gold')) return Icons.emoji_events;
-  if (tierName.contains('Platinum') ||
-      tierName.contains('Diamond') ||
-      tierName.contains('Crystal')) {
-    return Icons.diamond;
-  }
-  if (tierName.contains('Master') || tierName.contains('Survivor')) {
-    return Icons.military_tech;
-  }
-  return Icons.stars;
-}
-
 class _TierInfoPanel extends StatelessWidget {
   const _TierInfoPanel({required this.stats});
 
@@ -1057,9 +1042,7 @@ class _TierInfoPanel extends StatelessWidget {
     // RP를 다음 백 단위 기준 진척도로 환산
     final double progress = (rp % 100) / 100.0;
 
-    // 티어별 어울리는 아이콘 및 색상 설정
     final Color tierColor = _getTierColor(tierName);
-    final IconData tierIcon = _getTierIcon(tierName);
 
     return BgmsCard(
       child: Column(
@@ -1067,7 +1050,11 @@ class _TierInfoPanel extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(tierIcon, color: tierColor, size: 36),
+              // 웹과 같은 서버 티어 이미지를 쓴다.
+              TierIcon(
+                tier: stats.currentTier?['tier']?.toString(),
+                subTier: stats.currentTier?['subTier']?.toString(),
+              ),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(

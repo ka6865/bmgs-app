@@ -138,6 +138,28 @@ void main() {
     expect(find.text('필터 초기화'), findsNothing);
   });
 
+  testWidgets('시점은 3인칭/1인칭, 매치는 일반으로 표시하고 서버 값으로 보낸다', (tester) async {
+    final adapter = FakeHttpAdapter();
+    adapter.stub('/api/rankings', _rankingsResponse());
+
+    await _pumpRankings(tester, adapter);
+    await tester.tap(find.text('필터'));
+    await tester.pumpAndSettle();
+
+    expect(find.widgetWithText(ChoiceChip, '공식'), findsNothing);
+    await tester.tap(find.widgetWithText(ChoiceChip, '1인칭'));
+    await tester.pumpAndSettle();
+    expect(adapter.requestedPaths.last, contains('perspective=fpp'));
+
+    await tester.tap(find.widgetWithText(ChoiceChip, '3인칭'));
+    await tester.pumpAndSettle();
+    expect(adapter.requestedPaths.last, contains('perspective=tpp'));
+
+    await tester.tap(find.widgetWithText(ChoiceChip, '일반'));
+    await tester.pumpAndSettle();
+    expect(adapter.requestedPaths.last, contains('matchType=official'));
+  });
+
   testWidgets('API가 없으면 준비 중 안내와 재시도를 보여준다', (tester) async {
     final adapter = FakeHttpAdapter();
     adapter.stub('/api/rankings', {'error': 'not found'}, statusCode: 404);

@@ -1,3 +1,4 @@
+import 'package:bgms_mobile_app/core/widgets/tier_icon.dart';
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -551,6 +552,7 @@ void main() {
 
     // 2. 경쟁전 기본 선택 상태에서 티어 정보 (Gold III) 및 랭크포인트 진척도 바 노출 확인
     expect(find.text('Gold III'), findsOneWidget);
+    expect(find.byType(TierIcon), findsOneWidget);
     expect(find.byType(LinearProgressIndicator), findsOneWidget);
 
     // 3. 레이더 차트 렌더링 확인

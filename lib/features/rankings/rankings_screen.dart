@@ -51,12 +51,12 @@ class _RankingsScreenState extends State<RankingsScreen> {
   };
   static const _perspectives = <String, String>{
     'all': '전체',
-    'fpp': 'FPP',
-    'tpp': 'TPP',
+    'tpp': '3인칭',
+    'fpp': '1인칭',
   };
   static const _matchTypes = <String, String>{
     'all': '전체',
-    'official': '공식',
+    'official': '일반',
     'competitive': '경쟁',
   };
 

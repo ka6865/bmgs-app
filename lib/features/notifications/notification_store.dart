@@ -17,6 +17,7 @@ class NotificationStore {
   static const _snapshotsKey = 'bgms.notifications.snapshots';
   static const _settingsKey = 'bgms.notifications.settings';
   static const _lastCheckKey = 'bgms.notifications.lastCheck';
+  static const _checkOrderKey = 'bgms.notifications.checkOrder';
 
   /// 보관할 알림 최대 건수. 저장 용량을 예측 가능하게 유지한다.
   static const maxItems = 50;
@@ -126,6 +127,13 @@ class NotificationStore {
 
   Future<void> saveLastCheckedAt(DateTime value) async {
     await _prefs.setString(_lastCheckKey, value.toIso8601String());
+  }
+
+  Set<String> getCheckOrder() =>
+      (_prefs.getStringList(_checkOrderKey) ?? const <String>[]).toSet();
+
+  Future<void> saveCheckOrder(List<String> playerIds) async {
+    await _prefs.setStringList(_checkOrderKey, playerIds);
   }
 
   Future<void> _writeNotifications(List<BgmsNotification> items) async {

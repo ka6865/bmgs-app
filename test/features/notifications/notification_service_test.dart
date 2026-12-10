@@ -17,7 +17,10 @@ class _FakeStatsRepository extends PlayerStatsRepository {
 
   List<String> matchIds;
   Object? error;
-  int callCount = 0;
+  String? tier;
+  final requestedPlayers = <String>[];
+  final failedPlayers = <String>{};
+  int get callCount => requestedPlayers.length;
 
   @override
   Future<PlayerStatsBundle> fetchPlayerStats({
@@ -28,10 +31,16 @@ class _FakeStatsRepository extends PlayerStatsRepository {
     bool includeSummaries = true,
     int summaryLimit = 20,
   }) async {
-    callCount++;
+    expect(refresh, isFalse);
+    expect(includeSummaries, isFalse);
+    requestedPlayers.add(nickname);
+    if (failedPlayers.contains(nickname)) {
+      throw const PlayerStatsException('전적 조회 실패');
+    }
     final failure = error;
     if (failure != null) throw failure;
 
+    final currentTier = tier;
     return PlayerStatsBundle(
       profile: PlayerStatsProfile(
         nickname: nickname,
@@ -46,7 +55,22 @@ class _FakeStatsRepository extends PlayerStatsRepository {
         matchModes: const {},
         seasonsList: const [],
         updatedAt: _now,
-        modeStats: const {},
+        modeStats: currentTier == null
+            ? const {}
+            : {
+                'ranked': {
+                  'squad': GameModeStats.fromJson({
+                    'currentTier': {'tier': currentTier, 'subTier': '2'},
+                  }),
+                },
+              },
+        statsAvailability: {
+          'ranked': StatsAvailability(
+            status: currentTier == null
+                ? StatsAvailabilityStatus.unavailable
+                : StatsAvailabilityStatus.ready,
+          ),
+        },
       ),
       matches: const [],
       summaryFallback: false,
@@ -85,6 +109,67 @@ Future<({NotificationStore store, LocalPlayerStore players})> _buildStores({
 }
 
 void main() {
+  test('자동 확인과 수동 확인이 겹치면 조회를 한 번만 실행한다', () async {
+    final stores = await _buildStores();
+    final repository = _FakeStatsRepository();
+    final service = NotificationService(
+      store: stores.store,
+      playerStore: stores.players,
+      statsRepository: repository,
+    );
+
+    await Future.wait([service.checkIfDue(), service.checkNow()]);
+
+    expect(repository.callCount, 1);
+  });
+
+  test('경쟁전 조회 불가를 강등으로 알리지 않고 마지막 확인 티어를 유지한다', () async {
+    final stores = await _buildStores();
+    final repository = _FakeStatsRepository()..tier = 'Gold';
+    var now = _now;
+    final service = NotificationService(
+      store: stores.store,
+      playerStore: stores.players,
+      statsRepository: repository,
+      clock: () => now,
+    );
+    await service.checkNow();
+    now = now.add(const Duration(hours: 1));
+    repository.tier = null;
+    await service.checkNow();
+    expect(stores.store.getNotifications(), isEmpty);
+    expect(stores.store.getSnapshot('steam:tester')?.tierName, 'Gold 2');
+
+    now = now.add(const Duration(hours: 1));
+    repository.tier = 'Platinum';
+    await service.checkNow();
+    expect(stores.store.getNotifications().single.title, '티어가 올랐습니다');
+  });
+
+  test('실패한 즐겨찾기가 다음 확인을 독점하지 않는다', () async {
+    final stores = await _buildStores(
+      favorites: const ['healthy', 'a', 'b', 'c', 'd', 'e'],
+    );
+    final repository = _FakeStatsRepository()
+      ..failedPlayers.addAll(['a', 'b', 'c', 'd', 'e']);
+    var now = _now;
+    final service = NotificationService(
+      store: stores.store,
+      playerStore: stores.players,
+      statsRepository: repository,
+      clock: () => now,
+    );
+
+    final first = await service.checkNow();
+    expect(first, (created: 0, checked: 0, failed: 5));
+    expect(repository.requestedPlayers, isNot(contains('healthy')));
+    now = now.add(const Duration(hours: 1));
+    final second = await service.checkNow();
+    expect(second, (created: 0, checked: 1, failed: 4));
+    expect(repository.requestedPlayers, contains('healthy'));
+    expect(stores.store.getSnapshot('steam:healthy'), isNotNull);
+  });
+
   test('첫 확인은 스냅샷만 저장하고 알림을 만들지 않는다', () async {
     final stores = await _buildStores();
     final service = NotificationService(
@@ -94,7 +179,7 @@ void main() {
       clock: () => _now,
     );
 
-    expect(await service.checkNow(), 0);
+    expect((await service.checkNow()).created, 0);
     expect(stores.store.getSnapshot('steam:tester'), isNotNull);
   });
 
@@ -112,9 +197,9 @@ void main() {
 
     await service.checkNow();
     repository.matchIds = const ['match-2', 'match-1'];
-    final created = await service.checkNow();
+    final result = await service.checkNow();
 
-    expect(created, 1);
+    expect(result.created, 1);
     expect(stores.store.getNotifications(), hasLength(1));
     expect(presenter.shown, hasLength(1));
   });
@@ -139,7 +224,7 @@ void main() {
     expect(presenter.shown, isEmpty);
   });
 
-  test('전적 조회 실패는 조용히 넘긴다', () async {
+  test('전적 조회 실패를 변경 없음과 구분할 수 있다', () async {
     final stores = await _buildStores();
     final service = NotificationService(
       store: stores.store,
@@ -150,7 +235,7 @@ void main() {
       clock: () => _now,
     );
 
-    expect(await service.checkNow(), 0);
+    expect(await service.checkNow(), (created: 0, checked: 0, failed: 1));
     expect(stores.store.getNotifications(), isEmpty);
     expect(stores.store.getLastCheckedAt(), _now);
   });
@@ -165,7 +250,7 @@ void main() {
       clock: () => _now,
     );
 
-    expect(await service.checkNow(), 0);
+    expect((await service.checkNow()).checked, 0);
     expect(repository.callCount, 0);
   });
 
@@ -182,7 +267,7 @@ void main() {
       clock: () => _now,
     );
 
-    expect(await service.checkNow(), 0);
+    expect((await service.checkNow()).checked, 0);
     expect(repository.callCount, 0);
   });
 
@@ -203,7 +288,7 @@ void main() {
       clock: () => _now.add(const Duration(hours: 1)),
     );
 
-    expect(await service.checkIfDue(), 0);
+    expect((await service.checkIfDue()).checked, 0);
     expect(repository.callCount, 0);
   });
 

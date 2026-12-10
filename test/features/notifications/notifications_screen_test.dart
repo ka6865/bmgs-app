@@ -2,6 +2,7 @@ import 'package:bgms_mobile_app/core/theme/app_theme.dart';
 import 'package:bgms_mobile_app/features/notifications/notification_bell.dart';
 import 'package:bgms_mobile_app/features/notifications/notification_models.dart';
 import 'package:bgms_mobile_app/features/notifications/notification_providers.dart';
+import 'package:bgms_mobile_app/features/notifications/notification_service.dart';
 import 'package:bgms_mobile_app/features/notifications/notification_store.dart';
 import 'package:bgms_mobile_app/features/notifications/notifications_screen.dart';
 import 'package:flutter/material.dart';
@@ -49,7 +50,36 @@ Future<void> _pumpScreen(WidgetTester tester, NotificationStore store) async {
   await tester.pumpAndSettle();
 }
 
+class _FailedCheckController extends NotificationController {
+  _FailedCheckController(super.ref);
+
+  @override
+  Future<NotificationCheckResult> refreshNow() async =>
+      (created: 0, checked: 0, failed: 1);
+}
+
 void main() {
+  testWidgets('수동 확인 실패를 변경 없음으로 안내하지 않는다', (tester) async {
+    final store = await _seed(const []);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          notificationStoreProvider.overrideWith((ref) async => store),
+          notificationControllerProvider.overrideWith(
+            _FailedCheckController.new,
+          ),
+        ],
+        child: const MaterialApp(home: NotificationsScreen()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('전적 다시 확인'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('전적을 확인하지 못했습니다.'), findsOneWidget);
+    expect(find.text('변경된 전적이 없습니다.'), findsNothing);
+  });
+
   testWidgets('알림 목록을 렌더링한다', (tester) async {
     final store = await _seed([
       _notification(id: 'a', title: '새 매치'),

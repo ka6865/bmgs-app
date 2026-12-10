@@ -64,10 +64,14 @@ List<BgmsNotification> detectNotifications({
   }
 
   // 시즌이 바뀌면 티어가 초기화되므로 하락으로 오인하지 않도록 건너뛴다.
+  final previousTier = previous.tierName;
+  final currentTier = current.tierName;
   if (settings.isEnabled(BgmsNotificationKind.tierChange) &&
       !_isSeasonChanged(previous, current) &&
-      previous.tierName != current.tierName) {
-    final promoted = _isPromotion(previous.tierName, current.tierName);
+      previousTier != null &&
+      currentTier != null &&
+      previousTier != currentTier) {
+    final promoted = _isPromotion(previousTier, currentTier);
     events.add(
       BgmsNotification(
         id: '$idPrefix:tier',
@@ -76,8 +80,8 @@ List<BgmsNotification> detectNotifications({
         platform: current.platform,
         title: promoted ? '티어가 올랐습니다' : '티어가 내려갔습니다',
         body:
-            '${current.nickname} 님이 ${previous.tierName}에서 '
-            '${current.tierName}(으)로 이동했습니다.',
+            '${current.nickname} 님이 $previousTier에서 '
+            '$currentTier(으)로 이동했습니다.',
         createdAt: timestamp,
       ),
     );

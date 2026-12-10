@@ -8,6 +8,8 @@ import 'notification_presenter.dart';
 import 'notification_settings.dart';
 import 'notification_store.dart';
 
+typedef NotificationCheckResult = ({int created, int checked, int failed});
+
 /// 즐겨찾기 플레이어의 전적 변화를 확인해 알림을 만든다.
 ///
 /// 저장소에서 스냅샷을 읽고, 전적을 조회하고, 감지 함수를 돌리고, 결과를 저장하고
@@ -26,57 +28,86 @@ class NotificationService {
   final PlayerStatsRepository statsRepository;
   final NotificationPresenter presenter;
   final DateTime Function() _clock;
+  Future<NotificationCheckResult>? _checking;
+  static const _emptyResult = (created: 0, checked: 0, failed: 0);
 
   /// 한 번에 확인할 즐겨찾기 최대 인원. PUBG API 호출 한도를 고려한 상한이다.
   static const maxPlayersPerRun = 5;
 
-  /// 확인 주기가 지났을 때만 감지를 실행한다. 생성된 알림 수를 반환한다.
-  Future<int> checkIfDue() async {
+  /// 확인 주기가 지났을 때만 감지를 실행한다.
+  Future<NotificationCheckResult> checkIfDue() async {
     final settings = store.getSettings();
     final now = _clock();
     if (!settings.shouldCheck(
       lastCheckedAt: store.getLastCheckedAt(),
       now: now,
     )) {
-      return 0;
+      return _emptyResult;
     }
     return checkNow();
   }
 
   /// 주기를 무시하고 즉시 감지한다. 사용자가 직접 새로고침할 때 쓴다.
-  Future<int> checkNow() async {
+  Future<NotificationCheckResult> checkNow() =>
+      _checking ??= _check().whenComplete(() {
+        _checking = null;
+      });
+
+  Future<NotificationCheckResult> _check() async {
     final settings = store.getSettings();
-    if (!settings.hasAnyEnabled) return 0;
+    if (!settings.hasAnyEnabled) return _emptyResult;
 
     final favorites = await playerStore.getFavoritePlayers();
     if (favorites.isEmpty) {
       await store.saveLastCheckedAt(_clock());
-      return 0;
+      return _emptyResult;
     }
 
     final snapshots = store.getSnapshots();
-    favorites.sort((a, b) {
+    final order = store.getCheckOrder();
+    final byId = {for (final player in favorites) player.id: player};
+    final unqueued = favorites
+        .where((player) => !order.contains(player.id))
+        .toList();
+    unqueued.sort((a, b) {
       final first = snapshots[a.id]?.capturedAt;
       final second = snapshots[b.id]?.capturedAt;
       if (first == null) return second == null ? 0 : -1;
       if (second == null) return 1;
       return first.compareTo(second);
     });
+    final queue = [...unqueued, for (final id in order) ?byId[id]];
+    final batch = queue.take(maxPlayersPerRun).toList();
 
     final created = <BgmsNotification>[];
-    for (final player in favorites.take(maxPlayersPerRun)) {
-      created.addAll(await _checkPlayer(player, settings: settings));
+    var failed = 0;
+    for (final player in batch) {
+      final events = await _checkPlayer(player, settings: settings);
+      if (events == null) {
+        failed++;
+      } else {
+        created.addAll(events);
+      }
     }
 
+    // 실패한 플레이어도 뒤로 보내 다음 확인의 자리를 독점하지 않게 한다.
+    await store.saveCheckOrder([
+      for (final player in queue.skip(batch.length)) player.id,
+      for (final player in batch) player.id,
+    ]);
     await store.saveLastCheckedAt(_clock());
-    if (created.isEmpty) return 0;
-
-    await store.addAll(created);
-    await _present(created);
-    return created.length;
+    if (created.isNotEmpty) {
+      await store.addAll(created);
+      await _present(created);
+    }
+    return (
+      created: created.length,
+      checked: batch.length - failed,
+      failed: failed,
+    );
   }
 
-  Future<List<BgmsNotification>> _checkPlayer(
+  Future<List<BgmsNotification>?> _checkPlayer(
     StoredPlayer player, {
     required NotificationSettings settings,
   }) async {
@@ -86,11 +117,15 @@ class NotificationService {
         platform: player.platform,
         includeSummaries: false,
       );
-      final current = PlayerSnapshot.fromProfile(
-        bundle.profile,
-        capturedAt: _clock(),
+      final profile = bundle.profile;
+      final previous = store.getSnapshot(
+        PlayerSnapshot.playerIdFor(profile.platform, profile.nickname),
       );
-      final previous = store.getSnapshot(current.playerId);
+      final current = PlayerSnapshot.fromProfile(
+        profile,
+        capturedAt: _clock(),
+        previous: previous,
+      );
 
       final events = detectNotifications(
         previous: previous,
@@ -115,7 +150,7 @@ class NotificationService {
           if (apiError != null) 'kind': apiError.kind.name,
         },
       );
-      return const [];
+      return null;
     }
   }
 

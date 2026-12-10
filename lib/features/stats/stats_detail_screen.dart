@@ -399,6 +399,7 @@ class _StatsDetailScreenState extends State<StatsDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final nickname = widget.nickname?.trim() ?? '';
+    final refreshing = _isRequestInFlight && _lastBundle != null;
 
     // 셸이 Scaffold를 제공하지만, 전적 화면을 단독으로 띄우는 경우에도
     // TextField와 InkWell이 요구하는 Material 기반을 보장한다.
@@ -427,8 +428,18 @@ class _StatsDetailScreenState extends State<StatsDetailScreen> {
                       onPressed: _isRefreshCoolingDown || _isRequestInFlight
                           ? null
                           : _retry,
-                      icon: const Icon(Icons.refresh, color: BgmsColors.accent),
-                      tooltip: _isRefreshCoolingDown
+                      icon: refreshing
+                          ? const SizedBox.square(
+                              dimension: 18,
+                              child: CircularProgressIndicator(
+                                color: BgmsColors.accent,
+                                strokeWidth: 2,
+                              ),
+                            )
+                          : const Icon(Icons.refresh, color: BgmsColors.accent),
+                      tooltip: refreshing
+                          ? '전적 갱신 중'
+                          : _isRefreshCoolingDown
                           ? '${_refreshRemainingSeconds ?? 1}초 후 새로고침 가능'
                           : '새로고침',
                     ),
@@ -476,13 +487,16 @@ class _StatsDetailScreenState extends State<StatsDetailScreen> {
           FutureBuilder<PlayerStatsBundle>(
             future: _statsFuture,
             builder: (context, snapshot) {
-              if (snapshot.connectionState == ConnectionState.waiting) {
+              final waiting =
+                  snapshot.connectionState == ConnectionState.waiting;
+              final bundle = waiting ? _lastBundle : snapshot.data;
+              if (waiting && bundle == null) {
                 return _LoadingPanel(
                   nickname: nickname,
                   platform: _normalizedPlatform,
                 );
               }
-              if (snapshot.hasError) {
+              if (!waiting && snapshot.hasError) {
                 final error = snapshot.error;
                 final canRetry =
                     (error is! PlayerStatsException || error.isRetryable) &&
@@ -507,7 +521,6 @@ class _StatsDetailScreenState extends State<StatsDetailScreen> {
                   ),
                 );
               }
-              final bundle = snapshot.data;
               if (bundle == null) {
                 return const _StatePanel(
                   icon: Icons.inbox_outlined,

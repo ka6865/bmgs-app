@@ -12,6 +12,9 @@ import 'match_ai_repository.dart';
 import 'widgets/match_team_and_ai.dart';
 import '../../core/widgets/share_button.dart';
 
+/// 작은 숫자용 danger. 카드 배경 위에서 danger 원색은 약 4.3:1이라 4.5:1을 넘기도록 밝힌 값(약 5.7:1).
+const _dangerText = Color(0xFFF06A6E);
+
 class MatchDetailScreen extends StatefulWidget {
   const MatchDetailScreen({
     super.key,
@@ -324,7 +327,7 @@ class _MetadataCard extends StatelessWidget {
                       : '분석 불가',
                   style: TextStyle(
                     color: !detail.hasTacticalAnalysis
-                        ? BgmsColors.textMuted
+                        ? BgmsColors.textSecondary
                         : BgmsColors.success,
                     fontWeight: FontWeight.bold,
                     fontSize: 12,
@@ -691,7 +694,7 @@ class _TacticalPositioningCard extends StatelessWidget {
                     label: '고립 지수 (Isolation)',
                     value: isolation.isolationIndex.toStringAsFixed(2),
                     valueColor: isHighlyIsolated
-                        ? BgmsColors.danger
+                        ? _dangerText
                         : BgmsColors.accent,
                   ),
                 ),
@@ -719,7 +722,7 @@ class _TacticalPositioningCard extends StatelessWidget {
                     label: '교차 피격(포위) 여부',
                     value: isolation.isCrossfire ? '피격 노출' : '안전',
                     valueColor: isolation.isCrossfire
-                        ? BgmsColors.danger
+                        ? _dangerText
                         : BgmsColors.success,
                   ),
                 ),
@@ -757,10 +760,8 @@ class _TacticalPositioningCard extends StatelessWidget {
                       isHighlyIsolated
                           ? '교전 중 대열을 이탈해 혼자 고립되는 경향이 발견되었습니다. 팀원과의 거리를 유지해 백업을 확보하세요.'
                           : '팀과의 안정적인 대열 유지를 유지하며 안전하게 교전을 진행했습니다.',
-                      style: TextStyle(
-                        color: isHighlyIsolated
-                            ? BgmsColors.danger
-                            : BgmsColors.textSecondary,
+                      style: const TextStyle(
+                        color: BgmsColors.textSecondary,
                         fontSize: 12,
                       ),
                     ),
@@ -969,7 +970,7 @@ class _SpecialCombatCard extends StatelessWidget {
                         ? BgmsColors.success
                         : (duel.duelWinRate >= 45
                               ? BgmsColors.textPrimary
-                              : BgmsColors.danger),
+                              : _dangerText),
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -1068,7 +1069,7 @@ class _MiniDataBox extends StatelessWidget {
           Text(
             label,
             style: const TextStyle(fontSize: 12, color: BgmsColors.textMuted),
-            maxLines: 1,
+            maxLines: 2,
             overflow: TextOverflow.ellipsis,
           ),
           const SizedBox(height: 4),

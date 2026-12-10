@@ -136,6 +136,8 @@ class MockPlayerStatsRepository extends Fake implements PlayerStatsRepository {
 }
 
 class _RefreshFailureRepository extends MockPlayerStatsRepository {
+  final refreshGate = Completer<void>();
+
   @override
   Future<PlayerStatsBundle> fetchPlayerStats({
     required String nickname,
@@ -146,8 +148,8 @@ class _RefreshFailureRepository extends MockPlayerStatsRepository {
     int summaryLimit = 20,
   }) {
     if (refresh) {
-      return Future.error(
-        const PlayerStatsException(
+      return refreshGate.future.then(
+        (_) => throw const PlayerStatsException(
           '호출 한도 초과',
           retryAfter: Duration(seconds: 60),
         ),
@@ -768,12 +770,13 @@ void main() {
   });
 
   testWidgets('갱신 실패 시 이전 경기와 모드를 유지하고 재시도 대기를 표시한다', (tester) async {
+    final repository = _RefreshFailureRepository();
     await tester.pumpWidget(
       MaterialApp(
         home: StatsDetailScreen(
           nickname: 'Player',
           platform: 'steam',
-          repository: _RefreshFailureRepository(),
+          repository: repository,
         ),
       ),
     );
@@ -783,6 +786,9 @@ void main() {
     await tester.pumpAndSettle();
     await _openMatches(tester);
     await tester.tap(find.byTooltip('새로고침'));
+    await tester.pump();
+    expect(find.byType(MatchCard), findsNWidgets(2));
+    repository.refreshGate.complete();
     await tester.pumpAndSettle();
     expect(find.textContaining('최신 갱신 실패 · 이전 기록을 유지합니다.'), findsOneWidget);
     final coolingButton = find.byWidgetPredicate(

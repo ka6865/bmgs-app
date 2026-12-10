@@ -68,18 +68,18 @@ class NotificationController {
   }
 
   /// 확인 주기가 지났으면 즐겨찾기 전적을 다시 확인한다.
-  Future<int> checkIfDue() async {
+  Future<NotificationCheckResult> checkIfDue() async {
     final service = await _ref.read(notificationServiceProvider.future);
-    final created = await service.checkIfDue();
-    if (created > 0) _invalidateList();
-    return created;
+    final result = await service.checkIfDue();
+    if (result.created > 0) _invalidateList();
+    return result;
   }
 
-  Future<int> refreshNow() async {
+  Future<NotificationCheckResult> refreshNow() async {
     final service = await _ref.read(notificationServiceProvider.future);
-    final created = await service.checkNow();
+    final result = await service.checkNow();
     _invalidateList();
-    return created;
+    return result;
   }
 
   Future<void> markAsRead(String id) async {

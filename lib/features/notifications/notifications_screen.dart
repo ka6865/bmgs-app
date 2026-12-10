@@ -7,11 +7,50 @@ import '../../core/widgets/app_panels.dart';
 import 'notification_models.dart';
 import 'notification_providers.dart';
 
-class NotificationsScreen extends ConsumerWidget {
+class NotificationsScreen extends ConsumerStatefulWidget {
   const NotificationsScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<NotificationsScreen> createState() =>
+      _NotificationsScreenState();
+}
+
+class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
+  bool _refreshing = false;
+
+  Future<void> _refresh() async {
+    if (_refreshing) return;
+    setState(() => _refreshing = true);
+
+    String message;
+    try {
+      final result = await ref
+          .read(notificationControllerProvider)
+          .refreshNow();
+      message = switch (result) {
+        (created: > 0, checked: _, failed: > 0) =>
+          '새 알림 ${result.created}건을 확인했습니다. 일부 전적을 불러오지 못했습니다.',
+        (created: > 0, checked: _, failed: _) =>
+          '새 알림 ${result.created}건을 확인했습니다.',
+        (created: _, checked: 0, failed: > 0) =>
+          '전적을 확인하지 못했습니다. 잠시 후 다시 시도해 주세요.',
+        (created: _, checked: _, failed: > 0) => '일부 전적을 확인하지 못했습니다.',
+        (created: _, checked: 0, failed: _) => '확인할 즐겨찾기 또는 켜진 알림이 없습니다.',
+        _ => '변경된 전적이 없습니다.',
+      };
+    } catch (_) {
+      message = '전적을 확인하지 못했습니다. 잠시 후 다시 시도해 주세요.';
+    }
+
+    if (!mounted) return;
+    setState(() => _refreshing = false);
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final notifications = ref.watch(notificationsProvider);
     final controller = ref.read(notificationControllerProvider);
 
@@ -21,18 +60,8 @@ class NotificationsScreen extends ConsumerWidget {
         backgroundColor: BgmsColors.surface,
         actions: [
           IconButton(
-            tooltip: '전적 다시 확인',
-            onPressed: () async {
-              final created = await controller.refreshNow();
-              if (!context.mounted) return;
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(
-                    created > 0 ? '새 알림 $created건을 확인했습니다.' : '변경된 전적이 없습니다.',
-                  ),
-                ),
-              );
-            },
+            tooltip: _refreshing ? '전적 확인 중' : '전적 다시 확인',
+            onPressed: _refreshing ? null : _refresh,
             icon: const Icon(Icons.refresh),
           ),
           IconButton(
@@ -82,6 +111,7 @@ class NotificationsScreen extends ConsumerWidget {
         ),
         AsyncValue(:final value) => _NotificationList(
           notifications: value ?? const [],
+          onRefresh: _refresh,
         ),
       },
     );
@@ -89,9 +119,13 @@ class NotificationsScreen extends ConsumerWidget {
 }
 
 class _NotificationList extends ConsumerWidget {
-  const _NotificationList({required this.notifications});
+  const _NotificationList({
+    required this.notifications,
+    required this.onRefresh,
+  });
 
   final List<BgmsNotification> notifications;
+  final Future<void> Function() onRefresh;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -109,9 +143,7 @@ class _NotificationList extends ConsumerWidget {
     final controller = ref.read(notificationControllerProvider);
 
     return RefreshIndicator(
-      onRefresh: () async {
-        await controller.refreshNow();
-      },
+      onRefresh: onRefresh,
       child: ListView.separated(
         padding: const EdgeInsets.all(BgmsSpacing.lg),
         itemCount: notifications.length,

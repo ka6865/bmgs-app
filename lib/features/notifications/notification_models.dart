@@ -43,17 +43,22 @@ class PlayerSnapshot {
   /// 최근 매치 목록의 첫 항목. 비어 있으면 빈 문자열이다.
   final String latestMatchId;
   final int matchCount;
-  final String tierName;
+  final String? tierName;
   final String seasonId;
   final DateTime capturedAt;
 
-  String get playerId => '${platform.toLowerCase()}:${nickname.toLowerCase()}';
+  String get playerId => playerIdFor(platform, nickname);
+
+  static String playerIdFor(String platform, String nickname) =>
+      '${platform.toLowerCase()}:${nickname.toLowerCase()}';
 
   /// API 응답에서 비교에 필요한 값만 추려낸다.
   static PlayerSnapshot fromProfile(
     PlayerStatsProfile profile, {
     required DateTime capturedAt,
+    PlayerSnapshot? previous,
   }) {
+    final seasonId = profile.seasonId ?? '';
     return PlayerSnapshot(
       nickname: profile.nickname,
       platform: profile.platform,
@@ -61,28 +66,41 @@ class PlayerSnapshot {
           ? ''
           : profile.recentMatches.first,
       matchCount: profile.recentMatches.length,
-      tierName: _resolveTierName(profile),
-      seasonId: profile.seasonId ?? '',
+      tierName:
+          _resolveTierName(profile) ??
+          (previous?.seasonId == seasonId ? previous?.tierName : null),
+      seasonId: seasonId,
       capturedAt: capturedAt,
     );
   }
 
   /// 경쟁전 스쿼드 티어를 대표 티어로 쓴다. 없으면 다른 모드를 순서대로 찾는다.
-  static String _resolveTierName(PlayerStatsProfile profile) {
-    final ranked = profile.modeStats['ranked'];
-    if (ranked == null || ranked.isEmpty) return 'Unranked';
+  static String? _resolveTierName(PlayerStatsProfile profile) {
+    final status = profile.statsAvailability['ranked']?.status;
+    if (status == StatsAvailabilityStatus.stale ||
+        status == StatsAvailabilityStatus.unavailable) {
+      return null;
+    }
 
-    for (final mode in const ['squad', 'squad-fpp', 'duo', 'duo-fpp', 'solo']) {
+    final ranked = profile.modeStats['ranked'];
+    if (ranked == null) return null;
+
+    for (final mode in {
+      'squad',
+      'squad-fpp',
+      'duo',
+      'duo-fpp',
+      'solo',
+      ...ranked.keys,
+    }) {
       final stats = ranked[mode];
-      if (stats != null && stats.currentTier != null) {
+      if (stats == null) continue;
+      final tier = stats.currentTier?['tier'];
+      if (tier is String && tier.trim().isNotEmpty) {
         return stats.currentTierName;
       }
     }
-    final first = ranked.values.firstWhere(
-      (stats) => stats.currentTier != null,
-      orElse: () => ranked.values.first,
-    );
-    return first.currentTierName;
+    return null;
   }
 
   Map<String, dynamic> toJson() => {
@@ -105,7 +123,7 @@ class PlayerSnapshot {
       platform: platform,
       latestMatchId: json['latestMatchId']?.toString() ?? '',
       matchCount: int.tryParse(json['matchCount']?.toString() ?? '') ?? 0,
-      tierName: json['tierName']?.toString() ?? 'Unranked',
+      tierName: json['tierName']?.toString(),
       seasonId: json['seasonId']?.toString() ?? '',
       capturedAt:
           DateTime.tryParse(json['capturedAt']?.toString() ?? '') ??

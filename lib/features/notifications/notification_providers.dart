@@ -8,10 +8,19 @@ import 'notification_presenter.dart';
 import 'notification_service.dart';
 import 'notification_settings.dart';
 import 'notification_store.dart';
+import 'push_service.dart';
 
 /// OS 알림 표시 구현. 테스트에서 fake로 override 한다.
 final notificationPresenterProvider = Provider<NotificationPresenter>(
   (ref) => LocalNotificationPresenter(),
+);
+
+/// iOS 서버 푸시 등록과 탭 처리.
+final pushServiceProvider = Provider<PushService>(
+  (ref) => PushService(
+    client: ref.watch(apiClientProvider),
+    presenter: ref.watch(notificationPresenterProvider),
+  ),
 );
 
 final notificationStoreProvider = FutureProvider<NotificationStore>((

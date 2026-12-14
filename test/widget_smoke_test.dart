@@ -428,7 +428,9 @@ void main() {
     expect(find.text('지도'), findsWidgets);
     expect(find.widgetWithText(ChoiceChip, '에란겔'), findsOneWidget);
     expect(find.widgetWithText(ChoiceChip, '미라마'), findsOneWidget);
-    expect(find.byType(FilterChip), findsNothing);
+    // 접힌 마커 필터 칩은 없고 꿀자리 토글만 있다.
+    expect(find.byType(FilterChip), findsOneWidget);
+    expect(find.widgetWithText(FilterChip, '꿀자리'), findsOneWidget);
     expect(find.byType(MapMarkerWidget), findsNothing);
   });
 

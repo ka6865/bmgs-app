@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../core/config/app_config.dart';
 import '../../core/network/api_exception.dart';
 import '../../core/network/bgms_api_client.dart';
+import 'hold_spot_models.dart';
 import 'map_models.dart';
 
 class MapsRepository {
@@ -36,6 +37,21 @@ class MapsRepository {
             ? '이 맵의 마커 데이터를 준비하고 있습니다.'
             : '지도 마커를 불러오지 못했습니다. ${apiError.message}',
       );
+    }
+  }
+
+  /// 실패는 [ApiException]으로 올려 화면이 서버 메시지를 보여준다. 데이터가 없으면 null이다.
+  Future<HoldSpotSelection?> fetchHoldSpots({
+    required String mapId,
+    required int size,
+    required String mode,
+  }) async {
+    try {
+      return HoldSpotSelection.fromJson(
+        await _client.fetchHoldSpots(map: mapId, size: size, mode: mode),
+      );
+    } catch (error) {
+      throw ApiException.from(error);
     }
   }
 

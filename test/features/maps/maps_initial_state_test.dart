@@ -110,7 +110,9 @@ void main() {
     expect(find.byType(MapMarkerWidget), findsNothing);
     await tester.tap(find.text('미라마'));
     await tester.pumpAndSettle();
-    expect(find.byType(FilterChip), findsNothing);
+    // 접힌 마커 필터 칩은 없고 꿀자리 토글만 있다.
+    expect(find.byType(FilterChip), findsOneWidget);
+    expect(find.widgetWithText(FilterChip, '꿀자리'), findsOneWidget);
     expect(find.byType(MapMarkerWidget), findsOneWidget);
     await tester.tap(find.text('마커 필터'));
     await tester.pumpAndSettle();
@@ -162,7 +164,9 @@ void main() {
           .selected,
       isTrue,
     );
-    expect(find.byType(FilterChip), findsNothing);
+    // 접힌 마커 필터 칩은 없고 꿀자리 토글만 있다.
+    expect(find.byType(FilterChip), findsOneWidget);
+    expect(find.widgetWithText(FilterChip, '꿀자리'), findsOneWidget);
     expect(find.byType(MapMarkerWidget), findsOneWidget);
   });
 }

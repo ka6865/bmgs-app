@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../core/config/app_config.dart';
 import '../../core/theme/bgms_theme.dart';
 import '../../core/widgets/bgms_brand_header.dart';
+import 'hold_spot_models.dart';
+import 'hold_spots_layer.dart';
 import 'map_fullscreen_view.dart';
 import 'map_models.dart';
 import 'map_marker_overlay.dart';
@@ -32,6 +34,23 @@ class _MapsScreenState extends State<MapsScreen> {
   late Future<MapMarkerLayer> _markerFuture;
   Map<String, List<String>> _adminSettings = {};
 
+  /// 꿀자리 레이어. 켤 때와 조건·맵이 바뀔 때만 요청한다.
+  bool _holdSpotsOn = false;
+  int _holdSize = 4;
+  String _holdMode = 'auto';
+  Future<HoldSpotSelection?>? _holdFuture;
+
+  void _loadHoldSpots() {
+    // 응답이 첫 빌드보다 먼저 실패해도 미처리 오류가 되지 않게 한다. 화면은 FutureBuilder가 그린다.
+    _holdFuture = _holdSpotsOn
+        ? (_repository.fetchHoldSpots(
+            mapId: _selectedMap.id,
+            size: _holdSize,
+            mode: _holdMode,
+          )..ignore())
+        : null;
+  }
+
   @override
   void initState() {
     super.initState();
@@ -55,6 +74,7 @@ class _MapsScreenState extends State<MapsScreen> {
     _adminSettings = {};
     _showFilters = false;
     _markerFuture = _loadMarkers();
+    _loadHoldSpots();
   }
 
   Future<MapMarkerLayer> _loadMarkers() async {
@@ -178,6 +198,7 @@ class _MapsScreenState extends State<MapsScreen> {
                               _adminSettings = {};
                               _showFilters = false;
                               _markerFuture = _loadMarkers();
+                              _loadHoldSpots();
                             });
                           },
                         ),
@@ -186,14 +207,44 @@ class _MapsScreenState extends State<MapsScreen> {
                 ),
               ),
               const SizedBox(height: BgmsSpacing.lg),
-              if (uniqueKoreanLabels.isNotEmpty)
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: TextButton.icon(
-                    onPressed: () =>
-                        setState(() => _showFilters = !_showFilters),
-                    icon: Icon(_showFilters ? Icons.expand_less : Icons.tune),
-                    label: Text(_showFilters ? '필터 접기' : '마커 필터'),
+              Row(
+                children: [
+                  if (uniqueKoreanLabels.isNotEmpty)
+                    TextButton.icon(
+                      onPressed: () =>
+                          setState(() => _showFilters = !_showFilters),
+                      icon: Icon(_showFilters ? Icons.expand_less : Icons.tune),
+                      label: Text(_showFilters ? '필터 접기' : '마커 필터'),
+                    ),
+                  const Spacer(),
+                  FilterChip(
+                    avatar: const Icon(Icons.shield_outlined, size: 18),
+                    label: const Text('꿀자리'),
+                    selected: _holdSpotsOn,
+                    showCheckmark: false,
+                    onSelected: (on) => setState(() {
+                      _holdSpotsOn = on;
+                      _loadHoldSpots();
+                    }),
+                  ),
+                ],
+              ),
+              if (_holdFuture case final holdFuture?)
+                Padding(
+                  padding: const EdgeInsets.only(top: BgmsSpacing.sm),
+                  child: HoldSpotsControls(
+                    size: _holdSize,
+                    mode: _holdMode,
+                    future: holdFuture,
+                    onSize: (size) => setState(() {
+                      _holdSize = size;
+                      _loadHoldSpots();
+                    }),
+                    onMode: (mode) => setState(() {
+                      _holdMode = mode;
+                      _loadHoldSpots();
+                    }),
+                    onRetry: () => setState(_loadHoldSpots),
                   ),
                 ),
               if (_showFilters)
@@ -225,6 +276,7 @@ class _MapsScreenState extends State<MapsScreen> {
                 activeLayers: _layers,
                 loading: loading,
                 onRetry: _refresh,
+                holdSpots: _holdFuture,
               ),
             ],
           ),
@@ -242,6 +294,7 @@ class _MapPanel extends StatefulWidget {
     required this.activeLayers,
     required this.loading,
     required this.onRetry,
+    this.holdSpots,
   });
 
   final BgmsMap map;
@@ -249,6 +302,7 @@ class _MapPanel extends StatefulWidget {
   final Set<String> activeLayers;
   final bool loading;
   final VoidCallback onRetry;
+  final Future<HoldSpotSelection?>? holdSpots;
 
   @override
   State<_MapPanel> createState() => _MapPanelState();
@@ -433,6 +487,19 @@ class _MapPanelState extends State<_MapPanel> {
                                   ),
                                 ),
                               ),
+                              if (widget.holdSpots case final holdSpots?)
+                                Positioned.fill(
+                                  child: FutureBuilder<HoldSpotSelection?>(
+                                    future: holdSpots,
+                                    builder: (context, snapshot) =>
+                                        snapshot.data == null
+                                        ? const SizedBox.shrink()
+                                        : HoldSpotsOverlay(
+                                            data: snapshot.data!,
+                                            mapId: widget.map.id,
+                                          ),
+                                  ),
+                                ),
                               Positioned.fill(
                                 child: ValueListenableBuilder<double>(
                                   valueListenable: _zoomScaleNotifier,

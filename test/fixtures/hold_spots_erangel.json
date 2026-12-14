@@ -1,0 +1,133 @@
+{
+    "mode": "official",
+    "teamSize": 4,
+    "snapshot": {
+        "matches": 1214,
+        "from": "2026-10-16",
+        "to": "2026-12-14",
+        "cellMeters": 256,
+        "minMatches": 10,
+        "spots": [
+            {
+                "x": 13,
+                "y": 15,
+                "holds": 186,
+                "matches": 137
+            },
+            {
+                "x": 21,
+                "y": 9,
+                "holds": 172,
+                "matches": 107
+            },
+            {
+                "x": 17,
+                "y": 24,
+                "holds": 133,
+                "matches": 97
+            },
+            {
+                "x": 13,
+                "y": 12,
+                "holds": 131,
+                "matches": 114
+            },
+            {
+                "x": 15,
+                "y": 13,
+                "holds": 130,
+                "matches": 78
+            },
+            {
+                "x": 9,
+                "y": 18,
+                "holds": 125,
+                "matches": 69
+            },
+            {
+                "x": 8,
+                "y": 15,
+                "holds": 123,
+                "matches": 91
+            },
+            {
+                "x": 14,
+                "y": 15,
+                "holds": 110,
+                "matches": 71
+            },
+            {
+                "x": 15,
+                "y": 6,
+                "holds": 109,
+                "matches": 81
+            },
+            {
+                "x": 9,
+                "y": 16,
+                "holds": 109,
+                "matches": 59
+            },
+            {
+                "x": 13,
+                "y": 8,
+                "holds": 105,
+                "matches": 63
+            },
+            {
+                "x": 15,
+                "y": 11,
+                "holds": 105,
+                "matches": 64
+            },
+            {
+                "x": 19,
+                "y": 17,
+                "holds": 105,
+                "matches": 56
+            },
+            {
+                "x": 20,
+                "y": 9,
+                "holds": 103,
+                "matches": 65
+            },
+            {
+                "x": 10,
+                "y": 15,
+                "holds": 103,
+                "matches": 64
+            },
+            {
+                "x": 18,
+                "y": 16,
+                "holds": 103,
+                "matches": 69
+            },
+            {
+                "x": 22,
+                "y": 13,
+                "holds": 101,
+                "matches": 65
+            },
+            {
+                "x": 14,
+                "y": 22,
+                "holds": 100,
+                "matches": 66
+            },
+            {
+                "x": 22,
+                "y": 18,
+                "holds": 98,
+                "matches": 76
+            },
+            {
+                "x": 19,
+                "y": 13,
+                "holds": 95,
+                "matches": 70
+            }
+        ]
+    }
+}

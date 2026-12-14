@@ -72,6 +72,8 @@ class _SingleModeRepository extends Fake implements PlayerStatsRepository {
 }
 
 class _HistoryRepository extends PlayerMatchHistoryRepository {
+  _HistoryRepository({this.unavailable = false});
+  final bool unavailable;
   final requestedPages = <int>[];
   final requestedFilters = <String>[];
 
@@ -84,6 +86,16 @@ class _HistoryRepository extends PlayerMatchHistoryRepository {
   }) async {
     requestedPages.add(page);
     requestedFilters.add(filter);
+    if (unavailable) {
+      return PlayerMatchHistoryPage.fromJson({
+        'page': 1,
+        'totalPages': 1,
+        'totalCount': 1,
+        'matches': [
+          {'match_id': 'm1', 'match_type': 'unavailable'},
+        ],
+      });
+    }
     return PlayerMatchHistoryPage.fromJson({
       'page': page,
       'totalPages': 2,
@@ -160,6 +172,28 @@ void main() {
     // 매치 구역에는 시즌 지표용 모드 칩도, 목록을 좁히는 칩도 없다.
     expect(find.byType(ChoiceChip), findsNothing);
     expect(find.widgetWithText(ChoiceChip, '전체'), findsNothing);
+  });
+
+  testWidgets('저장된 한 건이 unavailable이어도 정상 최근 요약을 표시한다', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: StatsDetailScreen(
+            nickname: 'Player',
+            platform: 'steam',
+            repository: _SingleModeRepository(),
+            historyRepository: _HistoryRepository(unavailable: true),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('최근 매치'), findsOneWidget);
+    expect(find.text('4경기'), findsOneWidget);
+    expect(
+      tester.widget<MatchCard>(find.byType(MatchCard).first).match.kills,
+      1,
+    );
   });
 
   testWidgets('매치 탭은 DB 저장 경기를 20경기씩 더 불러온다', (tester) async {

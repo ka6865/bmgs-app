@@ -140,6 +140,45 @@ class BgmsApiClient {
 
   Uri buildPushTokensUri() => Uri.parse('$_baseUrl/api/mobile/push-tokens');
 
+  // 같은 클라이언트에서 진행 중인 공개 전적 요청만 공유한다.
+  // 완료된 응답은 보관하지 않아 공개 상태 변경이나 갱신을 가리지 않는다.
+  final _pendingStats = <Record, Future<Map<String, dynamic>>>{};
+  final _retryAt = <Record, DateTime>{};
+
+  Future<Map<String, dynamic>> _statsRequest(
+    Record key,
+    Record scope,
+    Future<Map<String, dynamic>> Function() send,
+  ) async {
+    final now = DateTime.now();
+    _retryAt.removeWhere((_, time) => !time.isAfter(now));
+    final until = _retryAt[scope];
+    if (until != null) {
+      throw ApiException(
+        kind: ApiErrorKind.rateLimited,
+        statusCode: 429,
+        message: '요청이 제한되었습니다. 잠시 후 다시 시도해 주세요.',
+        retryAfter: until.difference(now),
+      );
+    }
+    final pending = _pendingStats[key];
+    if (pending != null) return pending;
+    final request = _pendingStats[key] = send();
+    try {
+      return await request;
+    } on ApiException catch (error) {
+      if (error.kind == ApiErrorKind.rateLimited) {
+        final next = DateTime.now().add(
+          error.retryAfter ?? const Duration(seconds: 60),
+        );
+        if (_retryAt[scope]?.isAfter(next) != true) _retryAt[scope] = next;
+      }
+      rethrow;
+    } finally {
+      _pendingStats.remove(key);
+    }
+  }
+
   Future<Map<String, dynamic>> fetchPlayer({
     required String nickname,
     required String platform,
@@ -147,17 +186,21 @@ class BgmsApiClient {
     bool refresh = false,
     bool autoRefresh = false,
   }) {
-    return _getJson(
-      buildPlayerUri(
-        nickname: nickname,
-        platform: platform,
-        season: season,
-        refresh: refresh,
-        autoRefresh: autoRefresh,
+    final uri = buildPlayerUri(
+      nickname: nickname,
+      platform: platform,
+      season: season,
+      refresh: refresh,
+      autoRefresh: autoRefresh,
+    );
+    final updating = refresh || autoRefresh;
+    return _statsRequest(
+      (uri,),
+      ('player', platform, nickname.toLowerCase(), updating),
+      () => _getJson(
+        uri,
+        receiveTimeout: updating ? const Duration(seconds: 40) : null,
       ),
-      receiveTimeout: refresh || autoRefresh
-          ? const Duration(seconds: 40)
-          : null,
     );
   }
 
@@ -167,15 +210,19 @@ class BgmsApiClient {
     required String platform,
     bool collect = false,
   }) {
-    return _postJson(
-      buildMatchesSummaryUri(),
-      receiveTimeout: collect ? const Duration(seconds: 15) : null,
-      body: {
-        'matchIds': matchIds,
-        'nickname': nickname,
-        'platform': platform,
-        'collect': collect,
-      },
+    return _statsRequest(
+      ('summary', platform, nickname, collect, matchIds.join(',')),
+      ('summary', platform, nickname.toLowerCase(), collect),
+      () => _postJson(
+        buildMatchesSummaryUri(),
+        receiveTimeout: collect ? const Duration(seconds: 15) : null,
+        body: {
+          'matchIds': matchIds,
+          'nickname': nickname,
+          'platform': platform,
+          'collect': collect,
+        },
+      ),
     );
   }
 

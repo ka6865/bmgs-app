@@ -1466,19 +1466,34 @@ class _DbMatchListState extends State<_DbMatchList> {
     final muted = Theme.of(
       context,
     ).textTheme.bodySmall?.copyWith(color: BgmsColors.textSecondary);
-    // 첫 페이지를 못 읽었으면 최근 매치 요약으로 대신 보여준다.
-    final useFallback =
+    // 저장 이력이 unavailable뿐이면 확인된 최근 요약을 먼저 표시한다.
+    // 다음 페이지가 남아 있으면 더 보기와 필터를 그대로 둔다.
+    final recent = widget.bundle.matches.where(
+      (m) =>
+          !m.isFallback &&
+          (m.rank ?? 0) > 0 &&
+          (m.kills ?? -1) >= 0 &&
+          (m.damage ?? -1) >= 0,
+    );
+    final useRecent =
         _filter == 'all' &&
-        ((_lastPage == null && !_loading) ||
-            (_matches.isEmpty &&
-                widget.bundle.matches.any((m) => !m.isFallback)));
+        _lastPage?.hasNextPage != true &&
+        _matches.every((m) => m.isFallback) &&
+        recent.isNotEmpty;
+    final useFallback =
+        useRecent || (_filter == 'all' && _lastPage == null && !_loading);
     // DB 목록에는 사망 판정이 없으므로 최근 20경기 요약에서 같은 경기의 판정을 붙인다.
     final deaths = {
       for (final match in widget.bundle.matches)
         if (match.death != null) match.matchId: match.death,
     };
     final matches = [
-      for (final match in useFallback ? widget.bundle.matches : _matches)
+      for (final match
+          in useRecent
+              ? recent
+              : useFallback
+              ? widget.bundle.matches
+              : _matches)
         match.withDeath(deaths[match.matchId]),
     ];
     final repeatOrdinals = buildRepeatKillerOrdinals(matches);

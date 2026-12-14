@@ -58,6 +58,107 @@ void main() {
       },
     );
 
+    test('동시 조회와 같은 수집 배치는 한 번만 실행하고 완료 뒤 다시 조회한다', () async {
+      final adapter = FakeHttpAdapter()
+        ..stub('/api/pubg/player', {
+          'nickname': 'Player',
+          'platform': 'steam',
+          'recentMatches': ['m1'],
+        })
+        ..stub('/api/pubg/matches-summary', {
+          'summaries': {},
+          'missingMatchIds': [],
+          'ingestedMatchIds': ['m1'],
+        });
+      final repo = PlayerStatsRepository(
+        client: BgmsApiClient(
+          baseUrl: 'https://bgms.kr',
+          dio: createFakeDio(adapter),
+        ),
+      );
+      Future<PlayerStatsBundle> load() => repo.fetchPlayerStats(
+        nickname: 'Player',
+        platform: 'steam',
+        collect: true,
+      );
+      final results = await Future.wait([load(), load()]);
+      expect(adapter.recordedRequests, hasLength(2));
+      expect(results.last.collectionMessage, isNull);
+      expect(results.first.historyRevision, 1);
+      await load();
+      expect(adapter.recordedRequests, hasLength(4));
+    });
+
+    test('수집 제한 중 다른 배치도 멈추고 읽기 전용 요약은 유지한다', () async {
+      final adapter = FakeHttpAdapter()
+        ..stub('/api/pubg/player', {
+          'nickname': 'Player',
+          'platform': 'steam',
+          'recentMatches': ['m1'],
+        })
+        ..stub('/api/pubg/matches-summary', {}, statusCode: 429);
+      final repo = PlayerStatsRepository(
+        client: BgmsApiClient(
+          baseUrl: 'https://bgms.kr',
+          dio: createFakeDio(adapter),
+        ),
+      );
+      Future<PlayerStatsBundle> load(bool collect) => repo.fetchPlayerStats(
+        nickname: 'Player',
+        platform: 'steam',
+        collect: collect,
+      );
+      expect((await load(true)).summaryError, contains('제한'));
+      adapter.stub('/api/pubg/player', {
+        'nickname': 'Player',
+        'platform': 'steam',
+        'recentMatches': ['m2'],
+      });
+      adapter.stub('/api/pubg/matches-summary', {
+        'summaries': {
+          'm2': {'kills': 0},
+        },
+      });
+      expect((await load(true)).summaryError, contains('제한'));
+      expect((await load(false)).matches.single.kills, 0);
+      expect(adapter.recordedRequests, hasLength(5));
+    });
+
+    test('새로고침 제한은 저장 이력 조회와 다른 플랫폼을 막지 않는다', () async {
+      final adapter = FakeHttpAdapter()
+        ..stub('/api/pubg/player', {}, statusCode: 429);
+      final repo = PlayerStatsRepository(
+        client: BgmsApiClient(
+          baseUrl: 'https://bgms.kr',
+          dio: createFakeDio(adapter),
+        ),
+      );
+      Future<PlayerStatsBundle> load(String platform, bool refresh) =>
+          repo.fetchPlayerStats(
+            nickname: 'Player',
+            platform: platform,
+            refresh: refresh,
+          );
+      await expectLater(
+        load('steam', true),
+        throwsA(isA<PlayerStatsException>()),
+      );
+      adapter.stub('/api/pubg/player', {'nickname': 'Player'});
+      await expectLater(
+        load('steam', true),
+        throwsA(
+          isA<PlayerStatsException>().having(
+            (e) => e.retryAfter,
+            '대기 시간',
+            isNotNull,
+          ),
+        ),
+      );
+      await load('steam', false);
+      await load('kakao', true);
+      expect(adapter.recordedRequests, hasLength(3));
+    });
+
     test('웹처럼 새로고침 전에는 자동 갱신 없이 DB만 읽는다', () async {
       final client = MockBgmsApiClient();
       final repository = PlayerStatsRepository(client: client);

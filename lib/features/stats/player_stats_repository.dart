@@ -5,7 +5,11 @@ import 'player_stats_models.dart';
 
 class PlayerStatsRepository {
   PlayerStatsRepository({BgmsApiClient? client})
-    : _client = client ?? BgmsApiClient(baseUrl: AppConfig.local.apiBaseUrl);
+    : _client = client ?? _sharedClient;
+
+  static final _sharedClient = BgmsApiClient(
+    baseUrl: AppConfig.local.apiBaseUrl,
+  );
 
   final BgmsApiClient _client;
 
@@ -94,12 +98,17 @@ class PlayerStatsRepository {
                 Map<String, dynamic>.from(raw),
               );
             }
-            if (raw is! Map) missing.add(id);
+            if (raw is! Map && response['missingMatchIds'] is! List) {
+              missing.add(id);
+            }
           }
           final unstored = response['missingMatchIds'];
           if (unstored is List) missing.addAll(batch.where(unstored.contains));
           final saved = response['ingestedMatchIds'];
-          if (saved is List && saved.isNotEmpty) historyRevision++;
+          if (saved is List && saved.isNotEmpty) {
+            missing.removeAll(saved);
+            historyRevision++;
+          }
           if (response['collectionStopped'] == true) {
             errorMessage = '경기 수집이 중단됐습니다. 받은 기록을 표시합니다. 잠시 후 다시 시도하세요.';
             break;
@@ -115,7 +124,10 @@ class PlayerStatsRepository {
             pending.insertAll(0, rest);
           }
         } catch (error) {
-          errorMessage = ApiException.from(error).message;
+          final failure = ApiException.from(error);
+          errorMessage = failure.kind == ApiErrorKind.rateLimited
+              ? '경기 수집 요청이 제한됐습니다. 잠시 후 다시 시도해 주세요.'
+              : failure.message;
           break;
         }
       }
@@ -138,8 +150,7 @@ class PlayerStatsException implements Exception {
   factory PlayerStatsException.from(ApiException error) {
     final message = switch (error.kind) {
       ApiErrorKind.notFound => '닉네임을 찾을 수 없습니다. 대소문자와 플랫폼을 확인해 주세요.',
-      ApiErrorKind.rateLimited =>
-        'PUBG API 호출 한도가 일시적으로 초과되었습니다. 잠시 후 다시 시도해 주세요.',
+      ApiErrorKind.rateLimited => '전적 요청이 일시적으로 제한되었습니다. 잠시 후 다시 시도해 주세요.',
       _ => error.message,
     };
     return PlayerStatsException(

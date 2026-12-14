@@ -43,6 +43,7 @@ void main() {
     expect(find.text('지도'), findsWidgets);
     expect(find.text('커뮤니티'), findsWidgets);
     expect(find.byKey(const Key('home_continue_player')), findsNothing);
+    expect(find.text('내 전적과 최근 경기를 한눈에'), findsOneWidget);
     expect(find.text('즐겨찾는 플레이어'), findsOneWidget);
     expect(find.text('즐겨찾기한 플레이어가 여기에 표시됩니다.'), findsOneWidget);
   });
@@ -68,6 +69,11 @@ void main() {
 
     expect(find.byKey(const Key('home_continue_player')), findsOneWidget);
     expect(find.textContaining('latestPlayer'), findsOneWidget);
+    expect(find.text('내 전적과 최근 경기를 한눈에'), findsNothing);
+    expect(
+      tester.getTopLeft(find.text('최근 검색한 플레이어')).dy,
+      lessThan(tester.getTopLeft(find.text('닉네임 검색')).dy),
+    );
     expect(find.text('즐겨찾는 플레이어'), findsOneWidget);
     expect(find.textContaining('favorite0'), findsOneWidget);
     expect(find.textContaining('favorite1'), findsOneWidget);
@@ -139,6 +145,10 @@ void main() {
       expect(router.routeInformationProvider.value.uri.path, '/maps');
 
       preferencesReady.complete(prefs);
+      await tester.pumpAndSettle();
+
+      // 저장소가 준비된 뒤 홈 패널이 시작한 전적 요청까지 처리한다.
+      await tester.pump(Duration.zero);
       await tester.pumpAndSettle();
 
       expect(router.routeInformationProvider.value.uri.path, '/maps');

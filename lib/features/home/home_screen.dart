@@ -10,6 +10,7 @@ import '../../core/player/player_suggestion_controller.dart';
 import '../../core/storage/local_player_store.dart';
 import '../../core/theme/bgms_theme.dart';
 import '../../core/widgets/bgms_brand_header.dart';
+import '../../core/widgets/app_panels.dart';
 import '../../core/widgets/player_search_bar.dart';
 import '../../navigation/shell_scaffold.dart';
 import '../notifications/notification_bell.dart';
@@ -330,7 +331,39 @@ class _HomeScreenState extends State<HomeScreen> {
                 ],
               ),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: BgmsSpacing.lg),
+            if (latestPlayer != null) ...[
+              SectionBand(
+                title: _myPlayer == null ? '최근 검색한 플레이어' : '내 전적',
+                icon: Icons.person_outline,
+                child: HomePlayerPanel(
+                  player: latestPlayer,
+                  repository: widget.statsRepository,
+                  isFavorite: _favoritePlayers.any(
+                    (player) => player.id == latestPlayer.id,
+                  ),
+                  onOpen: () => _search(
+                    nickname: latestPlayer.nickname,
+                    platform: latestPlayer.platform,
+                  ),
+                  onFavoriteTap: () => _toggleFavorite(latestPlayer),
+                ),
+              ),
+              const SizedBox(height: BgmsSpacing.lg),
+            ] else if (!_loadingStore) ...[
+              Text(
+                '내 전적과 최근 경기를 한눈에',
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              const SizedBox(height: BgmsSpacing.xs),
+              Text(
+                'Steam 또는 Kakao를 선택하고 게임 닉네임을 입력하세요. 다음부터는 최근 검색한 전적이 여기에 표시돼요.',
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: BgmsColors.textSecondary,
+                ),
+              ),
+              const SizedBox(height: BgmsSpacing.md),
+            ],
             PlayerSearchBar(
               controller: _nicknameController,
               platform: _platform,
@@ -351,27 +384,6 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
             const SizedBox(height: 16),
-            if (latestPlayer != null)
-              HomePlayerPanel(
-                player: latestPlayer,
-                repository: widget.statsRepository,
-                isFavorite: _favoritePlayers.any(
-                  (player) => player.id == latestPlayer.id,
-                ),
-                onOpen: () => _search(
-                  nickname: latestPlayer.nickname,
-                  platform: latestPlayer.platform,
-                ),
-                onFavoriteTap: () => _toggleFavorite(latestPlayer),
-              )
-            else if (!_loadingStore)
-              Text(
-                '닉네임을 검색하면 다음부터 여기에서 최근 경기를 바로 볼 수 있습니다.',
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: BgmsColors.textSecondary,
-                ),
-              ),
-            const SizedBox(height: 24),
             FavoritePlayersSection(
               players: _favoritePlayers,
               loading: _loadingStore,

@@ -1,3 +1,4 @@
+import 'package:bgms_mobile_app/core/widgets/app_panels.dart';
 import 'package:bgms_mobile_app/core/widgets/tier_icon.dart';
 import 'dart:async';
 
@@ -520,6 +521,44 @@ void main() {
       expect(router.routeInformationProvider.value.uri.path, '/maps');
     },
   );
+
+  testWidgets('좁은 화면에서 글자를 키우면 주요 지표가 한 열로 바뀐다', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: StatsDetailScreen(
+            nickname: 'TestUser',
+            platform: 'steam',
+            repository: MockPlayerStatsRepository(),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await _openSummary(tester);
+    final metrics = tester.widget<SectionBand>(
+      find.widgetWithText(SectionBand, '주요 지표'),
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: MediaQuery(
+            data: const MediaQueryData(textScaler: TextScaler.linear(1.5)),
+            child: SizedBox(
+              width: 288,
+              child: SingleChildScrollView(child: metrics),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      tester.getTopLeft(find.text('ADR')).dy,
+      greaterThan(tester.getTopLeft(find.text('KDA')).dy),
+    );
+    expect(tester.widget<Text>(find.text('최근 경쟁전 헤드샷')).maxLines, isNull);
+  });
 
   testWidgets('StatsDetailScreen UI 개편 검증 - 탭 필터링, 레이더 차트, 티어 및 그리드', (
     WidgetTester tester,

@@ -41,6 +41,10 @@ class _HomePlayerPanelState extends State<HomePlayerPanel> {
         summaryLimit: HomePlayerPanel.recentCount,
       );
 
+  void _retry() => setState(() {
+    _future = _load();
+  });
+
   @override
   void didUpdateWidget(covariant HomePlayerPanel oldWidget) {
     super.didUpdateWidget(oldWidget);
@@ -107,12 +111,16 @@ class _HomePlayerPanelState extends State<HomePlayerPanel> {
                 future: _future,
                 builder: (context, snapshot) {
                   if (snapshot.connectionState != ConnectionState.done) {
-                    return const Column(
-                      children: [
-                        SkeletonBox(height: 40),
-                        SizedBox(height: BgmsSpacing.md),
-                        SkeletonBox(height: 72),
-                      ],
+                    return Semantics(
+                      label: '전적 불러오는 중',
+                      liveRegion: true,
+                      child: const Column(
+                        children: [
+                          SkeletonBox(height: 40),
+                          SizedBox(height: BgmsSpacing.md),
+                          SkeletonBox(height: 72),
+                        ],
+                      ),
                     );
                   }
                   final bundle = snapshot.data;
@@ -121,12 +129,10 @@ class _HomePlayerPanelState extends State<HomePlayerPanel> {
                       message: snapshot.error is PlayerStatsException
                           ? (snapshot.error as PlayerStatsException).message
                           : '기록을 불러오지 못했습니다.',
-                      onRetry: () => setState(() {
-                        _future = _load();
-                      }),
+                      onRetry: _retry,
                     );
                   }
-                  return _PanelBody(bundle: bundle);
+                  return _PanelBody(bundle: bundle, onRetry: _retry);
                 },
               ),
             ],
@@ -138,7 +144,9 @@ class _HomePlayerPanelState extends State<HomePlayerPanel> {
 }
 
 class _PanelBody extends StatelessWidget {
-  const _PanelBody({required this.bundle});
+  const _PanelBody({required this.bundle, required this.onRetry});
+
+  final VoidCallback onRetry;
 
   final PlayerStatsBundle bundle;
 
@@ -168,15 +176,23 @@ class _PanelBody extends StatelessWidget {
           ],
         ),
         const SizedBox(height: BgmsSpacing.lg),
-        if (matches.isEmpty)
+        if (matches.isNotEmpty) ...[
+          Text(
+            '최근 경기 · ${matches.length}판',
+            style: Theme.of(context).textTheme.labelMedium,
+          ),
+          const SizedBox(height: BgmsSpacing.sm),
+          for (final match in matches) _RecentRow(match: match),
+        ],
+        if (bundle.summaryError != null || bundle.summaryFallback)
+          _PanelError(message: '일부 경기 기록을 불러오지 못했습니다.', onRetry: onRetry)
+        else if (matches.isEmpty)
           Text(
             '최근 경기 기록이 없습니다.',
             style: Theme.of(
               context,
             ).textTheme.bodySmall?.copyWith(color: BgmsColors.textSecondary),
-          )
-        else
-          for (final match in matches) _RecentRow(match: match),
+          ),
       ],
     );
   }
@@ -197,7 +213,10 @@ class _Figure extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(value, style: BgmsText.number(30)),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(value, style: BgmsText.number(30)),
+            ),
             const SizedBox(height: 2),
             Text(
               label,

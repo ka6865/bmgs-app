@@ -1159,64 +1159,56 @@ class _MetricsGrid extends StatelessWidget {
       icon: Icons.insights_outlined,
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final crossCount = constraints.maxWidth < 360 ? 2 : 3;
-          return GridView.builder(
-            shrinkWrap: true,
-            padding: EdgeInsets.zero,
-            physics: const NeverScrollableScrollPhysics(),
-            itemCount: metrics.length,
-            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: crossCount,
-              childAspectRatio: 1.25,
-              crossAxisSpacing: 10,
-              mainAxisSpacing: 10,
-            ),
-            itemBuilder: (context, index) {
-              final metric = metrics[index];
-              return Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: BgmsColors.surface,
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: BgmsColors.border),
-                ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(
-                      metric.icon,
-                      size: 18,
-                      color: index == 0
-                          ? BgmsColors.accent
-                          : BgmsColors.textSecondary,
+          final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
+          final columns = (constraints.maxWidth / (112 * scale)).floor().clamp(
+            1,
+            3,
+          );
+          const gap = BgmsSpacing.sm;
+          final width = (constraints.maxWidth - gap * (columns - 1)) / columns;
+          return Wrap(
+            spacing: gap,
+            runSpacing: gap,
+            children: [
+              for (final metric in metrics)
+                SizedBox(
+                  width: width,
+                  child: BgmsCard(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: BgmsSpacing.md,
+                      horizontal: BgmsSpacing.sm,
                     ),
-                    const SizedBox(height: 4),
-                    FittedBox(
-                      child: Text(
-                        metric.value,
-                        style: Theme.of(context).textTheme.titleMedium
-                            ?.copyWith(
-                              color: index == 0
+                    child: Column(
+                      children: [
+                        Icon(
+                          metric.icon,
+                          size: 18,
+                          color: BgmsColors.textSecondary,
+                        ),
+                        const SizedBox(height: BgmsSpacing.xs),
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            metric.value,
+                            style: BgmsText.number(
+                              26,
+                              color: metric == metrics.first
                                   ? BgmsColors.accent
                                   : BgmsColors.textPrimary,
-                              fontWeight: FontWeight.w800,
                             ),
-                      ),
+                          ),
+                        ),
+                        Text(
+                          metric.label,
+                          textAlign: TextAlign.center,
+                          style: Theme.of(context).textTheme.labelMedium
+                              ?.copyWith(color: BgmsColors.textSecondary),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 2),
-                    Text(
-                      metric.label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: BgmsColors.textSecondary,
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
-              );
-            },
+            ],
           );
         },
       ),
@@ -1546,14 +1538,9 @@ class _LoadingPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      color: BgmsColors.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: const BorderSide(color: BgmsColors.border),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(BgmsSpacing.lg),
+    return Semantics(
+      liveRegion: true,
+      child: BgmsCard(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

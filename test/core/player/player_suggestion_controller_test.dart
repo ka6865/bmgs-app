@@ -67,20 +67,19 @@ void main() {
     expect(controller.suggestions.single.nickname, 'fastResult');
   });
 
-  test('조회 실패는 목록을 비우고 예외를 전파하지 않는다', () async {
+  testWidgets('조회 실패는 목록을 비우고 예외를 전파하지 않는다', (tester) async {
     final controller = PlayerSuggestionController(
       fetch: (query) async => throw const ApiException(
         kind: ApiErrorKind.network,
         message: '네트워크 오류',
       ),
-      debounce: Duration.zero,
-      // 재시도 지연을 없애 결과를 즉시 확인한다.
-      retryDelay: Duration.zero,
     );
     addTearDown(controller.dispose);
 
     controller.onQueryChanged('kang');
-    await Future<void>.delayed(const Duration(milliseconds: 30));
+    await tester.pump(controller.debounce);
+    expect(controller.loading, isTrue);
+    await tester.pump(controller.retryDelay);
 
     expect(controller.suggestions, isEmpty);
     expect(controller.loading, isFalse);

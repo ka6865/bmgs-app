@@ -85,6 +85,9 @@ GoRouter createAppRouter({
             state.uri.queryParameters['platform'] ?? 'steam',
           ),
           mapId: state.uri.queryParameters['mapId'] ?? 'Erangel',
+          review: state.extra is MatchSummary
+              ? state.extra as MatchSummary
+              : null,
         ),
       ),
       GoRoute(

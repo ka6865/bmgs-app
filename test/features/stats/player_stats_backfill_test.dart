@@ -29,6 +29,7 @@ class _EmptySummaryClient extends Fake implements BgmsApiClient {
   @override
   Future<Map<String, dynamic>> fetchMatchesSummary({
     required List<String> matchIds,
+    bool collect = false,
     required String nickname,
     required String platform,
   }) async {

@@ -46,6 +46,33 @@ class _V2Repository extends AiCoachingRepository {
 }
 
 void main() {
+  testWidgets('성향 집계는 미확인과 아케이드를 제외하고 요청 대상과 구분한다', (tester) async {
+    final ids = List.generate(7, (i) => 'id$i');
+    final bundle = PlayerStatsBundle(
+      profile: PlayerStatsProfile.fromJson({
+        'nickname': 'sample',
+        'platform': 'steam',
+        'recentMatches': ids,
+      }),
+      matches: [
+        for (final id in ids.take(6))
+          MatchSummary.fromJson(id, {
+            'matchType': id == 'id5' ? 'arcade' : 'competitive',
+            'rank': 3,
+            'damage': 120,
+          }),
+      ],
+      summaryFallback: true,
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(body: AiCoachingCard(bundle: bundle)),
+      ),
+    );
+    expect(find.textContaining('5경기 중 Top 10 5회'), findsOneWidget);
+    expect(find.text('AI 요청 대상 7경기 · 요약 6개'), findsOneWidget);
+  });
+
   testWidgets('v2 카드와 함께 부제·질문·추천 액션도 표시한다', (tester) async {
     final bundle = PlayerStatsBundle(
       profile: PlayerStatsProfile.fromJson({

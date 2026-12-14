@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -54,6 +55,7 @@ class _HomeScreenState extends State<HomeScreen> {
   bool _searching = false;
   String? _nicknameError;
   bool? _wasActive;
+  int _panelRevision = 0;
   PlayerSuggestionController? _suggestionController;
 
   @override
@@ -96,7 +98,7 @@ class _HomeScreenState extends State<HomeScreen> {
     super.didChangeDependencies();
     final isActive = ShellTabScope.maybeOf(context)?.currentIndex == 0;
     if (isActive && _wasActive == false) {
-      _refreshPlayers();
+      _refreshPlayers(reloadPanel: true);
     }
     _wasActive = isActive;
   }
@@ -122,7 +124,7 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  Future<void> _refreshPlayers() async {
+  Future<void> _refreshPlayers({bool reloadPanel = false}) async {
     final store = _store;
     if (store == null) return;
     final recent = await store.getRecentPlayers();
@@ -133,6 +135,7 @@ class _HomeScreenState extends State<HomeScreen> {
       _recentPlayers = recent;
       _favoritePlayers = favorites;
       _myPlayer = myPlayer;
+      if (reloadPanel) _panelRevision++;
     });
   }
 
@@ -243,17 +246,7 @@ class _HomeScreenState extends State<HomeScreen> {
       if (!mounted) return;
       if (destination == null) return;
 
-      try {
-        await _refreshPlayers();
-      } catch (error, stackTrace) {
-        AppObservability.logger.warning(
-          '홈 최근 플레이어 목록을 새로고침하지 못했습니다.',
-          error: error,
-          stackTrace: stackTrace,
-          context: {'feature': 'home', 'operation': 'refresh_player_list'},
-        );
-      }
-      if (!mounted) return;
+      // 홈 복귀 시 목록을 다시 읽으므로 검색 경로에서는 프로필 RPC를 기다리지 않는다.
       if (!isPlayerSearchNavigationCurrent(
         requestUri: requestUri,
         currentUri: GoRouter.of(context).routeInformationProvider.value.uri,
@@ -285,6 +278,7 @@ class _HomeScreenState extends State<HomeScreen> {
       if (store == null) return;
 
       await store.toggleFavorite(player.nickname, platform: player.platform);
+      HapticFeedback.selectionClick();
       await _refreshPlayers();
     } catch (error, stackTrace) {
       AppObservability.logger.warning(
@@ -337,6 +331,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 title: _myPlayer == null ? '최근 검색한 플레이어' : '내 전적',
                 icon: Icons.person_outline,
                 child: HomePlayerPanel(
+                  key: ValueKey(_panelRevision),
                   player: latestPlayer,
                   repository: widget.statsRepository,
                   isFavorite: _favoritePlayers.any(

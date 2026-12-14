@@ -15,6 +15,8 @@ import 'package:bgms_mobile_app/features/stats/match_detail_screen.dart';
 import 'package:bgms_mobile_app/features/stats/match_detail_models.dart';
 import 'package:bgms_mobile_app/features/stats/match_detail_repository.dart';
 import 'package:bgms_mobile_app/features/stats/player_stats_models.dart';
+import 'package:bgms_mobile_app/features/stats/player_match_history_repository.dart';
+import 'package:bgms_mobile_app/features/stats/player_match_history_models.dart';
 import 'package:bgms_mobile_app/features/stats/player_stats_repository.dart';
 import 'package:bgms_mobile_app/features/stats/widgets/radar_chart_widget.dart';
 import 'package:bgms_mobile_app/navigation/app_router.dart';
@@ -31,6 +33,8 @@ class MockPlayerStatsRepository extends Fake implements PlayerStatsRepository {
     bool refresh = false,
     bool includeSummaries = true,
     int summaryLimit = 20,
+    bool collect = false,
+    bool Function(PlayerStatsBundle)? onProgress,
   }) {
     lastRefresh = refresh;
     refreshRequests.add(refresh);
@@ -148,6 +152,8 @@ class _RefreshFailureRepository extends MockPlayerStatsRepository {
     bool refresh = false,
     bool includeSummaries = true,
     int summaryLimit = 20,
+    bool collect = false,
+    bool Function(PlayerStatsBundle)? onProgress,
   }) {
     if (refresh) {
       return refreshGate.future.then(
@@ -176,6 +182,8 @@ class _RecordingPlayerStatsRepository extends MockPlayerStatsRepository {
     bool refresh = false,
     bool includeSummaries = true,
     int summaryLimit = 20,
+    bool collect = false,
+    bool Function(PlayerStatsBundle)? onProgress,
   }) {
     platforms.add(platform);
     return super.fetchPlayerStats(
@@ -202,6 +210,62 @@ class _RecordingAiCoachingRepository extends Fake
   }
 }
 
+class _SlowSummary extends MockPlayerStatsRepository {
+  final ready = Completer<void>();
+  @override
+  Future<PlayerStatsBundle> fetchPlayerStats({
+    required String nickname,
+    required String platform,
+    String? season,
+    bool refresh = false,
+    bool includeSummaries = true,
+    int summaryLimit = 20,
+    bool collect = false,
+    bool Function(PlayerStatsBundle)? onProgress,
+  }) async {
+    expect(collect, isTrue);
+    final bundle = await super.fetchPlayerStats(
+      nickname: nickname,
+      platform: platform,
+    );
+    onProgress!(
+      PlayerStatsBundle(
+        profile: bundle.profile,
+        matches: const [],
+        summaryFallback: false,
+        collectionMessage: '최근 경기 확인 중',
+      ),
+    );
+    await ready.future;
+    return PlayerStatsBundle(
+      profile: bundle.profile,
+      matches: bundle.matches,
+      summaryFallback: false,
+      historyRevision: 1,
+    );
+  }
+}
+
+class _EmptyHistory extends Fake implements PlayerMatchHistoryRepository {
+  final filters = <String>[];
+
+  @override
+  Future<PlayerMatchHistoryPage> fetchPage({
+    required String nickname,
+    required String platform,
+    int page = 1,
+    String filter = 'all',
+  }) async {
+    filters.add(filter);
+    return const PlayerMatchHistoryPage(
+      matches: [],
+      page: 1,
+      totalCount: 0,
+      totalPages: 0,
+    );
+  }
+}
+
 class _NoRecentMatchesRepository extends Fake implements PlayerStatsRepository {
   @override
   Future<PlayerStatsBundle> fetchPlayerStats({
@@ -211,6 +275,8 @@ class _NoRecentMatchesRepository extends Fake implements PlayerStatsRepository {
     bool refresh = false,
     bool includeSummaries = true,
     int summaryLimit = 20,
+    bool collect = false,
+    bool Function(PlayerStatsBundle)? onProgress,
   }) async => PlayerStatsBundle(
     profile: PlayerStatsProfile.fromJson({
       'nickname': nickname,
@@ -233,6 +299,8 @@ class _UnavailableStatsRepository extends Fake
     bool refresh = false,
     bool includeSummaries = true,
     int summaryLimit = 20,
+    bool collect = false,
+    bool Function(PlayerStatsBundle)? onProgress,
   }) async => PlayerStatsBundle(
     profile: PlayerStatsProfile.fromJson({
       'nickname': nickname,
@@ -257,6 +325,8 @@ class _StatusStatsRepository extends Fake implements PlayerStatsRepository {
     bool refresh = false,
     bool includeSummaries = true,
     int summaryLimit = 20,
+    bool collect = false,
+    bool Function(PlayerStatsBundle)? onProgress,
   }) async => PlayerStatsBundle(
     profile: PlayerStatsProfile.fromJson({
       'nickname': nickname,
@@ -278,6 +348,8 @@ class _SummaryErrorRepository extends MockPlayerStatsRepository {
     bool refresh = false,
     bool includeSummaries = true,
     int summaryLimit = 20,
+    bool collect = false,
+    bool Function(PlayerStatsBundle)? onProgress,
   }) async {
     final bundle = await super.fetchPlayerStats(
       nickname: nickname,
@@ -312,6 +384,32 @@ Future<void> _openMatches(WidgetTester tester) async {
 }
 
 void main() {
+  testWidgets('요약이 늦어도 이력 요청을 시작하고 수집 후 선택한 필터로 다시 읽는다', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final stats = _SlowSummary();
+    final history = _EmptyHistory();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: StatsDetailScreen(
+          nickname: 'TestUser',
+          platform: 'steam',
+          repository: stats,
+          historyRepository: history,
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(find.text('최근 경기 확인 중'), findsOneWidget);
+    expect(history.filters, ['all']);
+    await tester.tap(find.widgetWithText(ChoiceChip, '경쟁전'));
+    await tester.pump();
+    stats.ready.complete();
+    await tester.pumpAndSettle();
+    expect(history.filters, ['all', 'ranked', 'ranked']);
+    expect(find.text('최근 경기 확인 중'), findsNothing);
+  });
+
   testWidgets('최근 경기와 시즌 기록이 없으면 저장된 경기 없음 안내를 보여준다', (tester) async {
     SharedPreferences.setMockInitialValues({});
     await tester.pumpWidget(
@@ -320,6 +418,7 @@ void main() {
           nickname: 'PastPlayer',
           platform: 'steam',
           repository: _NoRecentMatchesRepository(),
+          historyRepository: _EmptyHistory(),
         ),
       ),
     );
@@ -899,6 +998,8 @@ class MockMiramarMapNameStatsRepository extends Fake
     bool refresh = false,
     bool includeSummaries = true,
     int summaryLimit = 20,
+    bool collect = false,
+    bool Function(PlayerStatsBundle)? onProgress,
   }) {
     final modeStats = {
       'ranked': {
@@ -992,6 +1093,8 @@ class MockRankedStatsSupplementRepository extends Fake
     bool refresh = false,
     bool includeSummaries = true,
     int summaryLimit = 20,
+    bool collect = false,
+    bool Function(PlayerStatsBundle)? onProgress,
   }) {
     final modeStats = {
       'ranked': {

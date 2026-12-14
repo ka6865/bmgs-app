@@ -590,7 +590,8 @@ class PlayerStatsBundle {
     this.requestedRefresh = false,
     this.refreshError,
     this.collectionMessage,
-    this.collectionAvailableAt,
+    this.historyRevision = 0,
+    this.collecting = false,
   });
 
   final PlayerStatsProfile profile;
@@ -600,7 +601,8 @@ class PlayerStatsBundle {
   final bool requestedRefresh;
   final String? refreshError;
   final String? collectionMessage;
-  final DateTime? collectionAvailableAt;
+  final int historyRevision;
+  final bool collecting;
 }
 
 /// 전체 매치 화면의 모드 필터 유틸.

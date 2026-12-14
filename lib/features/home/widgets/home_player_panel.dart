@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/storage/local_player_store.dart';
 import '../../../core/theme/bgms_theme.dart';
@@ -181,8 +182,13 @@ class _PanelBody extends StatelessWidget {
             '최근 경기 · ${matches.length}판',
             style: Theme.of(context).textTheme.labelMedium,
           ),
-          const SizedBox(height: BgmsSpacing.sm),
-          for (final match in matches) _RecentRow(match: match),
+          if (matches.any((m) => _reviewMap(m) != null))
+            const Text(
+              '↶ 표시가 있는 경기를 눌러 사망 직전 20초를 확인하세요.',
+              style: TextStyle(color: BgmsColors.accent, fontSize: 12),
+            ),
+          for (final match in matches)
+            _RecentRow(match: match, profile: profile),
         ],
         if (bundle.summaryError != null || bundle.summaryFallback)
           _PanelError(message: '일부 경기 기록을 불러오지 못했습니다.', onRetry: onRetry)
@@ -231,8 +237,15 @@ class _Figure extends StatelessWidget {
   }
 }
 
+BgmsMap? _reviewMap(MatchSummary match) {
+  if ((match.death?.timeMs ?? -1) < 0) return null;
+  final id = normalizeBgmsMapId(match.mapId ?? match.mapName);
+  return bgmsMapCatalog.where((m) => m.id.toLowerCase() == id).firstOrNull;
+}
+
 class _RecentRow extends StatelessWidget {
-  const _RecentRow({required this.match});
+  const _RecentRow({required this.match, required this.profile});
+  final PlayerStatsProfile profile;
 
   final MatchSummary match;
 
@@ -243,43 +256,76 @@ class _RecentRow extends StatelessWidget {
     final kills = match.kills;
     final damage = match.damage;
 
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: Row(
-        children: [
-          SizedBox(
-            width: 40,
-            child: Text(
-              rank == null ? '#-' : '#$rank',
-              style: BgmsText.number(
-                18,
-                color: isChicken ? BgmsColors.accent : BgmsColors.textPrimary,
+    final map = _reviewMap(match);
+    final review = map != null;
+    return InkWell(
+      onTap: () {
+        if (review) {
+          context.push(
+            Uri(
+              path: '/replay/${match.matchId}',
+              queryParameters: {
+                'nickname': profile.nickname,
+                'platform': profile.platform,
+                'mapId': map.id,
+              },
+            ).toString(),
+            extra: match,
+          );
+        } else {
+          context.push(
+            '/stats/match/${match.matchId}',
+            extra: {
+              'nickname': profile.nickname,
+              'platform': profile.platform,
+              'summary': match,
+            },
+          );
+        }
+      },
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 48),
+        child: Row(
+          children: [
+            SizedBox(
+              width: 40,
+              child: Text(
+                rank == null ? '#-' : '#$rank',
+                style: BgmsText.number(
+                  18,
+                  color: isChicken ? BgmsColors.accent : BgmsColors.textPrimary,
+                ),
               ),
             ),
-          ),
-          SizedBox(
-            width: 56,
-            child: Text(
-              bgmsMapDisplayName(match.mapName),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.bodySmall,
+            SizedBox(
+              width: 56,
+              child: Text(
+                bgmsMapDisplayName(match.mapName),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
             ),
-          ),
-          Expanded(
-            child: PhaseStrip(deathPhase: match.deathPhase, rank: rank),
-          ),
-          const SizedBox(width: BgmsSpacing.md),
-          SizedBox(
-            width: 72,
-            child: Text(
-              '${kills ?? '-'}킬 ${damage?.toStringAsFixed(0) ?? '-'}',
-              textAlign: TextAlign.right,
-              style: BgmsText.number(15, color: BgmsColors.textSecondary),
+            Expanded(
+              child: PhaseStrip(deathPhase: match.deathPhase, rank: rank),
             ),
-          ),
-          const SizedBox(width: 8),
-        ],
+            const SizedBox(width: BgmsSpacing.md),
+            SizedBox(
+              width: 72,
+              child: Text(
+                '${kills ?? '-'}킬 ${damage?.toStringAsFixed(0) ?? '-'}',
+                textAlign: TextAlign.right,
+                style: BgmsText.number(15, color: BgmsColors.textSecondary),
+              ),
+            ),
+            Icon(
+              review ? Icons.replay : Icons.chevron_right,
+              size: 20,
+              color: review ? BgmsColors.accent : BgmsColors.textMuted,
+              semanticLabel: review ? '사망 직전 20초 복기' : '경기 상세',
+            ),
+          ],
+        ),
       ),
     );
   }

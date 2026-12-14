@@ -8,6 +8,8 @@ import '../../../core/network/bgms_api_client.dart';
 import '../../../core/platform/orientation_policy.dart';
 import '../../../core/theme/bgms_theme.dart';
 import '../../stats/weapon_mastery_models.dart';
+import '../../stats/player_stats_models.dart';
+import 'package:go_router/go_router.dart';
 import '../map_view_helpers.dart';
 import '../maps_repository.dart';
 import '../maps_screen.dart';
@@ -21,9 +23,11 @@ class MatchReplayScreen extends StatefulWidget {
     required this.platform,
     required this.mapId,
     this.client,
+    this.review,
   });
   final String matchId, nickname, platform, mapId;
   final BgmsApiClient? client;
+  final MatchSummary? review;
   @override
   State<MatchReplayScreen> createState() => _MatchReplayScreenState();
 }
@@ -46,16 +50,35 @@ class _MatchReplayScreenState extends State<MatchReplayScreen> {
   Size _viewport = Size.zero;
   final _controller = TransformationController();
 
-  Future<MatchReplay> _load() async => MatchReplay.fromJson(
-    await (widget.client ?? BgmsApiClient(baseUrl: AppConfig.local.apiBaseUrl))
-        .fetchTelemetry(
-          matchId: widget.matchId,
-          nickname: widget.nickname,
-          platform: widget.platform,
-          mapName: widget.mapId,
-        ),
-    widget.nickname,
-  );
+  Future<MatchReplay> _load() async {
+    final replay = MatchReplay.fromJson(
+      await (widget.client ??
+              BgmsApiClient(baseUrl: AppConfig.local.apiBaseUrl))
+          .fetchTelemetry(
+            matchId: widget.matchId,
+            nickname: widget.nickname,
+            platform: widget.platform,
+            mapName: widget.mapId,
+          ),
+      widget.nickname,
+    );
+    final review = widget.review;
+    if (review != null && mounted) {
+      final start = replay.reviewStartMs(review.death?.timeMs);
+      if (start == null) {
+        throw const FormatException('이 경기의 사망 시점을 확인할 수 없습니다.');
+      }
+      _time = start;
+      _speed = 1;
+      _follow = replay.focus?.name;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        _followCamera(replay);
+        _play(replay);
+      });
+    }
+    return replay;
+  }
 
   @override
   void initState() {
@@ -177,6 +200,18 @@ class _MatchReplayScreenState extends State<MatchReplayScreen> {
                           ).message,
                   ),
                   const Text('보존 기간이 지났거나 경기 데이터가 없으면 재생할 수 없습니다.'),
+                  if (widget.review != null)
+                    OutlinedButton(
+                      onPressed: () => context.pushReplacement(
+                        '/stats/match/${widget.matchId}',
+                        extra: {
+                          'nickname': widget.nickname,
+                          'platform': widget.platform,
+                          'summary': widget.review,
+                        },
+                      ),
+                      child: const Text('경기 상세 보기'),
+                    ),
                   FilledButton(
                     onPressed: () => setState(() {
                       _stop();
@@ -415,7 +450,7 @@ class _MatchReplayScreenState extends State<MatchReplayScreen> {
               spacing: 8,
               runSpacing: 4,
               children: [
-                for (final speed in const [10, 30, 60])
+                for (final speed in const [1, 10, 30, 60])
                   ChoiceChip(
                     label: Text('$speed배속'),
                     selected: _speed == speed,

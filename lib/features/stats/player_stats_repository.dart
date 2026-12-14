@@ -1,7 +1,6 @@
 import '../../core/config/app_config.dart';
 import '../../core/network/api_exception.dart';
 import '../../core/network/bgms_api_client.dart';
-import 'player_match_history_models.dart';
 import 'player_stats_models.dart';
 
 class PlayerStatsRepository {
@@ -17,8 +16,10 @@ class PlayerStatsRepository {
     bool refresh = false,
     bool includeSummaries = true,
     int summaryLimit = 20,
+    bool collect = false,
+    bool Function(PlayerStatsBundle)? onProgress,
   }) async {
-    // 웹처럼 평소엔 DB 저장 전적만 읽고, PUBG API 갱신은 사용자가 새로고침을 누를 때만 한다.
+    // 시즌 전적 강제 갱신과 누락된 경기 수집은 별도 요청이다.
     try {
       final playerJson = await _client.fetchPlayer(
         nickname: nickname,
@@ -27,93 +28,98 @@ class PlayerStatsRepository {
         refresh: refresh,
       );
       final profile = PlayerStatsProfile.fromJson(playerJson);
-      String? collectionMessage;
-      DateTime? collectionAvailableAt;
-      if (includeSummaries &&
-          (refresh || profile.syncStatus == PlayerSyncStatus.saved)) {
-        // 사용자 갱신 또는 새 저장 후 한 배치만 처리한다. 반복 수집하지 않는다.
-        try {
-          final result = PlayerMatchCollectionResult.fromJson(
-            await _client.collectPlayerMatches(
-              nickname: profile.nickname.isEmpty ? nickname : profile.nickname,
-              platform: profile.platform,
-            ),
-          );
-          final collection = result.collection;
-          collectionAvailableAt = DateTime.now().add(
-            Duration(seconds: collection?.rateLimited == true ? 60 : 15),
-          );
-          final pending = result.historyIngest?.pendingCount;
-          collectionMessage = collection == null
-              ? '경기 수집 결과를 확인할 수 없습니다. 매치 탭에서 확인하세요.'
-              : '경기 수집 DB 저장 확인 ${collection.saved ?? '?'}경기'
-                    '${collection.newSaved == null ? ' (신규 저장 구분 불가)' : ' · 신규 ${collection.newSaved}경기'}'
-                    ' · ${pending == null ? '대기 상태 불명' : '수집 대기 $pending경기'}'
-                    '${collection.rateLimited == true ? ' · 호출 한도 도달' : ''}'
-                    '${(collection.retry ?? 0) > 0 ? ' · 재시도 대기 ${collection.retry}경기' : ''}'
-                    '${(collection.unavailable ?? 0) > 0 ? ' · 만료·조회 불가 ${collection.unavailable}경기' : ''}. 매치 탭에서 확인하세요.';
-        } catch (error) {
-          final apiError = ApiException.from(error);
-          if (apiError.kind == ApiErrorKind.rateLimited) {
-            collectionAvailableAt = DateTime.now().add(
-              apiError.retryAfter ?? const Duration(seconds: 15),
-            );
-          }
-          collectionMessage =
-              '경기 수집 실패 · 시즌 기록은 유지합니다. ${apiError.message} 새로고침으로 다시 수집할 수 있습니다.';
-        }
-      }
-      final matchIds = profile.recentMatches.take(summaryLimit).toList();
+      final recent = profile.recentMatches.take(summaryLimit).toList();
+      final discovered = playerJson['collectionMatchIds'];
+      // 홈은 읽기 전용 5경기, 상세는 웹처럼 발견된 이력을 20개씩 저장한다.
+      final ids = <String>{
+        ...recent,
+        if (collect && discovered is List)
+          ...discovered
+              .whereType<String>()
+              .map((id) => id.split(':').last.trim())
+              .where(RegExp(r'^[a-zA-Z0-9_-]{1,128}$').hasMatch),
+      };
+      final pending = includeSummaries ? ids.toList() : <String>[];
+      final summaries = <String, MatchSummary>{};
+      final missing = <String>{};
+      String? errorMessage;
+      int historyRevision = 0;
 
-      if (matchIds.isEmpty || !includeSummaries) {
+      PlayerStatsBundle snapshot({bool loading = false}) {
+        final matches = [
+          if (includeSummaries)
+            for (final id in recent)
+              if (summaries.containsKey(id))
+                summaries[id]!
+              else if (!loading)
+                MatchSummary.fallback(
+                  matchId: id,
+                  gameMode: profile.matchModes[id] ?? '',
+                ),
+        ];
         return PlayerStatsBundle(
           profile: profile,
-          matches: const [],
-          summaryFallback: false,
+          matches: matches,
           requestedRefresh: refresh,
-          collectionMessage: collectionMessage,
-          collectionAvailableAt: collectionAvailableAt,
+          summaryFallback: matches.any((m) => m.isFallback),
+          summaryError: errorMessage,
+          historyRevision: historyRevision,
+          collecting: loading,
+          collectionMessage: loading
+              ? '최근 경기 확인 중 · ${ids.length - pending.length}/${ids.length}경기'
+              : errorMessage ??
+                    (missing.isEmpty
+                        ? null
+                        : '저장되지 않은 경기 ${missing.length}개 · 잠시 후 다시 확인하세요.'),
         );
       }
 
-      final resolvedNickname = profile.nickname.isNotEmpty
-          ? profile.nickname
-          : nickname;
-      Map summaries = const {};
-      String? summaryError;
-      try {
-        final summariesJson = await _client.fetchMatchesSummary(
-          matchIds: matchIds,
-          nickname: resolvedNickname,
-          platform: profile.platform,
-        );
-        summaries = summariesJson['summaries'] as Map? ?? const {};
-      } catch (error) {
-        summaryError = ApiException.from(error).message;
-      }
-      final matches = matchIds.map((matchId) {
-        final summary = summaries[matchId];
-        if (summary is Map) {
-          return MatchSummary.fromJson(
-            matchId,
-            Map<String, dynamic>.from(summary),
+      while (pending.isNotEmpty) {
+        if (onProgress != null && !onProgress(snapshot(loading: true))) break;
+        final batch = pending.take(20).toList();
+        pending.removeRange(0, batch.length);
+        try {
+          final response = await _client.fetchMatchesSummary(
+            matchIds: batch,
+            nickname: profile.nickname.isEmpty ? nickname : profile.nickname,
+            platform: profile.platform,
+            collect: collect,
           );
+          final data = response['summaries'] as Map? ?? const {};
+          for (final id in batch) {
+            final raw = data[id];
+            if (raw is Map && recent.contains(id)) {
+              summaries[id] = MatchSummary.fromJson(
+                id,
+                Map<String, dynamic>.from(raw),
+              );
+            }
+            if (raw is! Map) missing.add(id);
+          }
+          final unstored = response['missingMatchIds'];
+          if (unstored is List) missing.addAll(batch.where(unstored.contains));
+          final saved = response['ingestedMatchIds'];
+          if (saved is List && saved.isNotEmpty) historyRevision++;
+          if (response['collectionStopped'] == true) {
+            errorMessage = '경기 수집이 중단됐습니다. 받은 기록을 표시합니다. 잠시 후 다시 시도하세요.';
+            break;
+          }
+          final next = response['nextMatchIds'];
+          if (collect && next is List) {
+            final rest = batch.where(next.contains).toList();
+            if (rest.length == batch.length) {
+              errorMessage = '경기 수집이 지연되고 있습니다. 잠시 후 다시 시도하세요.';
+              break;
+            }
+            missing.removeAll(rest);
+            pending.insertAll(0, rest);
+          }
+        } catch (error) {
+          errorMessage = ApiException.from(error).message;
+          break;
         }
-        return MatchSummary.fallback(
-          matchId: matchId,
-          gameMode: profile.matchModes[matchId] ?? '',
-        );
-      }).toList();
-
-      return PlayerStatsBundle(
-        profile: profile,
-        matches: matches,
-        summaryFallback: matches.any((match) => match.isFallback),
-        summaryError: summaryError,
-        requestedRefresh: refresh,
-        collectionMessage: collectionMessage,
-        collectionAvailableAt: collectionAvailableAt,
-      );
+      }
+      return snapshot();
     } catch (error) {
       throw PlayerStatsException.from(ApiException.from(error));
     }

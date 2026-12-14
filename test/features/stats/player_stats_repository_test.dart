@@ -3,7 +3,6 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:bgms_mobile_app/core/network/bgms_api_client.dart';
-import 'package:bgms_mobile_app/core/network/api_exception.dart';
 import 'package:bgms_mobile_app/features/stats/player_stats_models.dart';
 import 'package:bgms_mobile_app/features/stats/player_stats_repository.dart';
 
@@ -15,9 +14,6 @@ class MockBgmsApiClient extends Fake implements BgmsApiClient {
   String? lastSeason;
   bool? lastRefresh;
   bool? lastAutoRefresh;
-  bool collectionRateLimited = false;
-  ApiException? collectionError;
-
   @override
   Future<Map<String, dynamic>> fetchPlayer({
     required String nickname,
@@ -39,23 +35,6 @@ class MockBgmsApiClient extends Fake implements BgmsApiClient {
       'recentMatches': [],
       'matchModes': {},
       'seasonsList': [],
-    };
-  }
-
-  @override
-  Future<Map<String, dynamic>> collectPlayerMatches({
-    required String nickname,
-    required String platform,
-  }) async {
-    final error = collectionError;
-    if (error != null) throw error;
-    return {
-      'collection': {
-        'saved': 0,
-        'alreadyStored': 0,
-        'rateLimited': collectionRateLimited,
-      },
-      'historyIngest': {'pendingCount': 0, 'unavailableCount': 0},
     };
   }
 }
@@ -98,142 +77,113 @@ void main() {
       expect(client.lastAutoRefresh, isFalse);
     });
 
-    test('경기 수집 성공과 429의 대기 시간을 DB 이력 진입에 전달한다', () async {
-      for (final scenario in [
-        (limited: false, error: null, seconds: 15),
-        (limited: true, error: null, seconds: 60),
-        (
-          limited: false,
-          error: const ApiException(
-            kind: ApiErrorKind.rateLimited,
-            message: '수집 한도',
-            retryAfter: Duration(seconds: 23),
-          ),
-          seconds: 23,
+    test('시즌을 먼저 게시하고 최근 20경기 밖의 발견 ID와 다음 묶음도 중복 없이 수집한다', () async {
+      final ids = List.generate(24, (i) => 'm$i');
+      final adapter = FakeHttpAdapter()
+        ..stub('/api/pubg/player', {
+          'nickname': 'Player',
+          'platform': 'steam',
+          'recentMatches': ids.take(20).toList(),
+          'collectionMatchIds': [...ids, 'steam:m1', ''],
+        })
+        ..stub('/api/pubg/matches-summary', {
+          'summaries': {
+            for (final id in ids.take(19)) id: {'kills': 0},
+          },
+          'nextMatchIds': ['m19', 'other'],
+          'missingMatchIds': ['m19'],
+          'ingestedMatchIds': ['m1'],
+        });
+      final repo = PlayerStatsRepository(
+        client: BgmsApiClient(
+          baseUrl: 'https://bgms.kr',
+          dio: createFakeDio(adapter),
         ),
-        (
-          limited: false,
-          error: const ApiException(
-            kind: ApiErrorKind.rateLimited,
-            message: '수집 한도',
-          ),
-          seconds: 15,
-        ),
-      ]) {
-        final client = MockBgmsApiClient()
-          ..collectionRateLimited = scenario.limited
-          ..collectionError = scenario.error;
-        final repository = PlayerStatsRepository(client: client);
-        final before = DateTime.now();
-        final bundle = await repository.fetchPlayerStats(
-          nickname: 'Player',
-          platform: 'steam',
-          refresh: true,
-        );
-        final after = DateTime.now();
-        final duration = Duration(seconds: scenario.seconds);
-        expect(bundle.collectionAvailableAt, isNotNull);
-        expect(
-          bundle.collectionAvailableAt!.isBefore(before.add(duration)),
-          isFalse,
-        );
-        expect(
-          bundle.collectionAvailableAt!.isAfter(after.add(duration)),
-          isFalse,
-        );
-        expect(bundle.profile.nickname, 'Player');
-        final cached = await repository.fetchPlayerStats(
-          nickname: 'Player',
-          platform: 'steam',
-        );
-        expect(cached.collectionAvailableAt, isNull);
-      }
+      );
+      final progress = <int>[];
+      final result = await repo.fetchPlayerStats(
+        nickname: 'Player',
+        platform: 'steam',
+        refresh: true,
+        collect: true,
+        onProgress: (bundle) {
+          progress.add(bundle.matches.length);
+          if (progress.length == 2) {
+            adapter.stub('/api/pubg/matches-summary', {
+              'summaries': {
+                for (final id in ids.skip(19)) id: {'kills': 2},
+              },
+            });
+          }
+          return true;
+        },
+      );
+      expect(progress, [0, 19]);
+      expect(result.historyRevision, 1);
+      expect(result.summaryFallback, isFalse);
+      expect(result.matches.last.kills, 2);
+      expect(result.matches.length, 20);
+      expect(adapter.recordedRequests.length, 3);
+      expect(
+        adapter.recordedRequests.last.data['matchIds'],
+        ids.skip(19).toList(),
+      );
+      expect(adapter.recordedRequests.last.data['collect'], isTrue);
     });
 
-    test('새 저장과 수동 갱신만 수집 한 번 후 collect:false 요약을 읽는다', () async {
-      for (final scenario in [
-        (status: 'saved', refresh: false, summaries: true, collects: 1),
-        (status: 'cached', refresh: true, summaries: true, collects: 1),
-        (status: 'cached', refresh: false, summaries: true, collects: 0),
-        (status: 'saved', refresh: true, summaries: false, collects: 0),
-      ]) {
-        final adapter = FakeHttpAdapter()
-          ..stub('/api/pubg/player', {
-            'nickname': 'Player',
-            'platform': 'steam',
-            'syncStatus': scenario.status,
-            'recentMatches': ['m1'],
-          })
-          ..stub('/api/pubg/player/matches', {
-            'collection': {'claimed': 3, 'saved': 2, 'alreadyStored': 1},
-            'historyIngest': {'pendingCount': 1, 'unavailableCount': 0},
-          })
-          ..stub('/api/pubg/matches-summary', {
-            'summaries': {
-              'm1': {'mapName': 'Baltic_Main', 'kills': 0},
-            },
-          });
-        final repository = PlayerStatsRepository(
-          client: BgmsApiClient(
-            baseUrl: 'https://bgms.kr',
-            dio: createFakeDio(adapter),
-          ),
-        );
-        final bundle = await repository.fetchPlayerStats(
-          nickname: 'Player',
-          platform: 'steam',
-          refresh: scenario.refresh,
-          includeSummaries: scenario.summaries,
-        );
-        expect(
-          adapter.recordedRequests
-              .where((r) => r.uri.path == '/api/pubg/player/matches')
-              .length,
-          scenario.collects,
-        );
-        if (scenario.summaries) {
-          expect(
-            adapter.recordedRequests.last.uri.path,
-            '/api/pubg/matches-summary',
-          );
-          expect((adapter.recordedRequests.last.data as Map)['collect'], false);
-          expect(bundle.matches.single.kills, 0);
-        }
-        if (scenario.collects == 1) {
-          expect(bundle.collectionMessage, contains('신규 1경기'));
-          expect(bundle.collectionAvailableAt, isNotNull);
-        } else {
-          expect(bundle.collectionAvailableAt, isNull);
-        }
-      }
+    test('수집 중단이면 성공한 기록을 유지하고 추가 요청을 보내지 않는다', () async {
+      final adapter = FakeHttpAdapter()
+        ..stub('/api/pubg/player', {
+          'nickname': 'Player',
+          'platform': 'steam',
+          'recentMatches': ['m1', 'm2'],
+        })
+        ..stub('/api/pubg/matches-summary', {
+          'summaries': {
+            'm1': {'kills': 2},
+          },
+          'collectionStopped': true,
+          'nextMatchIds': ['m2'],
+        });
+      final repo = PlayerStatsRepository(
+        client: BgmsApiClient(
+          baseUrl: 'https://bgms.kr',
+          dio: createFakeDio(adapter),
+        ),
+      );
+      final bundle = await repo.fetchPlayerStats(
+        nickname: 'Player',
+        platform: 'steam',
+        collect: true,
+      );
+      expect(bundle.matches.first.kills, 2);
+      expect(bundle.summaryError, contains('중단'));
+      expect(adapter.recordedRequests.length, 2);
     });
 
-    test('경기 수집 429에도 저장된 전적과 요약을 유지하고 별도 안내한다', () async {
+    test('홈은 다섯 경기만 읽으며 자동 수집하지 않는다', () async {
       final adapter = FakeHttpAdapter()
         ..stub('/api/pubg/player', {
           'nickname': 'Player',
           'platform': 'steam',
           'syncStatus': 'saved',
-          'recentMatches': ['m1'],
+          'recentMatches': List.generate(6, (i) => 'm$i'),
         })
-        ..stub('/api/pubg/player/matches', {
-          'error': '수집 호출 한도',
-        }, statusCode: 429)
-        ..stub('/api/pubg/matches-summary', {
-          'summaries': {
-            'm1': {'mapName': 'Baltic_Main', 'kills': 2},
-          },
-        });
-      final bundle = await PlayerStatsRepository(
+        ..stub('/api/pubg/matches-summary', {'summaries': {}});
+      final repo = PlayerStatsRepository(
         client: BgmsApiClient(
           baseUrl: 'https://bgms.kr',
           dio: createFakeDio(adapter),
         ),
-      ).fetchPlayerStats(nickname: 'Player', platform: 'steam');
-      expect(bundle.profile.syncStatus, PlayerSyncStatus.saved);
-      expect(bundle.matches.single.kills, 2);
-      expect(bundle.collectionMessage, contains('경기 수집 실패'));
-      expect(bundle.collectionMessage, contains('새로고침으로 다시 수집'));
+      );
+      await repo.fetchPlayerStats(
+        nickname: 'Player',
+        platform: 'steam',
+        summaryLimit: 5,
+      );
+      expect(adapter.recordedRequests.length, 2);
+      expect(adapter.recordedRequests.last.data['collect'], isFalse);
+      expect(adapter.recordedRequests.last.data['matchIds'], hasLength(5));
     });
 
     test('요약 API 503은 시즌 전적을 유지하고 상세 자동 조회 없이 fallback을 표시한다', () async {

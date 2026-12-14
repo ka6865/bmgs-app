@@ -26,6 +26,8 @@ class _SingleModeRepository extends Fake implements PlayerStatsRepository {
     bool refresh = false,
     bool includeSummaries = true,
     int summaryLimit = 20,
+    bool collect = false,
+    bool Function(PlayerStatsBundle)? onProgress,
   }) {
     return SynchronousFuture(
       PlayerStatsBundle(

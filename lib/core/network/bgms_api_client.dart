@@ -165,14 +165,16 @@ class BgmsApiClient {
     required List<String> matchIds,
     required String nickname,
     required String platform,
+    bool collect = false,
   }) {
     return _postJson(
       buildMatchesSummaryUri(),
+      receiveTimeout: collect ? const Duration(seconds: 15) : null,
       body: {
         'matchIds': matchIds,
         'nickname': nickname,
         'platform': platform,
-        'collect': false,
+        'collect': collect,
       },
     );
   }

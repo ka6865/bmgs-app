@@ -213,6 +213,23 @@ class MatchReplay {
   List<List<ReplayPosition>> pathSegmentsAt(double timeMs) =>
       focus?.segmentsAt(timeMs) ?? const [];
 
+  double? reviewStartMs(int? reportedDeathMs) {
+    final death =
+        fights.reversed
+            .where(
+              (f) =>
+                  f.type == 'kill' &&
+                  f.victim.trim().toLowerCase() == focusName,
+            )
+            .firstOrNull
+            ?.timeMs ??
+        reportedDeathMs?.toDouble();
+    if (focus == null || death == null || death < 0 || death > durationMs) {
+      return null;
+    }
+    return (death - 20000).clamp(0.0, durationMs);
+  }
+
   double get durationMs => [
     for (final track in squad) track.points.lastOrNull?.timeMs ?? 0,
     fights.lastOrNull?.timeMs ?? 0,

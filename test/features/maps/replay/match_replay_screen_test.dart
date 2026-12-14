@@ -3,6 +3,7 @@ import 'package:bgms_mobile_app/features/maps/replay/match_replay_screen.dart';
 import 'package:bgms_mobile_app/features/maps/map_view_helpers.dart';
 import 'package:bgms_mobile_app/features/maps/replay/replay_models.dart';
 import 'package:bgms_mobile_app/features/stats/weapon_mastery_models.dart';
+import 'package:bgms_mobile_app/features/stats/player_stats_models.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -74,6 +75,26 @@ Map<String, Object?> _payload() => {
 };
 
 void main() {
+  test('복기는 본인 사망만 사용하고 기절과 타인 처치를 제외한다', () {
+    final payload = _payload();
+    payload['events'] = [
+      {'type': 'groggy', 'relativeTimeMs': 22000, 'victim': 'Me'},
+      {'type': 'kill', 'relativeTimeMs': 31000, 'victim': 'ME'},
+      {
+        'type': 'kill',
+        'relativeTimeMs': 34000,
+        'victim': 'Other',
+        'attacker': 'Me',
+      },
+    ];
+    final replay = MatchReplay.fromJson(payload, 'me');
+    expect(replay.reviewStartMs(null), 11000);
+    final noDeath = MatchReplay.fromJson(_payload(), 'Me');
+    expect(noDeath.reviewStartMs(null), isNull);
+    expect(noDeath.reviewStartMs(10000), 0);
+    expect(noDeath.reviewStartMs(999999), isNull);
+  });
+
   test('탈것 이름을 종류로 나누고 텔레메트리 무기 이름을 표시 이름으로 바꾼다', () {
     expect(replayVehicleKind(null), isNull);
     expect(
@@ -150,6 +171,44 @@ void main() {
     expect(moving.shrinking, isTrue);
     expect(moving.remainingMs, 8000);
     expect(moving.phase, 1);
+  });
+
+  testWidgets('홈 복기는 사망 20초 전부터 실제 시간으로 자동 재생된다', (tester) async {
+    final adapter = FakeHttpAdapter()
+      ..stub('/api/pubg/telemetry', {
+        'identity': _identity,
+        'downloadUrl': 'https://assets.example/replay.json',
+      })
+      ..stub('/replay.json', _payload());
+    tester.view
+      ..devicePixelRatio = 1
+      ..physicalSize = const Size(400, 1400);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: MatchReplayScreen(
+          matchId: 'm',
+          review: MatchSummary.fromJson('m', {
+            'death': {'timeMs': 28000},
+          }),
+          nickname: 'Me',
+          platform: 'steam',
+          mapId: 'Rondo',
+          client: BgmsApiClient(
+            baseUrl: 'https://bgms.kr',
+            dio: createFakeDio(adapter),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('일시정지'), findsOneWidget);
+    expect(
+      tester.widget<Slider>(find.byType(Slider)).value,
+      inInclusiveRange(8000, 9000),
+    );
+    await tester.tap(find.byTooltip('일시정지'));
+    await tester.pumpAndSettle();
   });
 
   testWidgets('킬로그는 그 시점에 나타났다가 시간이 지나면 사라지고 끌 수 있다', (tester) async {

@@ -10,6 +10,7 @@ import 'match_detail_repository.dart';
 import 'player_stats_models.dart';
 import 'match_ai_repository.dart';
 import 'widgets/match_team_and_ai.dart';
+import 'widgets/match_share_sheet.dart';
 import '../../core/widgets/share_button.dart';
 
 /// 작은 숫자용 danger. 카드 배경 위에서 danger 원색은 약 4.3:1이라 4.5:1을 넘기도록 밝힌 값(약 5.7:1).
@@ -82,6 +83,26 @@ class _MatchDetailScreenState extends State<MatchDetailScreen> {
         final detail = snapshot.data;
         return Scaffold(
           appBar: AppBar(
+            actions: [
+              if (detail?.rank != null || widget.summary.rank != null)
+                TextButton.icon(
+                  onPressed: () => showModalBottomSheet<void>(
+                    context: context,
+                    isScrollControlled: true,
+                    useSafeArea: true,
+                    builder: (_) => MatchShareSheet(
+                      detail:
+                          detail ??
+                          MatchDetail.fromSummary(
+                            widget.summary,
+                            nickname: widget.nickname,
+                          ),
+                    ),
+                  ),
+                  icon: const Icon(Icons.image_outlined),
+                  label: const Text('성적표 공유'),
+                ),
+            ],
             backgroundColor: BgmsColors.bgBase,
             elevation: 0,
             leading: IconButton(

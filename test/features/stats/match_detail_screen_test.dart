@@ -6,7 +6,7 @@ import 'package:bgms_mobile_app/features/stats/match_detail_repository.dart';
 import 'package:bgms_mobile_app/features/stats/player_stats_models.dart';
 
 void main() {
-  testWidgets('MatchDetailScreen - "리플레이 지도에서 동선 확인" 버튼이 표시되지 않는지 검증', (
+  testWidgets('성적표는 닉네임을 숨기고 두 비율을 지원하며 닫으면 상세로 돌아온다', (
     WidgetTester tester,
   ) async {
     final summary = MatchSummary(
@@ -38,6 +38,26 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('리플레이 지도에서 동선 확인'), findsNothing);
+    await tester.tap(find.text('성적표 공유'));
+    await tester.pumpAndSettle();
+    final sheet = find.byType(BottomSheet);
+    final name = find.descendant(of: sheet, matching: find.text('TestUser'));
+    expect(name, findsNothing);
+    final rank = find.descendant(of: sheet, matching: find.text('#3'));
+    expect(rank, findsOneWidget);
+    final preview = find
+        .ancestor(of: rank, matching: find.byType(RepaintBoundary))
+        .first;
+    expect(tester.getSize(preview), const Size(360, 640));
+    await tester.tap(find.text('4:5'));
+    await tester.tap(find.text('닉네임 표시'));
+    await tester.pumpAndSettle();
+    expect(name, findsOneWidget);
+    expect(tester.getSize(preview), const Size(360, 450));
+    await tester.tap(find.text('닫기'));
+    await tester.pumpAndSettle();
+    expect(sheet, findsNothing);
+    expect(find.text('매치 분석 리포트'), findsOneWidget);
   });
 
   testWidgets('지원 맵만 맨 아래에 2D 리플레이 버튼을 보여준다', (tester) async {

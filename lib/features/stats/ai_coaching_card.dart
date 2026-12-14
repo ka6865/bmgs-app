@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import '../maps/map_models.dart';
 
 import '../../core/theme/bgms_theme.dart';
 import '../../core/widgets/bgms_card.dart';
@@ -63,15 +65,14 @@ class _AiCoachingCardState extends State<AiCoachingCard> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              '최근 10경기를 기반으로 한 AI 전술 코칭 리포트는 수동으로 실행됩니다.',
-              style: TextStyle(color: BgmsColors.textSecondary, fontSize: 13),
-            ),
+            _CoachingSample(bundle: widget.bundle),
             const SizedBox(height: 14),
             SizedBox(
               width: double.infinity,
               child: FilledButton.icon(
-                onPressed: _retry,
+                onPressed: widget.bundle.profile.recentMatches.isEmpty
+                    ? null
+                    : _retry,
                 icon: const Icon(Icons.psychology_alt, size: 20),
                 label: const Text(
                   '최근 경기 AI 코칭 받기',
@@ -162,6 +163,7 @@ class _AiCoachingCardState extends State<AiCoachingCard> {
                   ),
                 ),
               ),
+              _CoachingSample(bundle: widget.bundle),
               if (summary.cards.isNotEmpty) ...[
                 const SizedBox(height: 20),
                 ...summary.cards.map((card) => _FactCard(card: card)),
@@ -838,6 +840,82 @@ class _CoachBubble extends StatelessWidget {
         alignment: isSpicy ? Alignment.centerRight : Alignment.centerLeft,
         child: bubble,
       ),
+    );
+  }
+}
+
+class _CoachingSample extends StatelessWidget {
+  const _CoachingSample({required this.bundle});
+  final PlayerStatsBundle bundle;
+
+  @override
+  Widget build(BuildContext context) {
+    final profile = bundle.profile;
+    final ids = profile.recentMatches.take(10);
+    if (ids.isEmpty) return const Text('AI 코칭에 사용할 최근 경기가 없습니다.');
+    final byId = {
+      for (final m in bundle.matches)
+        if (!m.isFallback) m.matchId: m,
+    };
+    final games = [for (final id in ids) ?byId[id]];
+    final sample = games
+        .where(
+          (m) =>
+              (m.queue == MatchQueue.normal || m.queue == MatchQueue.ranked) &&
+              (m.rank ?? 0) > 0 &&
+              m.damage != null,
+        )
+        .toList();
+    final top = sample.where((m) => m.rank! <= 10).length;
+    final count = sample.length;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (count >= 5) ...[
+          Text(
+            top * 2 >= count
+                ? '생존 성향 · 상위 10위 진입이 잦아요'
+                : '생존 성향 · 10위 밖에서 마친 경기가 많아요',
+            style: Theme.of(context).textTheme.titleSmall,
+          ),
+          Text(
+            '일반·경쟁전 $count경기 중 Top 10 $top회 · 평균 피해량 ${(sample.fold<double>(0, (v, m) => v + m.damage!) / count).round()}',
+          ),
+        ] else
+          const Text('성향 분석에는 순위와 피해량이 확인된 일반·경쟁전 5경기가 필요해요.'),
+        ExpansionTile(
+          tilePadding: EdgeInsets.zero,
+          title: Text(
+            'AI 요청 대상 ${ids.length}경기 · 요약 ${games.length}개',
+            style: Theme.of(context).textTheme.bodyMedium,
+          ),
+          children: [
+            for (final id in ids)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(
+                  byId[id] == null
+                      ? '요약 미확인'
+                      : '${bgmsMapDisplayName(byId[id]!.mapName)} · #${byId[id]!.rank ?? '–'}',
+                ),
+                subtitle: Text(
+                  id,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push(
+                  '/stats/match/$id',
+                  extra: {
+                    'nickname': profile.nickname,
+                    'platform': profile.platform,
+                    'summary': byId[id],
+                  },
+                ),
+              ),
+          ],
+        ),
+      ],
     );
   }
 }

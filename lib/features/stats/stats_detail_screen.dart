@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -181,6 +182,7 @@ class _StatsDetailScreenState extends State<StatsDetailScreen> {
       if (store == null) return;
 
       await store.toggleFavorite(nickname, platform: platform);
+      HapticFeedback.selectionClick();
       await _refreshPlayers();
       if (!mounted ||
           nickname != (widget.nickname?.trim() ?? '') ||
@@ -234,6 +236,12 @@ class _StatsDetailScreenState extends State<StatsDetailScreen> {
         platform: platform,
         season: season,
         refresh: refresh,
+        collect: true,
+        onProgress: (progress) {
+          if (!mounted || generation != _requestGeneration) return false;
+          setState(() => _lastBundle = progress);
+          return true;
+        },
       );
       if (!mounted || generation != _requestGeneration) return bundle;
       _lastBundle = bundle;
@@ -260,7 +268,7 @@ class _StatsDetailScreenState extends State<StatsDetailScreen> {
           requestedRefresh: true,
           refreshError: error.message,
           collectionMessage: previous.collectionMessage,
-          collectionAvailableAt: previous.collectionAvailableAt,
+          historyRevision: previous.historyRevision,
         );
       }
       rethrow;
@@ -814,7 +822,7 @@ class _StatsContentState extends State<_StatsContent> {
           // 2. 스탯 렌더링 또는 Empty State
           if (hasStats) ...[
             if (_selectedQueue == 'ranked') ...[
-              _TierInfoPanel(stats: currentStats),
+              _TierInfoPanel(key: ValueKey(_selectedMode), stats: currentStats),
               const SizedBox(height: 12),
             ],
             SectionBand(
@@ -1029,7 +1037,7 @@ Color _getTierColor(String tierName) {
 }
 
 class _TierInfoPanel extends StatelessWidget {
-  const _TierInfoPanel({required this.stats});
+  const _TierInfoPanel({super.key, required this.stats});
 
   final GameModeStats stats;
 
@@ -1060,20 +1068,34 @@ class _TierInfoPanel extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      tierName,
-                      style: const TextStyle(
-                        color: BgmsColors.textPrimary,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 18,
+                    AnimatedSwitcher(
+                      duration: MediaQuery.disableAnimationsOf(context)
+                          ? Duration.zero
+                          : const Duration(milliseconds: 220),
+                      child: Text(
+                        tierName,
+                        key: ValueKey(tierName),
+                        style: const TextStyle(
+                          color: BgmsColors.textPrimary,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 18,
+                        ),
                       ),
                     ),
                     const SizedBox(height: 2),
-                    Text(
-                      '현재 RP: $rp  (최고 RP: $bestRp)',
-                      style: const TextStyle(
-                        color: BgmsColors.textMuted,
-                        fontSize: 12,
+                    TweenAnimationBuilder<int>(
+                      duration: MediaQuery.disableAnimationsOf(context)
+                          ? Duration.zero
+                          : const Duration(milliseconds: 360),
+                      tween: IntTween(begin: rp, end: rp),
+                      curve: Curves.easeOut,
+                      builder: (context, value, _) => Text(
+                        '현재 RP: $value  (최고 RP: $bestRp)',
+                        semanticsLabel: '현재 RP $rp, 최고 RP $bestRp',
+                        style: const TextStyle(
+                          color: BgmsColors.textSecondary,
+                          fontSize: 12,
+                        ),
                       ),
                     ),
                   ],
@@ -1281,7 +1303,7 @@ class _MatchSummaryPanel extends StatelessWidget {
       children: [
         // 새로고침으로 bundle이 바뀌면 DB 목록도 처음부터 다시 읽는다.
         _DbMatchList(
-          key: ObjectKey(bundle),
+          key: ValueKey((profile.platform, profile.nickname)),
           bundle: bundle,
           repository: historyRepository,
         ),
@@ -1326,6 +1348,25 @@ class _DbMatchListState extends State<_DbMatchList> {
   bool _loading = true;
   String? _error;
   String _filter = 'all';
+  int _generation = 0;
+  bool _newRecords = false;
+  bool _retryFirst = false;
+
+  @override
+  void didUpdateWidget(covariant _DbMatchList oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.bundle.profile != widget.bundle.profile) {
+      _load(first: true);
+    } else if (oldWidget.bundle.historyRevision !=
+        widget.bundle.historyRevision) {
+      // 사용자가 더 보기로 이동한 위치는 새 경기 수집이 끝나도 유지한다.
+      if ((_lastPage?.page ?? 0) > 1 || (_loading && _matches.isNotEmpty)) {
+        _newRecords = true;
+      } else {
+        _load(first: true);
+      }
+    }
+  }
 
   // 웹 components/stat/matches/MatchFeed.tsx FILTERS와 같은 서버 필터.
   static const _filters = {
@@ -1348,15 +1389,17 @@ class _DbMatchListState extends State<_DbMatchList> {
     _filter = filter;
     _matches.clear();
     _lastPage = null;
-    _load();
+    _load(first: true);
   }
 
-  Future<void> _load() async {
+  Future<void> _load({bool first = false}) async {
+    final generation = ++_generation;
     final profile = widget.bundle.profile;
-    final page = (_lastPage?.page ?? 0) + 1;
+    final page = first ? 1 : (_lastPage?.page ?? 0) + 1;
     final filter = _filter;
     setState(() {
       _loading = true;
+      if (first) _newRecords = false;
       _error = null;
     });
     try {
@@ -1366,15 +1409,18 @@ class _DbMatchListState extends State<_DbMatchList> {
         page: page,
         filter: filter,
       );
-      if (!mounted || filter != _filter) return;
+      if (!mounted || generation != _generation) return;
       setState(() {
         _lastPage = result;
-        _matches.addAll(result.matches);
+        if (first) _matches.clear();
+        final seen = _matches.map((m) => m.matchId).toSet();
+        _matches.addAll(result.matches.where((m) => seen.add(m.matchId)));
         _loading = false;
       });
     } catch (error) {
-      if (!mounted) return;
+      if (!mounted || generation != _generation) return;
       setState(() {
+        _retryFirst = first;
         _error = ApiException.from(error).message;
         _loading = false;
       });
@@ -1388,7 +1434,11 @@ class _DbMatchListState extends State<_DbMatchList> {
       context,
     ).textTheme.bodySmall?.copyWith(color: BgmsColors.textSecondary);
     // 첫 페이지를 못 읽었으면 최근 매치 요약으로 대신 보여준다.
-    final useFallback = _lastPage == null && !_loading && _filter == 'all';
+    final useFallback =
+        _filter == 'all' &&
+        ((_lastPage == null && !_loading) ||
+            (_matches.isEmpty &&
+                widget.bundle.matches.any((m) => !m.isFallback)));
     // DB 목록에는 사망 판정이 없으므로 최근 20경기 요약에서 같은 경기의 판정을 붙인다.
     final deaths = {
       for (final match in widget.bundle.matches)
@@ -1404,7 +1454,7 @@ class _DbMatchListState extends State<_DbMatchList> {
     return SectionBand(
       title: useFallback ? '최근 매치' : '전체 매치',
       action: Text(
-        total == null ? '${matches.length}경기' : '총 $total경기',
+        total == null || useFallback ? '${matches.length}경기' : '총 $total경기',
         style: Theme.of(
           context,
         ).textTheme.labelMedium?.copyWith(color: BgmsColors.textSecondary),
@@ -1441,7 +1491,9 @@ class _DbMatchListState extends State<_DbMatchList> {
                 style: muted,
               ),
             ),
-          if (useFallback && widget.bundle.summaryError != null)
+          if (useFallback &&
+              widget.bundle.summaryError != null &&
+              widget.bundle.collectionMessage != widget.bundle.summaryError)
             Padding(
               padding: const EdgeInsets.only(bottom: 10),
               child: Text(
@@ -1449,9 +1501,22 @@ class _DbMatchListState extends State<_DbMatchList> {
                 style: muted,
               ),
             ),
-          if (_loading && _matches.isEmpty)
+          if (_newRecords)
+            TextButton(
+              onPressed: _loading ? null : () => _load(first: true),
+              child: const Text('새 경기 확인하기'),
+            ),
+          if (_error != null && _matches.isEmpty && !useFallback)
+            Text(_error!, style: muted),
+          if (_error != null && _matches.isEmpty)
+            TextButton(onPressed: _load, child: const Text('저장된 경기 다시 불러오기')),
+          if (_loading && matches.isEmpty)
             const LoadingCard(lines: 4, label: '저장된 경기를 불러오고 있습니다')
-          else if (matches.isEmpty)
+          else if (matches.isEmpty && widget.bundle.collecting)
+            Text('최근 경기를 확인하고 있습니다.', style: muted)
+          else if (matches.isEmpty &&
+              _error == null &&
+              widget.bundle.summaryError == null)
             Text('저장된 경기가 없습니다. 오른쪽 위 새로고침으로 최신 경기를 가져오세요.', style: muted)
           else
             for (final match in matches)
@@ -1464,14 +1529,18 @@ class _DbMatchListState extends State<_DbMatchList> {
             if (_error != null)
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
-                child: Text('다음 경기를 불러오지 못했습니다. $_error', style: muted),
+                child: Text('경기를 불러오지 못했습니다. $_error', style: muted),
               ),
             if (_lastPage?.hasNextPage == true || _error != null)
               OutlinedButton(
-                onPressed: _loading ? null : _load,
+                onPressed: _loading
+                    ? null
+                    : () => _load(first: _error != null && _retryFirst),
                 child: Text(
                   _loading
                       ? '불러오는 중...'
+                      : _error != null
+                      ? '다시 시도'
                       : '20경기 더 보기 (${_matches.length}/$total)',
                 ),
               ),

@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../features/guide/guide_screen.dart';
 import '../features/tools/weapons_screen.dart';
+import '../features/meta/weapon_loadouts_screen.dart';
 import '../features/meta/weapon_meta_screen.dart';
 import '../features/maps/hotdrop_screen.dart';
 import '../features/maps/replay/match_replay_screen.dart';
@@ -64,6 +65,12 @@ GoRouter createAppRouter({
       ),
       GoRoute(path: '/tools/weapons', builder: (_, _) => const WeaponsScreen()),
       GoRoute(path: '/meta', builder: (_, _) => const WeaponMetaScreen()),
+      GoRoute(
+        path: '/meta/loadouts',
+        builder: (_, state) => WeaponLoadoutsScreen(
+          initialPatch: state.uri.queryParameters['patch'],
+        ),
+      ),
       GoRoute(
         path: '/hotdrop',
         builder: (_, state) =>

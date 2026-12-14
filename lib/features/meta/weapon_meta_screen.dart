@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/config/app_config.dart';
 import '../../core/network/api_exception.dart';
@@ -101,7 +102,20 @@ class _WeaponMetaScreenState extends State<WeaponMetaScreen> {
                   _load();
                 }),
               ),
-            const SizedBox(height: 12),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                // 고른 패치를 넘겨 파츠 조합 화면과 패치 선택을 맞춘다.
+                onPressed: () => context.push(
+                  Uri(
+                    path: '/meta/loadouts',
+                    queryParameters: {'patch': ?patch},
+                  ).toString(),
+                ),
+                icon: const Icon(Icons.tune, size: 18),
+                label: const Text('랭커 파츠 조합 보기'),
+              ),
+            ),
             if (snapshot.connectionState != ConnectionState.done)
               const LinearProgressIndicator()
             else if (snapshot.hasError || data?['success'] == false) ...[

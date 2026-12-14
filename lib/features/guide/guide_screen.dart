@@ -5,7 +5,7 @@ import '../../core/theme/bgms_theme.dart';
 import '../../core/widgets/app_panels.dart';
 import '../../core/widgets/bgms_brand_header.dart';
 
-/// 도감 탭. 무기·맵·아이템 정보를 게임하면서 바로 찾을 수 있게 묶는다.
+/// 도감 탭(화면 제목은 웹과 같은 '도감 및 메타'). 무기·맵·아이템 정보를 게임하면서 바로 찾을 수 있게 묶는다.
 class GuideScreen extends StatelessWidget {
   const GuideScreen({super.key});
 
@@ -16,7 +16,7 @@ class GuideScreen extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
       children: [
-        const ScreenHeader(title: '도감'),
+        const ScreenHeader(title: '도감 및 메타'),
         const SizedBox(height: BgmsSpacing.xl),
         GroupedList(
           title: '무기',
@@ -32,6 +32,12 @@ class GuideScreen extends StatelessWidget {
               title: '총기 메타',
               subtitle: '패치 전후 많이 쓰는 총과 성과',
               onTap: () => open('/meta'),
+            ),
+            GroupedRow(
+              icon: Icons.tune,
+              title: '랭커 파츠 조합',
+              subtitle: '랭커가 쓰는 파츠 조합·명중률·첫 1초 피해',
+              onTap: () => open('/meta/loadouts'),
             ),
           ],
         ),

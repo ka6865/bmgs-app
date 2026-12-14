@@ -1,0 +1,4172 @@
+{
+ "success": true,
+ "status": "ready",
+ "message": null,
+ "patchVersion": "44.2",
+ "patchStartedAt": "2026-12-02T07:16:00+00:00",
+ "preStartedAt": "2026-11-18T00:00:00+00:00",
+ "preEndedAt": "2026-12-02T00:00:00+00:00",
+ "postEndedAt": null,
+ "timingStatus": "confirmed",
+ "patches": [
+  {
+   "version": "44.2",
+   "startsAt": "2026-12-02T07:16:00+00:00"
+  },
+  {
+   "version": "44.1",
+   "startsAt": "2026-11-04T08:30:00+00:00"
+  },
+  {
+   "version": "43.2",
+   "startsAt": "2026-10-14T08:30:00+00:00"
+  },
+  {
+   "version": "43.1",
+   "startsAt": "2026-09-10T08:30:00+00:00"
+  },
+  {
+   "version": "42.3",
+   "startsAt": "2026-08-12T03:00:00+00:00"
+  }
+ ],
+ "matchType": "competitive",
+ "dailyWeaponTrend": [
+  {
+   "date": "2026-11-18",
+   "scope": "category",
+   "period": "pre",
+   "weapon_name": "ALL",
+   "weapon_category": "ALL",
+   "weapon_pick_count": 61,
+   "player_match_count": 61
+  },
+  {
+   "date": "2026-11-18",
+   "scope": "category",
+   "period": "pre",
+   "weapon_name": "AR",
+   "weapon_category": "AR",
+   "weapon_pick_count": 47,
+   "player_match_count": 61
+  },
+  {
+   "date": "2026-11-18",
+   "scope": "category",
+   "period": "pre",
+   "weapon_name": "DMR",
+   "weapon_category": "DMR",
+   "weapon_pick_count": 39,
+   "player_match_count": 61
+  },
+  {
+   "date": "2026-11-18",
+   "scope": "category",
+   "period": "pre",
+   "weapon_name": "LMG",
+   "weapon_category": "LMG",
+   "weapon_pick_count": 2,
+   "player_match_count": 61
+  },
+  {
+   "date": "2026-11-18",
+   "scope": "category",
+   "period": "pre",
+   "weapon_name": "SG",
+   "weapon_category": "SG",
+   "weapon_pick_count": 3,
+   "player_match_count": 61
+  },
+  {
+   "date": "2026-11-18",
+   "scope": "category",
+   "period": "pre",
+   "weapon_name": "SMG",
+   "weapon_category": "SMG",
+   "weapon_pick_count": 8,
+   "player_match_count": 61
+  }
+ ],
+ "scopePickShares": [
+  {
+   "scope": "category",
+   "period": "post",
+   "weapon_category": "ALL",
+   "weapon_pick_count": 1150,
+   "player_match_count": 1151
+  },
+  {
+   "scope": "category",
+   "period": "post",
+   "weapon_category": "AR",
+   "weapon_pick_count": 891,
+   "player_match_count": 1151
+  },
+  {
+   "scope": "category",
+   "period": "post",
+   "weapon_category": "CROSSBOW",
+   "weapon_pick_count": 6,
+   "player_match_count": 1151
+  },
+  {
+   "scope": "category",
+   "period": "post",
+   "weapon_category": "DMR",
+   "weapon_pick_count": 543,
+   "player_match_count": 1151
+  },
+  {
+   "scope": "category",
+   "period": "post",
+   "weapon_category": "LMG",
+   "weapon_pick_count": 53,
+   "player_match_count": 1151
+  },
+  {
+   "scope": "category",
+   "period": "post",
+   "weapon_category": "SG",
+   "weapon_pick_count": 88,
+   "player_match_count": 1151
+  },
+  {
+   "scope": "category",
+   "period": "post",
+   "weapon_category": "SMG",
+   "weapon_pick_count": 137,
+   "player_match_count": 1151
+  },
+  {
+   "scope": "category",
+   "period": "post",
+   "weapon_category": "SR",
+   "weapon_pick_count": 202,
+   "player_match_count": 1151
+  },
+  {
+   "scope": "category",
+   "period": "pre",
+   "weapon_category": "ALL",
+   "weapon_pick_count": 1368,
+   "player_match_count": 1369
+  },
+  {
+   "scope": "category",
+   "period": "pre",
+   "weapon_category": "AR",
+   "weapon_pick_count": 1045,
+   "player_match_count": 1369
+  },
+  {
+   "scope": "category",
+   "period": "pre",
+   "weapon_category": "DMR",
+   "weapon_pick_count": 753,
+   "player_match_count": 1369
+  },
+  {
+   "scope": "category",
+   "period": "pre",
+   "weapon_category": "LMG",
+   "weapon_pick_count": 101,
+   "player_match_count": 1369
+  },
+  {
+   "scope": "category",
+   "period": "pre",
+   "weapon_category": "SG",
+   "weapon_pick_count": 94,
+   "player_match_count": 1369
+  },
+  {
+   "scope": "category",
+   "period": "pre",
+   "weapon_category": "SMG",
+   "weapon_pick_count": 199,
+   "player_match_count": 1369
+  },
+  {
+   "scope": "category",
+   "period": "pre",
+   "weapon_category": "SR",
+   "weapon_pick_count": 240,
+   "player_match_count": 1369
+  }
+ ],
+ "burstCollection": {
+  "pre": {
+   "total": 1369,
+   "completed": 128
+  },
+  "post": {
+   "total": 1151,
+   "completed": 96
+  }
+ },
+ "weapons": [
+  {
+   "id": 3,
+   "weapon_name": "AUG",
+   "weapon_category": "AR",
+   "pre_patch": {
+    "match_count": 1369,
+    "active_pick_count": 522,
+    "pick_share": 38.1,
+    "avg_damage": 203,
+    "sustained_hits": 1.79,
+    "burst_sample_count": 115,
+    "burst_available": true,
+    "kill_efficiency": 14.7
+   },
+   "post_patch": {
+    "match_count": 1151,
+    "active_pick_count": 442,
+    "pick_share": 38.4,
+    "avg_damage": 182,
+    "sustained_hits": 1.83,
+    "burst_sample_count": 115,
+    "burst_available": true,
+    "kill_efficiency": 14.6
+   }
+  },
+  {
+   "id": 14,
+   "weapon_name": "Mk12",
+   "weapon_category": "DMR",
+   "pre_patch": {
+    "match_count": 1369,
+    "active_pick_count": 344,
+    "pick_share": 25.1,
+    "avg_damage": 206,
+    "sustained_hits": 1.85,
+    "burst_sample_count": 142,
+    "burst_available": true,
+    "kill_efficiency": 7.3
+   },
+   "post_patch": {
+    "match_count": 1151,
+    "active_pick_count": 238,
+    "pick_share": 20.7,
+    "avg_damage": 172,
+    "sustained_hits": 1.87,
+    "burst_sample_count": 83,
+    "burst_available": true,
+    "kill_efficiency": 7.4
+   }
+  },
+  {
+   "id": 13,
+   "weapon_name": "Mini14",
+   "weapon_category": "DMR",
+   "pre_patch": {
+    "match_count": 1369,
+    "active_pick_count": 275,
+    "pick_share": 20.1,
+    "avg_damage": 189,
+    "sustained_hits": 2.05,
+    "burst_sample_count": 97,
+    "burst_available": true,
+    "kill_efficiency": 7.8
+   },
+   "post_patch": {
+    "match_count": 1151,
+    "active_pick_count": 206,
+    "pick_share": 17.9,
+    "avg_damage": 172,
+    "sustained_hits": 1.78,
+    "burst_sample_count": 65,
+    "burst_available": true,
+    "kill_efficiency": 6.5
+   }
+  }
+ ],
+ "rankerLoadouts": [
+  {
+   "weapon_name": "AUG",
+   "combinations": [
+    {
+     "parts": [
+      "Item_Attach_Weapon_Lower_Foregrip_C",
+      "Item_Attach_Weapon_Magazine_ExtendedQuickDraw_C",
+      "Item_Attach_Weapon_Muzzle_Compensator_C",
+      "Item_Attach_Weapon_Upper_DotSight_01_C"
+     ],
+     "votes": 292
+    },
+    {
+     "parts": [
+      "Item_Attach_Weapon_Lower_Foregrip_C",
+      "Item_Attach_Weapon_Magazine_Extended_C",
+      "Item_Attach_Weapon_Muzzle_Compensator_C",
+      "Item_Attach_Weapon_Upper_DotSight_01_C"
+     ],
+     "votes": 156
+    },
+    {
+     "parts": [
+      "Item_Attach_Weapon_Lower_TiltedGrip_C",
+      "Item_Attach_Weapon_Magazine_ExtendedQuickDraw_C",
+      "Item_Attach_Weapon_Muzzle_AR_MuzzleBrake_C",
+      "Item_Attach_Weapon_Upper_DotSight_01_C"
+     ],
+     "votes": 136
+    },
+    {
+     "parts": [
+      "Item_Attach_Weapon_Lower_TiltedGrip_C",
+      "Item_Attach_Weapon_Magazine_ExtendedQuickDraw_C",
+      "Item_Attach_Weapon_Muzzle_Compensator_C",
+      "Item_Attach_Weapon_Upper_DotSight_01_C"
+     ],
+     "votes": 123
+    },
+    {
+     "parts": [
+      "Item_Attach_Weapon_Lower_Foregrip_C",
+      "Item_Attach_Weapon_Magazine_ExtendedQuickDraw_C",
+      "Item_Attach_Weapon_Muzzle_AR_MuzzleBrake_C",
+      "Item_Attach_Weapon_Upper_DotSight_01_C"
+     ],
+     "votes": 93
+    }
+   ],
+   "sample_count": 1918
+  },
+  {
+   "weapon_name": "M416",
+   "combinations": [
+    {
+     "parts": [
+      "Item_Attach_Weapon_Lower_TiltedGrip_C",
+      "Item_Attach_Weapon_Magazine_ExtendedQuickDraw_C",
+      "Item_Attach_Weapon_Muzzle_AR_MuzzleBrake_C",
+      "Item_Attach_Weapon_Stock_AR_HeavyStock_C",
+      "Item_Attach_Weapon_Upper_DotSight_01_C"
+     ],
+     "votes": 28
+    },
+    {
+     "parts": [
+      "Item_Attach_Weapon_Lower_Foregrip_C",
+      "Item_Attach_Weapon_Magazine_ExtendedQuickDraw_C",
+      "Item_Attach_Weapon_Muzzle_Compensator_C",
+      "Item_Attach_Weapon_Stock_AR_HeavyStock_C",
+      "Item_Attach_Weapon_Upper_DotSight_01_C"
+     ],
+     "votes": 25
+    },
+    {
+     "parts": [
+      "Item_Attach_Weapon_Lower_Foregrip_C",
+      "Item_Attach_Weapon_Magazine_ExtendedQuickDraw_C",
+      "Item_Attach_Weapon_Muzzle_Compensator_C",
+      "Item_Attach_Weapon_Stock_AR_Composite_C",
+      "Item_Attach_Weapon_Upper_DotSight_01_C"
+     ],
+     "votes": 23
+    },
+    {
+     "parts": [
+      "Item_Attach_Weapon_Lower_TiltedGrip_C",
+      "Item_Attach_Weapon_Magazine_ExtendedQuickDraw_C",
+      "Item_Attach_Weapon_Muzzle_AR_MuzzleBrake_C",
+      "Item_Attach_Weapon_Stock_AR_Composite_C",
+      "Item_Attach_Weapon_Upper_DotSight_01_C"
+     ],
+     "votes": 21
+    },
+    {
+     "parts": [
+      "Item_Attach_Weapon_Lower_HalfGrip_C",
+      "Item_Attach_Weapon_Magazine_ExtendedQuickDraw_C",
+      "Item_Attach_Weapon_Muzzle_Compensator_C",
+      "Item_Attach_Weapon_Stock_AR_HeavyStock_C",
+      "Item_Attach_Weapon_Upper_DotSight_01_C"
+     ],
+     "votes": 18
+    }
+   ],
+   "sample_count": 560
+  },
+  {
+   "weapon_name": "P90",
+   "combinations": [
+    {
+     "parts": [],
+     "votes": 149
+    }
+   ],
+   "sample_count": 149
+  }
+ ],
+ "rankerPartAccuracy": [
+  {
+   "hits": 1704,
+   "parts": [
+    {
+     "hits": 731,
+     "part": "Item_Attach_Weapon_Lower_Foregrip_C",
+     "slot": "Lower",
+     "shots": 7886,
+     "players": 99
+    },
+    {
+     "hits": 527,
+     "part": "Item_Attach_Weapon_Lower_TiltedGrip_C",
+     "slot": "Lower",
+     "shots": 5169,
+     "players": 58
+    },
+    {
+     "hits": 282,
+     "part": "Item_Attach_Weapon_Lower_ThumbGrip_C",
+     "slot": "Lower",
+     "shots": 2786,
+     "players": 47
+    },
+    {
+     "hits": 122,
+     "part": "Item_Attach_Weapon_Lower_HalfGrip_C",
+     "slot": "Lower",
+     "shots": 1285,
+     "players": 21
+    },
+    {
+     "hits": 22,
+     "part": null,
+     "slot": "Lower",
+     "shots": 219,
+     "players": 11
+    },
+    {
+     "hits": 20,
+     "part": "Item_Attach_Weapon_Lower_LightweightForeGrip_C",
+     "slot": "Lower",
+     "shots": 138,
+     "players": 5
+    },
+    {
+     "hits": 1215,
+     "part": "Item_Attach_Weapon_Magazine_ExtendedQuickDraw_C",
+     "slot": "Magazine",
+     "shots": 12495,
+     "players": 158
+    },
+    {
+     "hits": 458,
+     "part": "Item_Attach_Weapon_Magazine_Extended_C",
+     "slot": "Magazine",
+     "shots": 4727,
+     "players": 72
+    },
+    {
+     "hits": 26,
+     "part": "Item_Attach_Weapon_Magazine_QuickDraw_C",
+     "slot": "Magazine",
+     "shots": 226,
+     "players": 6
+    },
+    {
+     "hits": 5,
+     "part": null,
+     "slot": "Magazine",
+     "shots": 35,
+     "players": 10
+    },
+    {
+     "hits": 932,
+     "part": "Item_Attach_Weapon_Muzzle_Compensator_C",
+     "slot": "Muzzle",
+     "shots": 9556,
+     "players": 123
+    },
+    {
+     "hits": 546,
+     "part": "Item_Attach_Weapon_Muzzle_AR_MuzzleBrake_C",
+     "slot": "Muzzle",
+     "shots": 5469,
+     "players": 81
+    },
+    {
+     "hits": 173,
+     "part": "Item_Attach_Weapon_Muzzle_FlashHider_C",
+     "slot": "Muzzle",
+     "shots": 1813,
+     "players": 28
+    },
+    {
+     "hits": 43,
+     "part": null,
+     "slot": "Muzzle",
+     "shots": 574,
+     "players": 12
+    },
+    {
+     "hits": 10,
+     "part": "Item_Attach_Weapon_Muzzle_Suppressor_C",
+     "slot": "Muzzle",
+     "shots": 71,
+     "players": 3
+    },
+    {
+     "hits": 1704,
+     "part": null,
+     "slot": "SideRail",
+     "shots": 17483,
+     "players": 229
+    },
+    {
+     "hits": 1704,
+     "part": null,
+     "slot": "Stock",
+     "shots": 17483,
+     "players": 229
+    },
+    {
+     "hits": 1416,
+     "part": "Item_Attach_Weapon_Upper_DotSight_01_C",
+     "slot": "Upper",
+     "shots": 14306,
+     "players": 201
+    },
+    {
+     "hits": 107,
+     "part": "Item_Attach_Weapon_Upper_Scope3x_C",
+     "slot": "Upper",
+     "shots": 1190,
+     "players": 23
+    },
+    {
+     "hits": 109,
+     "part": "Item_Attach_Weapon_Upper_Aimpoint_C",
+     "slot": "Upper",
+     "shots": 1078,
+     "players": 17
+    },
+    {
+     "hits": 50,
+     "part": "Item_Attach_Weapon_Upper_Holosight_C",
+     "slot": "Upper",
+     "shots": 568,
+     "players": 10
+    },
+    {
+     "hits": 4,
+     "part": "Item_Attach_Weapon_Upper_ACOG_01_C",
+     "slot": "Upper",
+     "shots": 150,
+     "players": 4
+    },
+    {
+     "hits": 12,
+     "part": "Item_Attach_Weapon_Upper_Scope6x_C",
+     "slot": "Upper",
+     "shots": 101,
+     "players": 2
+    },
+    {
+     "hits": 6,
+     "part": "Item_Attach_Weapon_Upper_DualOptic_4x1x_C",
+     "slot": "Upper",
+     "shots": 70,
+     "players": 2
+    },
+    {
+     "hits": 0,
+     "part": null,
+     "slot": "Upper",
+     "shots": 20,
+     "players": 8
+    }
+   ],
+   "shots": 17483,
+   "matches": 192,
+   "weapon_name": "AUG",
+   "combinations": [
+    {
+     "hits": 504,
+     "basis": "Muzzle,Lower",
+     "parts": [
+      "Item_Attach_Weapon_Muzzle_Compensator_C",
+      "Item_Attach_Weapon_Lower_Foregrip_C"
+     ],
+     "shots": 5470,
+     "players": 66
+    },
+    {
+     "hits": 208,
+     "basis": "Muzzle,Lower",
+     "parts": [
+      "Item_Attach_Weapon_Muzzle_Compensator_C",
+      "Item_Attach_Weapon_Lower_TiltedGrip_C"
+     ],
+     "shots": 2115,
+     "players": 29
+    },
+    {
+     "hits": 210,
+     "basis": "Muzzle,Lower",
+     "parts": [
+      "Item_Attach_Weapon_Muzzle_AR_MuzzleBrake_C",
+      "Item_Attach_Weapon_Lower_TiltedGrip_C"
+     ],
+     "shots": 1817,
+     "players": 20
+    },
+    {
+     "hits": 157,
+     "basis": "Muzzle,Lower",
+     "parts": [
+      "Item_Attach_Weapon_Muzzle_AR_MuzzleBrake_C",
+      "Item_Attach_Weapon_Lower_Foregrip_C"
+     ],
+     "shots": 1802,
+     "players": 26
+    },
+    {
+     "hits": 133,
+     "basis": "Muzzle,Lower",
+     "parts": [
+      "Item_Attach_Weapon_Muzzle_AR_MuzzleBrake_C",
+      "Item_Attach_Weapon_Lower_ThumbGrip_C"
+     ],
+     "shots": 1358,
+     "players": 24
+    },
+    {
+     "hits": 124,
+     "basis": "Muzzle,Lower",
+     "parts": [
+      "Item_Attach_Weapon_Muzzle_Compensator_C",
+      "Item_Attach_Weapon_Lower_ThumbGrip_C"
+     ],
+     "shots": 1040,
+     "players": 19
+    },
+    {
+     "hits": 82,
+     "basis": "Muzzle,Lower",
+     "parts": [
+      "Item_Attach_Weapon_Muzzle_FlashHider_C",
+      "Item_Attach_Weapon_Lower_TiltedGrip_C"
+     ],
+     "shots": 849,
+     "players": 10
+    },
+    {
+     "hits": 69,
+     "basis": "Muzzle,Lower",
+     "parts": [
+      "Item_Attach_Weapon_Muzzle_Compensator_C",
+      "Item_Attach_Weapon_Lower_HalfGrip_C"
+     ],
+     "shots": 702,
+     "players": 8
+    },
+    {
+     "hits": 39,
+     "basis": "Muzzle,Lower",
+     "parts": [
+      "Item_Attach_Weapon_Muzzle_AR_MuzzleBrake_C",
+      "Item_Attach_Weapon_Lower_HalfGrip_C"
+     ],
+     "shots": 442,
+     "players": 10
+    },
+    {
+     "hits": 52,
+     "basis": "Muzzle,Lower",
+     "parts": [
+      "Item_Attach_Weapon_Muzzle_FlashHider_C",
+      "Item_Attach_Weapon_Lower_Foregrip_C"
+     ],
+     "shots": 435,
+     "players": 9
+    },
+    {
+     "hits": 27,
+     "basis": "Muzzle,Lower",
+     "parts": [
+      null,
+      "Item_Attach_Weapon_Lower_TiltedGrip_C"
+     ],
+     "shots": 388,
+     "players": 4
+    },
+    {
+     "hits": 25,
+     "basis": "Muzzle,Lower",
+     "parts": [
+      "Item_Attach_Weapon_Muzzle_FlashHider_C",
+      "Item_Attach_Weapon_Lower_ThumbGrip_C"
+     ],
+     "shots": 388,
+     "players": 5
+    },
+    {
+     "hits": 14,
+     "basis": "Muzzle,Lower",
+     "parts": [
+      "Item_Attach_Weapon_Muzzle_Compensator_C",
+      null
+     ],
+     "shots": 151,
+     "players": 1
+    },
+    {
+     "hits": 11,
+     "basis": "Muzzle,Lower",
+     "parts": [
+      null,
+      "Item_Attach_Weapon_Lower_Foregrip_C"
+     ],
+     "shots": 145,
+     "players": 2
+    },
+    {
+     "hits": 14,
+     "basis": "Muzzle,Lower",
+     "parts": [
+      "Item_Attach_Weapon_Muzzle_FlashHider_C",
+      "Item_Attach_Weapon_Lower_HalfGrip_C"
+     ],
+     "shots": 141,
+     "players": 4
+    },
+    {
+     "hits": 13,
+     "basis": "Muzzle,Lower",
+     "parts": [
+      "Item_Attach_Weapon_Muzzle_Compensator_C",
+      "Item_Attach_Weapon_Lower_LightweightForeGrip_C"
+     ],
+     "shots": 78,
+     "players": 2
+    },
+    {
+     "hits": 7,
+     "basis": "Muzzle,Lower",
+     "parts": [
+      "Item_Attach_Weapon_Muzzle_AR_MuzzleBrake_C",
+      "Item_Attach_Weapon_Lower_LightweightForeGrip_C"
+     ],
+     "shots": 50,
+     "players": 2
+    },
+    {
+     "hits": 5,
+     "basis": "Muzzle,Lower",
+     "parts": [
+      null,
+      null
+     ],
+     "shots": 41,
+     "players": 9
+    },
+    {
+     "hits": 7,
+     "basis": "Muzzle,Lower",
+     "parts": [
+      "Item_Attach_Weapon_Muzzle_Suppressor_C",
+      "Item_Attach_Weapon_Lower_Foregrip_C"
+     ],
+     "shots": 34,
+     "players": 1
+    },
+    {
+     "hits": 3,
+     "basis": "Muzzle,Lower",
+     "parts": [
+      "Item_Attach_Weapon_Muzzle_Suppressor_C",
+      null
+     ],
+     "shots": 27,
+     "players": 1
+    },
+    {
+     "hits": 0,
+     "basis": "Muzzle,Lower",
+     "parts": [
+      "Item_Attach_Weapon_Muzzle_Suppressor_C",
+      "Item_Attach_Weapon_Lower_LightweightForeGrip_C"
+     ],
+     "shots": 10,
+     "players": 1
+    },
+    {
+     "hits": 504,
+     "basis": "Muzzle,Lower,Stock",
+     "parts": [
+      "Item_Attach_Weapon_Muzzle_Compensator_C",
+      "Item_Attach_Weapon_Lower_Foregrip_C",
+      null
+     ],
+     "shots": 5470,
+     "players": 66
+    },
+    {
+     "hits": 208,
+     "basis": "Muzzle,Lower,Stock",
+     "parts": [
+      "Item_Attach_Weapon_Muzzle_Compensator_C",
+      "Item_Attach_Weapon_Lower_TiltedGrip_C",
+      null
+     ],
+     "shots": 2115,
+     "players": 29
+    },
+    {
+     "hits": 210,
+     "basis": "Muzzle,Lower,Stock",
+     "parts": [
+      "Item_Attach_Weapon_Muzzle_AR_MuzzleBrake_C",
+      "Item_Attach_Weapon_Lower_TiltedGrip_C",
+      null
+     ],
+     "shots": 1817,
+     "players": 20
+    },
+    {
+     "hits": 157,
+     "basis": "Muzzle,Lower,Stock",
+     "parts": [
+      "Item_Attach_Weapon_Muzzle_AR_MuzzleBrake_C",
+      "Item_Attach_Weapon_Lower_Foregrip_C",
+      null
+     ],
+     "shots": 1802,
+     "players": 26
+    },
+    {
+     "hits": 133,
+     "basis": "Muzzle,Lower,Stock",
+     "parts": [
+      "Item_Attach_Weapon_Muzzle_AR_MuzzleBrake_C",
+      "Item_Attach_Weapon_Lower_ThumbGrip_C",
+      null
+     ],
+     "shots": 1358,
+     "players": 24
+    },
+    {
+     "hits": 124,
+     "basis": "Muzzle,Lower,Stock",
+     "parts": [
+      "Item_Attach_Weapon_Muzzle_Compensator_C",
+      "Item_Attach_Weapon_Lower_ThumbGrip_C",
+      null
+     ],
+     "shots": 1040,
+     "players": 19
+    },
+    {
+     "hits": 82,
+     "basis": "Muzzle,Lower,Stock",
+     "parts": [
+      "Item_Attach_Weapon_Muzzle_FlashHider_C",
+      "Item_Attach_Weapon_Lower_TiltedGrip_C",
+      null
+     ],
+     "shots": 849,
+     "players": 10
+    },
+    {
+     "hits": 69,
+     "basis": "Muzzle,Lower,Stock",
+     "parts": [
+      "Item_Attach_Weapon_Muzzle_Compensator_C",
+      "Item_Attach_Weapon_Lower_HalfGrip_C",
+      null
+     ],
+     "shots": 702,
+     "players": 8
+    },
+    {
+     "hits": 39,
+     "basis": "Muzzle,Lower,Stock",
+     "parts": [
+      "Item_Attach_Weapon_Muzzle_AR_MuzzleBrake_C",
+      "Item_Attach_Weapon_Lower_HalfGrip_C",
+      null
+     ],
+     "shots": 442,
+     "players": 10
+    },
+    {
+     "hits": 294,
+     "basis": "",
+     "parts": [
+      "Item_Attach_Weapon_Lower_Foregrip_C",
+      "Item_Attach_Weapon_Magazine_ExtendedQuickDraw_C",
+      "Item_Attach_Weapon_Muzzle_Compensator_C",
+      "Item_Attach_Weapon_Upper_DotSight_01_C"
+     ],
+     "shots": 3161,
+     "players": 41
+    },
+    {
+     "hits": 157,
+     "basis": "",
+     "parts": [
+      "Item_Attach_Weapon_Lower_Foregrip_C",
+      "Item_Attach_Weapon_Magazine_Extended_C",
+      "Item_Attach_Weapon_Muzzle_Compensator_C",
+      "Item_Attach_Weapon_Upper_DotSight_01_C"
+     ],
+     "shots": 1639,
+     "players": 25
+    },
+    {
+     "hits": 192,
+     "basis": "",
+     "parts": [
+      "Item_Attach_Weapon_Lower_TiltedGrip_C",
+      "Item_Attach_Weapon_Magazine_ExtendedQuickDraw_C",
+      "Item_Attach_Weapon_Muzzle_AR_MuzzleBrake_C",
+      "Item_Attach_Weapon_Upper_DotSight_01_C"
+     ],
+     "shots": 1476,
+     "players": 16
+    },
+    {
+     "hits": 126,
+     "basis": "",
+     "parts": [
+      "Item_Attach_Weapon_Lower_TiltedGrip_C",
+      "Item_Attach_Weapon_Magazine_ExtendedQuickDraw_C",
+      "Item_Attach_Weapon_Muzzle_Compensator_C",
+      "Item_Attach_Weapon_Upper_DotSight_01_C"
+     ],
+     "shots": 1134,
+     "players": 20
+    },
+    {
+     "hits": 117,
+     "basis": "",
+     "parts": [
+      "Item_Attach_Weapon_Lower_Foregrip_C",
+      "Item_Attach_Weapon_Magazine_ExtendedQuickDraw_C",
+      "Item_Attach_Weapon_Muzzle_AR_MuzzleBrake_C",
+      "Item_Attach_Weapon_Upper_DotSight_01_C"
+     ],
+     "shots": 1096,
+     "players": 18
+    },
+    {
+     "hits": 62,
+     "basis": "",
+     "parts": [
+      "Item_Attach_Weapon_Lower_ThumbGrip_C",
+      "Item_Attach_Weapon_Magazine_ExtendedQuickDraw_C",
+      "Item_Attach_Weapon_Muzzle_AR_MuzzleBrake_C",
+      "Item_Attach_Weapon_Upper_DotSight_01_C"
+     ],
+     "shots": 695,
+     "players": 13
+    },
+    {
+     "hits": 55,
+     "basis": "",
+     "parts": [
+      "Item_Attach_Weapon_Lower_TiltedGrip_C",
+      "Item_Attach_Weapon_Magazine_ExtendedQuickDraw_C",
+      "Item_Attach_Weapon_Muzzle_FlashHider_C",
+      "Item_Attach_Weapon_Upper_DotSight_01_C"
+     ],
+     "shots": 520,
+     "players": 4
+    },
+    {
+     "hits": 40,
+     "basis": "",
+     "parts": [
+      "Item_Attach_Weapon_Lower_TiltedGrip_C",
+      "Item_Attach_Weapon_Magazine_Extended_C",
+      "Item_Attach_Weapon_Muzzle_Compensator_C",
+      "Item_Attach_Weapon_Upper_DotSight_01_C"
+     ],
+     "shots": 492,
+     "players": 7
+    },
+    {
+     "hits": 58,
+     "basis": "",
+     "parts": [
+      "Item_Attach_Weapon_Lower_ThumbGrip_C",
+      "Item_Attach_Weapon_Magazine_ExtendedQuickDraw_C",
+      "Item_Attach_Weapon_Muzzle_Compensator_C",
+      "Item_Attach_Weapon_Upper_DotSight_01_C"
+     ],
+     "shots": 490,
+     "players": 10
+    },
+    {
+     "hits": 37,
+     "basis": "",
+     "parts": [
+      "Item_Attach_Weapon_Lower_Foregrip_C",
+      "Item_Attach_Weapon_Magazine_ExtendedQuickDraw_C",
+      "Item_Attach_Weapon_Muzzle_Compensator_C",
+      "Item_Attach_Weapon_Upper_Scope3x_C"
+     ],
+     "shots": 472,
+     "players": 7
+    }
+   ]
+  },
+  {
+   "hits": 402,
+   "parts": [
+    {
+     "hits": 175,
+     "part": "Item_Attach_Weapon_Lower_TiltedGrip_C",
+     "slot": "Lower",
+     "shots": 1905,
+     "players": 24
+    },
+    {
+     "hits": 105,
+     "part": "Item_Attach_Weapon_Lower_Foregrip_C",
+     "slot": "Lower",
+     "shots": 1503,
+     "players": 19
+    },
+    {
+     "hits": 48,
+     "part": "Item_Attach_Weapon_Lower_ThumbGrip_C",
+     "slot": "Lower",
+     "shots": 575,
+     "players": 13
+    },
+    {
+     "hits": 64,
+     "part": "Item_Attach_Weapon_Lower_HalfGrip_C",
+     "slot": "Lower",
+     "shots": 554,
+     "players": 5
+    },
+    {
+     "hits": 10,
+     "part": "Item_Attach_Weapon_Lower_LightweightForeGrip_C",
+     "slot": "Lower",
+     "shots": 170,
+     "players": 2
+    },
+    {
+     "hits": 0,
+     "part": null,
+     "slot": "Lower",
+     "shots": 6,
+     "players": 3
+    },
+    {
+     "hits": 276,
+     "part": "Item_Attach_Weapon_Magazine_ExtendedQuickDraw_C",
+     "slot": "Magazine",
+     "shots": 3269,
+     "players": 44
+    },
+    {
+     "hits": 124,
+     "part": "Item_Attach_Weapon_Magazine_Extended_C",
+     "slot": "Magazine",
+     "shots": 1417,
+     "players": 18
+    },
+    {
+     "hits": 2,
+     "part": "Item_Attach_Weapon_Magazine_QuickDraw_C",
+     "slot": "Magazine",
+     "shots": 21,
+     "players": 1
+    },
+    {
+     "hits": 0,
+     "part": null,
+     "slot": "Magazine",
+     "shots": 6,
+     "players": 3
+    },
+    {
+     "hits": 233,
+     "part": "Item_Attach_Weapon_Muzzle_AR_MuzzleBrake_C",
+     "slot": "Muzzle",
+     "shots": 2424,
+     "players": 33
+    },
+    {
+     "hits": 145,
+     "part": "Item_Attach_Weapon_Muzzle_Compensator_C",
+     "slot": "Muzzle",
+     "shots": 1790,
+     "players": 24
+    },
+    {
+     "hits": 21,
+     "part": "Item_Attach_Weapon_Muzzle_FlashHider_C",
+     "slot": "Muzzle",
+     "shots": 359,
+     "players": 4
+    },
+    {
+     "hits": 3,
+     "part": null,
+     "slot": "Muzzle",
+     "shots": 140,
+     "players": 7
+    },
+    {
+     "hits": 402,
+     "part": null,
+     "slot": "SideRail",
+     "shots": 4713,
+     "players": 61
+    },
+    {
+     "hits": 212,
+     "part": "Item_Attach_Weapon_Stock_AR_HeavyStock_C",
+     "slot": "Stock",
+     "shots": 2501,
+     "players": 30
+    },
+    {
+     "hits": 182,
+     "part": "Item_Attach_Weapon_Stock_AR_Composite_C",
+     "slot": "Stock",
+     "shots": 2019,
+     "players": 30
+    },
+    {
+     "hits": 8,
+     "part": null,
+     "slot": "Stock",
+     "shots": 193,
+     "players": 6
+    },
+    {
+     "hits": 272,
+     "part": "Item_Attach_Weapon_Upper_DotSight_01_C",
+     "slot": "Upper",
+     "shots": 3226,
+     "players": 52
+    },
+    {
+     "hits": 40,
+     "part": "Item_Attach_Weapon_Upper_Scope3x_C",
+     "slot": "Upper",
+     "shots": 472,
+     "players": 6
+    },
+    {
+     "hits": 31,
+     "part": "Item_Attach_Weapon_Upper_Aimpoint_C",
+     "slot": "Upper",
+     "shots": 346,
+     "players": 4
+    },
+    {
+     "hits": 27,
+     "part": "Item_Attach_Weapon_Upper_Scope6x_C",
+     "slot": "Upper",
+     "shots": 335,
+     "players": 2
+    },
+    {
+     "hits": 22,
+     "part": "Item_Attach_Weapon_Upper_Holosight_C",
+     "slot": "Upper",
+     "shots": 214,
+     "players": 4
+    },
+    {
+     "hits": 10,
+     "part": "Item_Attach_Weapon_Upper_ACOG_01_C",
+     "slot": "Upper",
+     "shots": 114,
+     "players": 1
+    },
+    {
+     "hits": 0,
+     "part": null,
+     "slot": "Upper",
+     "shots": 6,
+     "players": 3
+    }
+   ],
+   "shots": 4713,
+   "matches": 59,
+   "weapon_name": "M416",
+   "combinations": [
+    {
+     "hits": 133,
+     "basis": "Muzzle,Lower",
+     "parts": [
+      "Item_Attach_Weapon_Muzzle_AR_MuzzleBrake_C",
+      "Item_Attach_Weapon_Lower_TiltedGrip_C"
+     ],
+     "shots": 1256,
+     "players": 16
+    },
+    {
+     "hits": 54,
+     "basis": "Muzzle,Lower",
+     "parts": [
+      "Item_Attach_Weapon_Muzzle_Compensator_C",
+      "Item_Attach_Weapon_Lower_Foregrip_C"
+     ],
+     "shots": 874,
+     "players": 10
+    },
+    {
+     "hits": 38,
+     "basis": "Muzzle,Lower",
+     "parts": [
+      "Item_Attach_Weapon_Muzzle_AR_MuzzleBrake_C",
+      "Item_Attach_Weapon_Lower_ThumbGrip_C"
+     ],
+     "shots": 452,
+     "players": 8
+    },
+    {
+     "hits": 37,
+     "basis": "Muzzle,Lower",
+     "parts": [
+      "Item_Attach_Weapon_Muzzle_AR_MuzzleBrake_C",
+      "Item_Attach_Weapon_Lower_Foregrip_C"
+     ],
+     "shots": 443,
+     "players": 7
+    },
+    {
+     "hits": 48,
+     "basis": "Muzzle,Lower",
+     "parts": [
+      "Item_Attach_Weapon_Muzzle_Compensator_C",
+      "Item_Attach_Weapon_Lower_HalfGrip_C"
+     ],
+     "shots": 438,
+     "players": 3
+    },
+    {
+     "hits": 33,
+     "basis": "Muzzle,Lower",
+     "parts": [
+      "Item_Attach_Weapon_Muzzle_Compensator_C",
+      "Item_Attach_Weapon_Lower_TiltedGrip_C"
+     ],
+     "shots": 355,
+     "players": 6
+    },
+    {
+     "hits": 7,
+     "basis": "Muzzle,Lower",
+     "parts": [
+      "Item_Attach_Weapon_Muzzle_FlashHider_C",
+      "Item_Attach_Weapon_Lower_TiltedGrip_C"
+     ],
+     "shots": 215,
+     "players": 2
+    },
+    {
+     "hits": 9,
+     "basis": "Muzzle,Lower",
+     "parts": [
+      "Item_Attach_Weapon_Muzzle_AR_MuzzleBrake_C",
+      "Item_Attach_Weapon_Lower_LightweightForeGrip_C"
+     ],
+     "shots": 157,
+     "players": 1
+    },
+    {
+     "hits": 14,
+     "basis": "Muzzle,Lower",
+     "parts": [
+      "Item_Attach_Weapon_Muzzle_FlashHider_C",
+      "Item_Attach_Weapon_Lower_Foregrip_C"
+     ],
+     "shots": 144,
+     "players": 2
+    },
+    {
+     "hits": 10,
+     "basis": "Muzzle,Lower",
+     "parts": [
+      "Item_Attach_Weapon_Muzzle_Compensator_C",
+      "Item_Attach_Weapon_Lower_ThumbGrip_C"
+     ],
+     "shots": 123,
+     "players": 5
+    },
+    {
+     "hits": 16,
+     "basis": "Muzzle,Lower",
+     "parts": [
+      "Item_Attach_Weapon_Muzzle_AR_MuzzleBrake_C",
+      "Item_Attach_Weapon_Lower_HalfGrip_C"
+     ],
+     "shots": 116,
+     "players": 2
+    },
+    {
+     "hits": 2,
+     "basis": "Muzzle,Lower",
+     "parts": [
+      null,
+      "Item_Attach_Weapon_Lower_TiltedGrip_C"
+     ],
+     "shots": 79,
+     "players": 2
+    },
+    {
+     "hits": 0,
+     "basis": "Muzzle,Lower",
+     "parts": [
+      null,
+      "Item_Attach_Weapon_Lower_Foregrip_C"
+     ],
+     "shots": 42,
+     "players": 1
+    },
+    {
+     "hits": 1,
+     "basis": "Muzzle,Lower",
+     "parts": [
+      null,
+      "Item_Attach_Weapon_Lower_LightweightForeGrip_C"
+     ],
+     "shots": 13,
+     "players": 1
+    },
+    {
+     "hits": 0,
+     "basis": "Muzzle,Lower",
+     "parts": [
+      null,
+      null
+     ],
+     "shots": 6,
+     "players": 3
+    },
+    {
+     "hits": 71,
+     "basis": "Muzzle,Lower,Stock",
+     "parts": [
+      "Item_Attach_Weapon_Muzzle_AR_MuzzleBrake_C",
+      "Item_Attach_Weapon_Lower_TiltedGrip_C",
+      "Item_Attach_Weapon_Stock_AR_HeavyStock_C"
+     ],
+     "shots": 645,
+     "players": 10
+    },
+    {
+     "hits": 62,
+     "basis": "Muzzle,Lower,Stock",
+     "parts": [
+      "Item_Attach_Weapon_Muzzle_AR_MuzzleBrake_C",
+      "Item_Attach_Weapon_Lower_TiltedGrip_C",
+      "Item_Attach_Weapon_Stock_AR_Composite_C"
+     ],
+     "shots": 611,
+     "players": 6
+    },
+    {
+     "hits": 31,
+     "basis": "Muzzle,Lower,Stock",
+     "parts": [
+      "Item_Attach_Weapon_Muzzle_Compensator_C",
+      "Item_Attach_Weapon_Lower_Foregrip_C",
+      "Item_Attach_Weapon_Stock_AR_HeavyStock_C"
+     ],
+     "shots": 446,
+     "players": 6
+    },
+    {
+     "hits": 32,
+     "basis": "Muzzle,Lower,Stock",
+     "parts": [
+      "Item_Attach_Weapon_Muzzle_Compensator_C",
+      "Item_Attach_Weapon_Lower_HalfGrip_C",
+      "Item_Attach_Weapon_Stock_AR_HeavyStock_C"
+     ],
+     "shots": 331,
+     "players": 2
+    },
+    {
+     "hits": 16,
+     "basis": "Muzzle,Lower,Stock",
+     "parts": [
+      "Item_Attach_Weapon_Muzzle_Compensator_C",
+      "Item_Attach_Weapon_Lower_Foregrip_C",
+      "Item_Attach_Weapon_Stock_AR_Composite_C"
+     ],
+     "shots": 319,
+     "players": 3
+    },
+    {
+     "hits": 32,
+     "basis": "Muzzle,Lower,Stock",
+     "parts": [
+      "Item_Attach_Weapon_Muzzle_Compensator_C",
+      "Item_Attach_Weapon_Lower_TiltedGrip_C",
+      "Item_Attach_Weapon_Stock_AR_Composite_C"
+     ],
+     "shots": 309,
+     "players": 4
+    },
+    {
+     "hits": 28,
+     "basis": "Muzzle,Lower,Stock",
+     "parts": [
+      "Item_Attach_Weapon_Muzzle_AR_MuzzleBrake_C",
+      "Item_Attach_Weapon_Lower_ThumbGrip_C",
+      "Item_Attach_Weapon_Stock_AR_HeavyStock_C"
+     ],
+     "shots": 306,
+     "players": 5
+    },
+    {
+     "hits": 21,
+     "basis": "Muzzle,Lower,Stock",
+     "parts": [
+      "Item_Attach_Weapon_Muzzle_AR_MuzzleBrake_C",
+      "Item_Attach_Weapon_Lower_Foregrip_C",
+      "Item_Attach_Weapon_Stock_AR_HeavyStock_C"
+     ],
+     "shots": 219,
+     "players": 3
+    },
+    {
+     "hits": 5,
+     "basis": "Muzzle,Lower,Stock",
+     "parts": [
+      "Item_Attach_Weapon_Muzzle_FlashHider_C",
+      "Item_Attach_Weapon_Lower_TiltedGrip_C",
+      "Item_Attach_Weapon_Stock_AR_HeavyStock_C"
+     ],
+     "shots": 189,
+     "players": 1
+    },
+    {
+     "hits": 15,
+     "basis": "Muzzle,Lower,Stock",
+     "parts": [
+      "Item_Attach_Weapon_Muzzle_AR_MuzzleBrake_C",
+      "Item_Attach_Weapon_Lower_Foregrip_C",
+      "Item_Attach_Weapon_Stock_AR_Composite_C"
+     ],
+     "shots": 186,
+     "players": 3
+    },
+    {
+     "hits": 9,
+     "basis": "Muzzle,Lower,Stock",
+     "parts": [
+      "Item_Attach_Weapon_Muzzle_AR_MuzzleBrake_C",
+      "Item_Attach_Weapon_Lower_LightweightForeGrip_C",
+      "Item_Attach_Weapon_Stock_AR_HeavyStock_C"
+     ],
+     "shots": 157,
+     "players": 1
+    },
+    {
+     "hits": 10,
+     "basis": "Muzzle,Lower,Stock",
+     "parts": [
+      "Item_Attach_Weapon_Muzzle_AR_MuzzleBrake_C",
+      "Item_Attach_Weapon_Lower_ThumbGrip_C",
+      "Item_Attach_Weapon_Stock_AR_Composite_C"
+     ],
+     "shots": 146,
+     "players": 4
+    },
+    {
+     "hits": 14,
+     "basis": "Muzzle,Lower,Stock",
+     "parts": [
+      "Item_Attach_Weapon_Muzzle_FlashHider_C",
+      "Item_Attach_Weapon_Lower_Foregrip_C",
+      "Item_Attach_Weapon_Stock_AR_HeavyStock_C"
+     ],
+     "shots": 144,
+     "players": 2
+    },
+    {
+     "hits": 10,
+     "basis": "Muzzle,Lower,Stock",
+     "parts": [
+      "Item_Attach_Weapon_Muzzle_Compensator_C",
+      "Item_Attach_Weapon_Lower_ThumbGrip_C",
+      "Item_Attach_Weapon_Stock_AR_Composite_C"
+     ],
+     "shots": 123,
+     "players": 5
+    },
+    {
+     "hits": 16,
+     "basis": "Muzzle,Lower,Stock",
+     "parts": [
+      "Item_Attach_Weapon_Muzzle_AR_MuzzleBrake_C",
+      "Item_Attach_Weapon_Lower_HalfGrip_C",
+      "Item_Attach_Weapon_Stock_AR_Composite_C"
+     ],
+     "shots": 116,
+     "players": 2
+    },
+    {
+     "hits": 57,
+     "basis": "",
+     "parts": [
+      "Item_Attach_Weapon_Lower_TiltedGrip_C",
+      "Item_Attach_Weapon_Magazine_ExtendedQuickDraw_C",
+      "Item_Attach_Weapon_Muzzle_AR_MuzzleBrake_C",
+      "Item_Attach_Weapon_Stock_AR_HeavyStock_C",
+      "Item_Attach_Weapon_Upper_DotSight_01_C"
+     ],
+     "shots": 590,
+     "players": 8
+    },
+    {
+     "hits": 28,
+     "basis": "",
+     "parts": [
+      "Item_Attach_Weapon_Lower_ThumbGrip_C",
+      "Item_Attach_Weapon_Magazine_ExtendedQuickDraw_C",
+      "Item_Attach_Weapon_Muzzle_AR_MuzzleBrake_C",
+      "Item_Attach_Weapon_Stock_AR_HeavyStock_C",
+      "Item_Attach_Weapon_Upper_DotSight_01_C"
+     ],
+     "shots": 306,
+     "players": 5
+    },
+    {
+     "hits": 12,
+     "basis": "",
+     "parts": [
+      "Item_Attach_Weapon_Lower_Foregrip_C",
+      "Item_Attach_Weapon_Magazine_Extended_C",
+      "Item_Attach_Weapon_Muzzle_Compensator_C",
+      "Item_Attach_Weapon_Stock_AR_HeavyStock_C",
+      "Item_Attach_Weapon_Upper_DotSight_01_C"
+     ],
+     "shots": 257,
+     "players": 4
+    },
+    {
+     "hits": 22,
+     "basis": "",
+     "parts": [
+      "Item_Attach_Weapon_Lower_TiltedGrip_C",
+      "Item_Attach_Weapon_Magazine_Extended_C",
+      "Item_Attach_Weapon_Muzzle_AR_MuzzleBrake_C",
+      "Item_Attach_Weapon_Stock_AR_Composite_C",
+      "Item_Attach_Weapon_Upper_DotSight_01_C"
+     ],
+     "shots": 245,
+     "players": 2
+    },
+    {
+     "hits": 20,
+     "basis": "",
+     "parts": [
+      "Item_Attach_Weapon_Lower_HalfGrip_C",
+      "Item_Attach_Weapon_Magazine_ExtendedQuickDraw_C",
+      "Item_Attach_Weapon_Muzzle_Compensator_C",
+      "Item_Attach_Weapon_Stock_AR_HeavyStock_C",
+      "Item_Attach_Weapon_Upper_Scope6x_C"
+     ],
+     "shots": 224,
+     "players": 1
+    },
+    {
+     "hits": 20,
+     "basis": "",
+     "parts": [
+      "Item_Attach_Weapon_Lower_TiltedGrip_C",
+      "Item_Attach_Weapon_Magazine_ExtendedQuickDraw_C",
+      "Item_Attach_Weapon_Muzzle_AR_MuzzleBrake_C",
+      "Item_Attach_Weapon_Stock_AR_Composite_C",
+      "Item_Attach_Weapon_Upper_DotSight_01_C"
+     ],
+     "shots": 212,
+     "players": 2
+    },
+    {
+     "hits": 5,
+     "basis": "",
+     "parts": [
+      "Item_Attach_Weapon_Lower_TiltedGrip_C",
+      "Item_Attach_Weapon_Magazine_ExtendedQuickDraw_C",
+      "Item_Attach_Weapon_Muzzle_FlashHider_C",
+      "Item_Attach_Weapon_Stock_AR_HeavyStock_C",
+      "Item_Attach_Weapon_Upper_DotSight_01_C"
+     ],
+     "shots": 189,
+     "players": 1
+    },
+    {
+     "hits": 8,
+     "basis": "",
+     "parts": [
+      "Item_Attach_Weapon_Lower_Foregrip_C",
+      "Item_Attach_Weapon_Magazine_ExtendedQuickDraw_C",
+      "Item_Attach_Weapon_Muzzle_Compensator_C",
+      "Item_Attach_Weapon_Stock_AR_Composite_C",
+      "Item_Attach_Weapon_Upper_DotSight_01_C"
+     ],
+     "shots": 176,
+     "players": 2
+    },
+    {
+     "hits": 14,
+     "basis": "",
+     "parts": [
+      "Item_Attach_Weapon_Lower_TiltedGrip_C",
+      "Item_Attach_Weapon_Magazine_ExtendedQuickDraw_C",
+      "Item_Attach_Weapon_Muzzle_Compensator_C",
+      "Item_Attach_Weapon_Stock_AR_Composite_C",
+      "Item_Attach_Weapon_Upper_Aimpoint_C"
+     ],
+     "shots": 165,
+     "players": 2
+    },
+    {
+     "hits": 9,
+     "basis": "",
+     "parts": [
+      "Item_Attach_Weapon_Lower_LightweightForeGrip_C",
+      "Item_Attach_Weapon_Magazine_ExtendedQuickDraw_C",
+      "Item_Attach_Weapon_Muzzle_AR_MuzzleBrake_C",
+      "Item_Attach_Weapon_Stock_AR_HeavyStock_C",
+      "Item_Attach_Weapon_Upper_Scope3x_C"
+     ],
+     "shots": 157,
+     "players": 1
+    }
+   ]
+  }
+ ],
+ "rankerPartBurst": [
+  {
+   "parts": [
+    {
+     "band": "far",
+     "part": "Item_Attach_Weapon_Lower_Foregrip_C",
+     "slot": "Lower",
+     "damage": 3661,
+     "knocks": 25,
+     "players": 46,
+     "engagements": 91
+    },
+    {
+     "band": "far",
+     "part": "Item_Attach_Weapon_Lower_TiltedGrip_C",
+     "slot": "Lower",
+     "damage": 1861.5,
+     "knocks": 5,
+     "players": 22,
+     "engagements": 35
+    },
+    {
+     "band": "far",
+     "part": "Item_Attach_Weapon_Lower_ThumbGrip_C",
+     "slot": "Lower",
+     "damage": 971.5,
+     "knocks": 9,
+     "players": 14,
+     "engagements": 19
+    },
+    {
+     "band": "far",
+     "part": "Item_Attach_Weapon_Lower_HalfGrip_C",
+     "slot": "Lower",
+     "damage": 814.2,
+     "knocks": 1,
+     "players": 10,
+     "engagements": 16
+    },
+    {
+     "band": "far",
+     "part": "Item_Attach_Weapon_Lower_LightweightForeGrip_C",
+     "slot": "Lower",
+     "damage": 74.9,
+     "knocks": 0,
+     "players": 1,
+     "engagements": 2
+    },
+    {
+     "band": "far",
+     "part": null,
+     "slot": "Lower",
+     "damage": 26.3,
+     "knocks": 0,
+     "players": 1,
+     "engagements": 1
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Lower_Foregrip_C",
+     "slot": "Lower",
+     "damage": 4919.8,
+     "knocks": 32,
+     "players": 50,
+     "engagements": 90
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Lower_TiltedGrip_C",
+     "slot": "Lower",
+     "damage": 4176.4,
+     "knocks": 33,
+     "players": 36,
+     "engagements": 76
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Lower_ThumbGrip_C",
+     "slot": "Lower",
+     "damage": 2330.5,
+     "knocks": 15,
+     "players": 28,
+     "engagements": 40
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Lower_HalfGrip_C",
+     "slot": "Lower",
+     "damage": 954,
+     "knocks": 6,
+     "players": 11,
+     "engagements": 15
+    },
+    {
+     "band": "near",
+     "part": null,
+     "slot": "Lower",
+     "damage": 143.4,
+     "knocks": 3,
+     "players": 2,
+     "engagements": 5
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Lower_LightweightForeGrip_C",
+     "slot": "Lower",
+     "damage": 100,
+     "knocks": 1,
+     "players": 1,
+     "engagements": 3
+    },
+    {
+     "band": "far",
+     "part": "Item_Attach_Weapon_Magazine_ExtendedQuickDraw_C",
+     "slot": "Magazine",
+     "damage": 5589.7,
+     "knocks": 30,
+     "players": 69,
+     "engagements": 124
+    },
+    {
+     "band": "far",
+     "part": "Item_Attach_Weapon_Magazine_Extended_C",
+     "slot": "Magazine",
+     "damage": 1819.7,
+     "knocks": 10,
+     "players": 26,
+     "engagements": 40
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Magazine_ExtendedQuickDraw_C",
+     "slot": "Magazine",
+     "damage": 8988.4,
+     "knocks": 60,
+     "players": 89,
+     "engagements": 161
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Magazine_Extended_C",
+     "slot": "Magazine",
+     "damage": 3420.6,
+     "knocks": 28,
+     "players": 38,
+     "engagements": 65
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Magazine_QuickDraw_C",
+     "slot": "Magazine",
+     "damage": 115.1,
+     "knocks": 1,
+     "players": 2,
+     "engagements": 2
+    },
+    {
+     "band": "near",
+     "part": null,
+     "slot": "Magazine",
+     "damage": 100,
+     "knocks": 1,
+     "players": 1,
+     "engagements": 1
+    },
+    {
+     "band": "far",
+     "part": "Item_Attach_Weapon_Muzzle_Compensator_C",
+     "slot": "Muzzle",
+     "damage": 4545.4,
+     "knocks": 23,
+     "players": 55,
+     "engagements": 102
+    },
+    {
+     "band": "far",
+     "part": "Item_Attach_Weapon_Muzzle_AR_MuzzleBrake_C",
+     "slot": "Muzzle",
+     "damage": 1420.5,
+     "knocks": 8,
+     "players": 25,
+     "engagements": 31
+    },
+    {
+     "band": "far",
+     "part": "Item_Attach_Weapon_Muzzle_FlashHider_C",
+     "slot": "Muzzle",
+     "damage": 1259.8,
+     "knocks": 6,
+     "players": 12,
+     "engagements": 24
+    },
+    {
+     "band": "far",
+     "part": null,
+     "slot": "Muzzle",
+     "damage": 151.5,
+     "knocks": 3,
+     "players": 2,
+     "engagements": 5
+    },
+    {
+     "band": "far",
+     "part": "Item_Attach_Weapon_Muzzle_Suppressor_C",
+     "slot": "Muzzle",
+     "damage": 32.3,
+     "knocks": 0,
+     "players": 1,
+     "engagements": 2
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Muzzle_Compensator_C",
+     "slot": "Muzzle",
+     "damage": 5855.7,
+     "knocks": 40,
+     "players": 65,
+     "engagements": 111
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Muzzle_AR_MuzzleBrake_C",
+     "slot": "Muzzle",
+     "damage": 5469.3,
+     "knocks": 41,
+     "players": 46,
+     "engagements": 87
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Muzzle_FlashHider_C",
+     "slot": "Muzzle",
+     "damage": 840.8,
+     "knocks": 5,
+     "players": 16,
+     "engagements": 21
+    },
+    {
+     "band": "near",
+     "part": null,
+     "slot": "Muzzle",
+     "damage": 356.4,
+     "knocks": 3,
+     "players": 3,
+     "engagements": 9
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Muzzle_Suppressor_C",
+     "slot": "Muzzle",
+     "damage": 102,
+     "knocks": 1,
+     "players": 1,
+     "engagements": 1
+    },
+    {
+     "band": "far",
+     "part": null,
+     "slot": "SideRail",
+     "damage": 7409.4,
+     "knocks": 40,
+     "players": 94,
+     "engagements": 164
+    },
+    {
+     "band": "near",
+     "part": null,
+     "slot": "SideRail",
+     "damage": 12624.1,
+     "knocks": 90,
+     "players": 128,
+     "engagements": 229
+    },
+    {
+     "band": "far",
+     "part": null,
+     "slot": "Stock",
+     "damage": 7409.4,
+     "knocks": 40,
+     "players": 94,
+     "engagements": 164
+    },
+    {
+     "band": "near",
+     "part": null,
+     "slot": "Stock",
+     "damage": 12624.1,
+     "knocks": 90,
+     "players": 128,
+     "engagements": 229
+    },
+    {
+     "band": "far",
+     "part": "Item_Attach_Weapon_Upper_DotSight_01_C",
+     "slot": "Upper",
+     "damage": 5357.5,
+     "knocks": 31,
+     "players": 77,
+     "engagements": 124
+    },
+    {
+     "band": "far",
+     "part": "Item_Attach_Weapon_Upper_Scope3x_C",
+     "slot": "Upper",
+     "damage": 1171.4,
+     "knocks": 5,
+     "players": 11,
+     "engagements": 23
+    },
+    {
+     "band": "far",
+     "part": "Item_Attach_Weapon_Upper_Holosight_C",
+     "slot": "Upper",
+     "damage": 329.5,
+     "knocks": 2,
+     "players": 4,
+     "engagements": 8
+    },
+    {
+     "band": "far",
+     "part": "Item_Attach_Weapon_Upper_Aimpoint_C",
+     "slot": "Upper",
+     "damage": 354.7,
+     "knocks": 1,
+     "players": 5,
+     "engagements": 5
+    },
+    {
+     "band": "far",
+     "part": "Item_Attach_Weapon_Upper_Scope6x_C",
+     "slot": "Upper",
+     "damage": 151.8,
+     "knocks": 1,
+     "players": 1,
+     "engagements": 3
+    },
+    {
+     "band": "far",
+     "part": "Item_Attach_Weapon_Upper_ACOG_01_C",
+     "slot": "Upper",
+     "damage": 44.4,
+     "knocks": 0,
+     "players": 1,
+     "engagements": 1
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Upper_DotSight_01_C",
+     "slot": "Upper",
+     "damage": 11091.4,
+     "knocks": 78,
+     "players": 114,
+     "engagements": 205
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Upper_Holosight_C",
+     "slot": "Upper",
+     "damage": 421.6,
+     "knocks": 2,
+     "players": 6,
+     "engagements": 10
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Upper_Aimpoint_C",
+     "slot": "Upper",
+     "damage": 680.7,
+     "knocks": 6,
+     "players": 6,
+     "engagements": 8
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Upper_Scope3x_C",
+     "slot": "Upper",
+     "damage": 339.2,
+     "knocks": 3,
+     "players": 3,
+     "engagements": 5
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Upper_DualOptic_4x1x_C",
+     "slot": "Upper",
+     "damage": 91.2,
+     "knocks": 1,
+     "players": 1,
+     "engagements": 1
+    }
+   ],
+   "matches": 144,
+   "weapon_name": "AUG"
+  },
+  {
+   "parts": [
+    {
+     "band": "far",
+     "part": "Item_Attach_Weapon_Lower_Foregrip_C",
+     "slot": "Lower",
+     "damage": 322.6,
+     "knocks": 2,
+     "players": 7,
+     "engagements": 10
+    },
+    {
+     "band": "far",
+     "part": "Item_Attach_Weapon_Lower_TiltedGrip_C",
+     "slot": "Lower",
+     "damage": 569.6,
+     "knocks": 4,
+     "players": 7,
+     "engagements": 9
+    },
+    {
+     "band": "far",
+     "part": "Item_Attach_Weapon_Lower_HalfGrip_C",
+     "slot": "Lower",
+     "damage": 254.1,
+     "knocks": 3,
+     "players": 3,
+     "engagements": 8
+    },
+    {
+     "band": "far",
+     "part": "Item_Attach_Weapon_Lower_ThumbGrip_C",
+     "slot": "Lower",
+     "damage": 117.6,
+     "knocks": 0,
+     "players": 4,
+     "engagements": 4
+    },
+    {
+     "band": "far",
+     "part": "Item_Attach_Weapon_Lower_LightweightForeGrip_C",
+     "slot": "Lower",
+     "damage": 114.5,
+     "knocks": 2,
+     "players": 1,
+     "engagements": 2
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Lower_TiltedGrip_C",
+     "slot": "Lower",
+     "damage": 1288,
+     "knocks": 8,
+     "players": 13,
+     "engagements": 19
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Lower_Foregrip_C",
+     "slot": "Lower",
+     "damage": 586.3,
+     "knocks": 1,
+     "players": 8,
+     "engagements": 11
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Lower_ThumbGrip_C",
+     "slot": "Lower",
+     "damage": 752.3,
+     "knocks": 3,
+     "players": 6,
+     "engagements": 11
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Lower_HalfGrip_C",
+     "slot": "Lower",
+     "damage": 196.2,
+     "knocks": 2,
+     "players": 4,
+     "engagements": 5
+    },
+    {
+     "band": "far",
+     "part": "Item_Attach_Weapon_Magazine_ExtendedQuickDraw_C",
+     "slot": "Magazine",
+     "damage": 999.8,
+     "knocks": 8,
+     "players": 17,
+     "engagements": 23
+    },
+    {
+     "band": "far",
+     "part": "Item_Attach_Weapon_Magazine_Extended_C",
+     "slot": "Magazine",
+     "damage": 378.6,
+     "knocks": 3,
+     "players": 5,
+     "engagements": 10
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Magazine_ExtendedQuickDraw_C",
+     "slot": "Magazine",
+     "damage": 2081.3,
+     "knocks": 8,
+     "players": 22,
+     "engagements": 33
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Magazine_Extended_C",
+     "slot": "Magazine",
+     "damage": 705.5,
+     "knocks": 6,
+     "players": 7,
+     "engagements": 11
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Magazine_QuickDraw_C",
+     "slot": "Magazine",
+     "damage": 36,
+     "knocks": 0,
+     "players": 1,
+     "engagements": 2
+    },
+    {
+     "band": "far",
+     "part": "Item_Attach_Weapon_Muzzle_Compensator_C",
+     "slot": "Muzzle",
+     "damage": 726.5,
+     "knocks": 4,
+     "players": 10,
+     "engagements": 18
+    },
+    {
+     "band": "far",
+     "part": "Item_Attach_Weapon_Muzzle_AR_MuzzleBrake_C",
+     "slot": "Muzzle",
+     "damage": 630.6,
+     "knocks": 6,
+     "players": 11,
+     "engagements": 13
+    },
+    {
+     "band": "far",
+     "part": "Item_Attach_Weapon_Muzzle_FlashHider_C",
+     "slot": "Muzzle",
+     "damage": 21.3,
+     "knocks": 1,
+     "players": 1,
+     "engagements": 2
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Muzzle_AR_MuzzleBrake_C",
+     "slot": "Muzzle",
+     "damage": 1948.3,
+     "knocks": 10,
+     "players": 18,
+     "engagements": 30
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Muzzle_Compensator_C",
+     "slot": "Muzzle",
+     "damage": 751.7,
+     "knocks": 3,
+     "players": 9,
+     "engagements": 12
+    },
+    {
+     "band": "near",
+     "part": null,
+     "slot": "Muzzle",
+     "damage": 36,
+     "knocks": 0,
+     "players": 1,
+     "engagements": 2
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Muzzle_FlashHider_C",
+     "slot": "Muzzle",
+     "damage": 86.8,
+     "knocks": 1,
+     "players": 2,
+     "engagements": 2
+    },
+    {
+     "band": "far",
+     "part": null,
+     "slot": "SideRail",
+     "damage": 1378.3,
+     "knocks": 11,
+     "players": 22,
+     "engagements": 33
+    },
+    {
+     "band": "near",
+     "part": null,
+     "slot": "SideRail",
+     "damage": 2822.8,
+     "knocks": 14,
+     "players": 30,
+     "engagements": 46
+    },
+    {
+     "band": "far",
+     "part": "Item_Attach_Weapon_Stock_AR_HeavyStock_C",
+     "slot": "Stock",
+     "damage": 702.5,
+     "knocks": 7,
+     "players": 10,
+     "engagements": 18
+    },
+    {
+     "band": "far",
+     "part": "Item_Attach_Weapon_Stock_AR_Composite_C",
+     "slot": "Stock",
+     "damage": 675.8,
+     "knocks": 4,
+     "players": 12,
+     "engagements": 15
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Stock_AR_Composite_C",
+     "slot": "Stock",
+     "damage": 1516,
+     "knocks": 7,
+     "players": 16,
+     "engagements": 24
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Stock_AR_HeavyStock_C",
+     "slot": "Stock",
+     "damage": 1306.8,
+     "knocks": 7,
+     "players": 13,
+     "engagements": 21
+    },
+    {
+     "band": "near",
+     "part": null,
+     "slot": "Stock",
+     "damage": 0,
+     "knocks": 0,
+     "players": 1,
+     "engagements": 1
+    },
+    {
+     "band": "far",
+     "part": "Item_Attach_Weapon_Upper_DotSight_01_C",
+     "slot": "Upper",
+     "damage": 511.2,
+     "knocks": 2,
+     "players": 12,
+     "engagements": 13
+    },
+    {
+     "band": "far",
+     "part": "Item_Attach_Weapon_Upper_Scope3x_C",
+     "slot": "Upper",
+     "damage": 408.7,
+     "knocks": 4,
+     "players": 4,
+     "engagements": 8
+    },
+    {
+     "band": "far",
+     "part": "Item_Attach_Weapon_Upper_Scope6x_C",
+     "slot": "Upper",
+     "damage": 134,
+     "knocks": 2,
+     "players": 2,
+     "engagements": 4
+    },
+    {
+     "band": "far",
+     "part": "Item_Attach_Weapon_Upper_Aimpoint_C",
+     "slot": "Upper",
+     "damage": 218.2,
+     "knocks": 2,
+     "players": 2,
+     "engagements": 3
+    },
+    {
+     "band": "far",
+     "part": "Item_Attach_Weapon_Upper_Holosight_C",
+     "slot": "Upper",
+     "damage": 85.1,
+     "knocks": 0,
+     "players": 2,
+     "engagements": 3
+    },
+    {
+     "band": "far",
+     "part": "Item_Attach_Weapon_Upper_ACOG_01_C",
+     "slot": "Upper",
+     "damage": 21.3,
+     "knocks": 1,
+     "players": 1,
+     "engagements": 2
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Upper_DotSight_01_C",
+     "slot": "Upper",
+     "damage": 2049,
+     "knocks": 9,
+     "players": 23,
+     "engagements": 33
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Upper_Scope6x_C",
+     "slot": "Upper",
+     "damage": 109.6,
+     "knocks": 1,
+     "players": 2,
+     "engagements": 4
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Upper_Aimpoint_C",
+     "slot": "Upper",
+     "damage": 227.5,
+     "knocks": 2,
+     "players": 2,
+     "engagements": 3
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Upper_Holosight_C",
+     "slot": "Upper",
+     "damage": 256.1,
+     "knocks": 0,
+     "players": 2,
+     "engagements": 3
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Upper_Scope3x_C",
+     "slot": "Upper",
+     "damage": 169.8,
+     "knocks": 2,
+     "players": 2,
+     "engagements": 2
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Upper_ACOG_01_C",
+     "slot": "Upper",
+     "damage": 10.8,
+     "knocks": 0,
+     "players": 1,
+     "engagements": 1
+    }
+   ],
+   "matches": 38,
+   "weapon_name": "M416"
+  },
+  {
+   "parts": [
+    {
+     "band": "far",
+     "part": "Item_Attach_Weapon_Lower_Foregrip_C",
+     "slot": "Lower",
+     "damage": 425.2,
+     "knocks": 4,
+     "players": 5,
+     "engagements": 7
+    },
+    {
+     "band": "far",
+     "part": "Item_Attach_Weapon_Lower_TiltedGrip_C",
+     "slot": "Lower",
+     "damage": 224.1,
+     "knocks": 1,
+     "players": 6,
+     "engagements": 7
+    },
+    {
+     "band": "far",
+     "part": "Item_Attach_Weapon_Lower_ThumbGrip_C",
+     "slot": "Lower",
+     "damage": 276,
+     "knocks": 2,
+     "players": 5,
+     "engagements": 6
+    },
+    {
+     "band": "far",
+     "part": "Item_Attach_Weapon_Lower_HalfGrip_C",
+     "slot": "Lower",
+     "damage": 85.3,
+     "knocks": 2,
+     "players": 2,
+     "engagements": 3
+    },
+    {
+     "band": "far",
+     "part": null,
+     "slot": "Lower",
+     "damage": 78.5,
+     "knocks": 0,
+     "players": 1,
+     "engagements": 1
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Lower_HalfGrip_C",
+     "slot": "Lower",
+     "damage": 1138.7,
+     "knocks": 8,
+     "players": 14,
+     "engagements": 19
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Lower_Foregrip_C",
+     "slot": "Lower",
+     "damage": 909.9,
+     "knocks": 7,
+     "players": 10,
+     "engagements": 14
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Lower_ThumbGrip_C",
+     "slot": "Lower",
+     "damage": 468.1,
+     "knocks": 3,
+     "players": 7,
+     "engagements": 8
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Lower_TiltedGrip_C",
+     "slot": "Lower",
+     "damage": 487.4,
+     "knocks": 5,
+     "players": 4,
+     "engagements": 8
+    },
+    {
+     "band": "near",
+     "part": null,
+     "slot": "Lower",
+     "damage": 87,
+     "knocks": 1,
+     "players": 1,
+     "engagements": 1
+    },
+    {
+     "band": "far",
+     "part": "Item_Attach_Weapon_Magazine_ExtendedQuickDraw_C",
+     "slot": "Magazine",
+     "damage": 842.6,
+     "knocks": 6,
+     "players": 13,
+     "engagements": 16
+    },
+    {
+     "band": "far",
+     "part": "Item_Attach_Weapon_Magazine_Extended_C",
+     "slot": "Magazine",
+     "damage": 246.5,
+     "knocks": 3,
+     "players": 7,
+     "engagements": 8
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Magazine_ExtendedQuickDraw_C",
+     "slot": "Magazine",
+     "damage": 1796.2,
+     "knocks": 17,
+     "players": 25,
+     "engagements": 33
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Magazine_Extended_C",
+     "slot": "Magazine",
+     "damage": 1295,
+     "knocks": 7,
+     "players": 12,
+     "engagements": 17
+    },
+    {
+     "band": "far",
+     "part": "Item_Attach_Weapon_Muzzle_Compensator_C",
+     "slot": "Muzzle",
+     "damage": 667.2,
+     "knocks": 7,
+     "players": 10,
+     "engagements": 13
+    },
+    {
+     "band": "far",
+     "part": "Item_Attach_Weapon_Muzzle_AR_MuzzleBrake_C",
+     "slot": "Muzzle",
+     "damage": 313.2,
+     "knocks": 1,
+     "players": 6,
+     "engagements": 7
+    },
+    {
+     "band": "far",
+     "part": "Item_Attach_Weapon_Muzzle_FlashHider_C",
+     "slot": "Muzzle",
+     "damage": 108.7,
+     "knocks": 1,
+     "players": 3,
+     "engagements": 4
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Muzzle_Compensator_C",
+     "slot": "Muzzle",
+     "damage": 1687.1,
+     "knocks": 11,
+     "players": 21,
+     "engagements": 27
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Muzzle_AR_MuzzleBrake_C",
+     "slot": "Muzzle",
+     "damage": 1034.8,
+     "knocks": 10,
+     "players": 11,
+     "engagements": 17
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Muzzle_FlashHider_C",
+     "slot": "Muzzle",
+     "damage": 369.2,
+     "knocks": 3,
+     "players": 4,
+     "engagements": 6
+    },
+    {
+     "band": "far",
+     "part": null,
+     "slot": "SideRail",
+     "damage": 1089.1,
+     "knocks": 9,
+     "players": 19,
+     "engagements": 24
+    },
+    {
+     "band": "near",
+     "part": null,
+     "slot": "SideRail",
+     "damage": 3091.1,
+     "knocks": 24,
+     "players": 36,
+     "engagements": 50
+    },
+    {
+     "band": "far",
+     "part": null,
+     "slot": "Stock",
+     "damage": 1089.1,
+     "knocks": 9,
+     "players": 19,
+     "engagements": 24
+    },
+    {
+     "band": "near",
+     "part": null,
+     "slot": "Stock",
+     "damage": 3091.1,
+     "knocks": 24,
+     "players": 36,
+     "engagements": 50
+    },
+    {
+     "band": "far",
+     "part": "Item_Attach_Weapon_Upper_DotSight_01_C",
+     "slot": "Upper",
+     "damage": 894.7,
+     "knocks": 9,
+     "players": 16,
+     "engagements": 20
+    },
+    {
+     "band": "far",
+     "part": "Item_Attach_Weapon_Upper_Holosight_C",
+     "slot": "Upper",
+     "damage": 144,
+     "knocks": 0,
+     "players": 2,
+     "engagements": 3
+    },
+    {
+     "band": "far",
+     "part": "Item_Attach_Weapon_Upper_Scope3x_C",
+     "slot": "Upper",
+     "damage": 50.4,
+     "knocks": 0,
+     "players": 1,
+     "engagements": 1
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Upper_DotSight_01_C",
+     "slot": "Upper",
+     "damage": 2616.8,
+     "knocks": 24,
+     "players": 31,
+     "engagements": 44
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Upper_Holosight_C",
+     "slot": "Upper",
+     "damage": 243.5,
+     "knocks": 0,
+     "players": 3,
+     "engagements": 3
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Upper_Scope6x_C",
+     "slot": "Upper",
+     "damage": 130.8,
+     "knocks": 0,
+     "players": 1,
+     "engagements": 2
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Upper_Aimpoint_C",
+     "slot": "Upper",
+     "damage": 100,
+     "knocks": 0,
+     "players": 1,
+     "engagements": 1
+    }
+   ],
+   "matches": 45,
+   "weapon_name": "베릴 M762"
+  },
+  {
+   "parts": [
+    {
+     "band": "far",
+     "part": null,
+     "slot": "Lower",
+     "damage": 1546.7,
+     "knocks": 11,
+     "players": 18,
+     "engagements": 36
+    },
+    {
+     "band": "near",
+     "part": null,
+     "slot": "Lower",
+     "damage": 1592,
+     "knocks": 10,
+     "players": 21,
+     "engagements": 34
+    },
+    {
+     "band": "far",
+     "part": "Item_Attach_Weapon_Magazine_ExtendedQuickDraw_C",
+     "slot": "Magazine",
+     "damage": 900.5,
+     "knocks": 5,
+     "players": 12,
+     "engagements": 22
+    },
+    {
+     "band": "far",
+     "part": "Item_Attach_Weapon_Magazine_Extended_C",
+     "slot": "Magazine",
+     "damage": 646.2,
+     "knocks": 6,
+     "players": 7,
+     "engagements": 14
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Magazine_ExtendedQuickDraw_C",
+     "slot": "Magazine",
+     "damage": 1183,
+     "knocks": 8,
+     "players": 13,
+     "engagements": 24
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Magazine_Extended_C",
+     "slot": "Magazine",
+     "damage": 409,
+     "knocks": 2,
+     "players": 8,
+     "engagements": 10
+    },
+    {
+     "band": "far",
+     "part": null,
+     "slot": "Muzzle",
+     "damage": 1546.7,
+     "knocks": 11,
+     "players": 18,
+     "engagements": 36
+    },
+    {
+     "band": "near",
+     "part": null,
+     "slot": "Muzzle",
+     "damage": 1592,
+     "knocks": 10,
+     "players": 21,
+     "engagements": 34
+    },
+    {
+     "band": "far",
+     "part": null,
+     "slot": "SideRail",
+     "damage": 1546.7,
+     "knocks": 11,
+     "players": 18,
+     "engagements": 36
+    },
+    {
+     "band": "near",
+     "part": null,
+     "slot": "SideRail",
+     "damage": 1592,
+     "knocks": 10,
+     "players": 21,
+     "engagements": 34
+    },
+    {
+     "band": "far",
+     "part": "Item_Attach_Weapon_Stock_AR_HeavyStock_C",
+     "slot": "Stock",
+     "damage": 1407.7,
+     "knocks": 11,
+     "players": 16,
+     "engagements": 32
+    },
+    {
+     "band": "far",
+     "part": null,
+     "slot": "Stock",
+     "damage": 22.6,
+     "knocks": 0,
+     "players": 1,
+     "engagements": 2
+    },
+    {
+     "band": "far",
+     "part": "Item_Attach_Weapon_Stock_AR_Composite_C",
+     "slot": "Stock",
+     "damage": 116.4,
+     "knocks": 0,
+     "players": 2,
+     "engagements": 2
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Stock_AR_HeavyStock_C",
+     "slot": "Stock",
+     "damage": 1053.4,
+     "knocks": 6,
+     "players": 16,
+     "engagements": 22
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Stock_AR_Composite_C",
+     "slot": "Stock",
+     "damage": 538.6,
+     "knocks": 4,
+     "players": 5,
+     "engagements": 12
+    },
+    {
+     "band": "far",
+     "part": "Item_Attach_Weapon_Upper_DotSight_01_C",
+     "slot": "Upper",
+     "damage": 675,
+     "knocks": 5,
+     "players": 13,
+     "engagements": 16
+    },
+    {
+     "band": "far",
+     "part": "Item_Attach_Weapon_Upper_ACOG_01_C",
+     "slot": "Upper",
+     "damage": 384.4,
+     "knocks": 2,
+     "players": 6,
+     "engagements": 12
+    },
+    {
+     "band": "far",
+     "part": "Item_Attach_Weapon_Upper_Scope3x_C",
+     "slot": "Upper",
+     "damage": 397,
+     "knocks": 4,
+     "players": 2,
+     "engagements": 6
+    },
+    {
+     "band": "far",
+     "part": "Item_Attach_Weapon_Upper_DualOptic_4x1x_C",
+     "slot": "Upper",
+     "damage": 90.2,
+     "knocks": 0,
+     "players": 1,
+     "engagements": 2
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Upper_DotSight_01_C",
+     "slot": "Upper",
+     "damage": 1363.8,
+     "knocks": 10,
+     "players": 20,
+     "engagements": 28
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Upper_Aimpoint_C",
+     "slot": "Upper",
+     "damage": 110.6,
+     "knocks": 0,
+     "players": 1,
+     "engagements": 3
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Upper_Holosight_C",
+     "slot": "Upper",
+     "damage": 117.5,
+     "knocks": 0,
+     "players": 1,
+     "engagements": 2
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Upper_Scope3x_C",
+     "slot": "Upper",
+     "damage": 0,
+     "knocks": 0,
+     "players": 1,
+     "engagements": 1
+    }
+   ],
+   "matches": 24,
+   "weapon_name": "M249"
+  },
+  {
+   "parts": [
+    {
+     "band": "far",
+     "part": null,
+     "slot": "Lower",
+     "damage": 340.9,
+     "knocks": 3,
+     "players": 5,
+     "engagements": 6
+    },
+    {
+     "band": "near",
+     "part": null,
+     "slot": "Lower",
+     "damage": 1090.2,
+     "knocks": 6,
+     "players": 7,
+     "engagements": 16
+    },
+    {
+     "band": "far",
+     "part": "Item_Attach_Weapon_Magazine_Extended_C",
+     "slot": "Magazine",
+     "damage": 127.9,
+     "knocks": 1,
+     "players": 2,
+     "engagements": 3
+    },
+    {
+     "band": "far",
+     "part": "Item_Attach_Weapon_Magazine_ExtendedQuickDraw_C",
+     "slot": "Magazine",
+     "damage": 213,
+     "knocks": 2,
+     "players": 3,
+     "engagements": 3
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Magazine_ExtendedQuickDraw_C",
+     "slot": "Magazine",
+     "damage": 600.1,
+     "knocks": 3,
+     "players": 3,
+     "engagements": 9
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Magazine_Extended_C",
+     "slot": "Magazine",
+     "damage": 490.1,
+     "knocks": 3,
+     "players": 4,
+     "engagements": 7
+    },
+    {
+     "band": "far",
+     "part": "Item_Attach_Weapon_Muzzle_FlashHider_C",
+     "slot": "Muzzle",
+     "damage": 132.9,
+     "knocks": 0,
+     "players": 2,
+     "engagements": 3
+    },
+    {
+     "band": "far",
+     "part": "Item_Attach_Weapon_Muzzle_AR_MuzzleBrake_C",
+     "slot": "Muzzle",
+     "damage": 192.4,
+     "knocks": 2,
+     "players": 2,
+     "engagements": 2
+    },
+    {
+     "band": "far",
+     "part": "Item_Attach_Weapon_Muzzle_Compensator_C",
+     "slot": "Muzzle",
+     "damage": 15.6,
+     "knocks": 1,
+     "players": 1,
+     "engagements": 1
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Muzzle_Compensator_C",
+     "slot": "Muzzle",
+     "damage": 641.7,
+     "knocks": 3,
+     "players": 3,
+     "engagements": 8
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Muzzle_AR_MuzzleBrake_C",
+     "slot": "Muzzle",
+     "damage": 291.7,
+     "knocks": 2,
+     "players": 3,
+     "engagements": 5
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Muzzle_FlashHider_C",
+     "slot": "Muzzle",
+     "damage": 156.8,
+     "knocks": 1,
+     "players": 2,
+     "engagements": 3
+    },
+    {
+     "band": "far",
+     "part": null,
+     "slot": "SideRail",
+     "damage": 340.9,
+     "knocks": 3,
+     "players": 5,
+     "engagements": 6
+    },
+    {
+     "band": "near",
+     "part": null,
+     "slot": "SideRail",
+     "damage": 1090.2,
+     "knocks": 6,
+     "players": 7,
+     "engagements": 16
+    },
+    {
+     "band": "far",
+     "part": null,
+     "slot": "Stock",
+     "damage": 340.9,
+     "knocks": 3,
+     "players": 5,
+     "engagements": 6
+    },
+    {
+     "band": "near",
+     "part": null,
+     "slot": "Stock",
+     "damage": 1090.2,
+     "knocks": 6,
+     "players": 7,
+     "engagements": 16
+    },
+    {
+     "band": "far",
+     "part": "Item_Attach_Weapon_Upper_DotSight_01_C",
+     "slot": "Upper",
+     "damage": 228.6,
+     "knocks": 3,
+     "players": 4,
+     "engagements": 4
+    },
+    {
+     "band": "far",
+     "part": "Item_Attach_Weapon_Upper_Aimpoint_C",
+     "slot": "Upper",
+     "damage": 112.3,
+     "knocks": 0,
+     "players": 1,
+     "engagements": 2
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Upper_DotSight_01_C",
+     "slot": "Upper",
+     "damage": 821.7,
+     "knocks": 3,
+     "players": 5,
+     "engagements": 12
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Upper_Aimpoint_C",
+     "slot": "Upper",
+     "damage": 268.5,
+     "knocks": 3,
+     "players": 2,
+     "engagements": 4
+    }
+   ],
+   "matches": 8,
+   "weapon_name": "파마스"
+  },
+  {
+   "parts": [
+    {
+     "band": "far",
+     "part": null,
+     "slot": "Lower",
+     "damage": 258.9,
+     "knocks": 3,
+     "players": 5,
+     "engagements": 9
+    },
+    {
+     "band": "near",
+     "part": null,
+     "slot": "Lower",
+     "damage": 697.3,
+     "knocks": 9,
+     "players": 6,
+     "engagements": 10
+    },
+    {
+     "band": "far",
+     "part": null,
+     "slot": "Magazine",
+     "damage": 258.9,
+     "knocks": 3,
+     "players": 5,
+     "engagements": 9
+    },
+    {
+     "band": "near",
+     "part": null,
+     "slot": "Magazine",
+     "damage": 697.3,
+     "knocks": 9,
+     "players": 6,
+     "engagements": 10
+    },
+    {
+     "band": "far",
+     "part": null,
+     "slot": "Muzzle",
+     "damage": 258.9,
+     "knocks": 3,
+     "players": 5,
+     "engagements": 9
+    },
+    {
+     "band": "near",
+     "part": null,
+     "slot": "Muzzle",
+     "damage": 697.3,
+     "knocks": 9,
+     "players": 6,
+     "engagements": 10
+    },
+    {
+     "band": "far",
+     "part": null,
+     "slot": "SideRail",
+     "damage": 258.9,
+     "knocks": 3,
+     "players": 5,
+     "engagements": 9
+    },
+    {
+     "band": "near",
+     "part": null,
+     "slot": "SideRail",
+     "damage": 697.3,
+     "knocks": 9,
+     "players": 6,
+     "engagements": 10
+    },
+    {
+     "band": "far",
+     "part": null,
+     "slot": "Stock",
+     "damage": 258.9,
+     "knocks": 3,
+     "players": 5,
+     "engagements": 9
+    },
+    {
+     "band": "near",
+     "part": null,
+     "slot": "Stock",
+     "damage": 697.3,
+     "knocks": 9,
+     "players": 6,
+     "engagements": 10
+    },
+    {
+     "band": "far",
+     "part": null,
+     "slot": "Upper",
+     "damage": 258.9,
+     "knocks": 3,
+     "players": 5,
+     "engagements": 9
+    },
+    {
+     "band": "near",
+     "part": null,
+     "slot": "Upper",
+     "damage": 697.3,
+     "knocks": 9,
+     "players": 6,
+     "engagements": 10
+    }
+   ],
+   "matches": 8,
+   "weapon_name": "P90"
+  },
+  {
+   "parts": [
+    {
+     "band": "far",
+     "part": null,
+     "slot": "Lower",
+     "damage": 615.9,
+     "knocks": 1,
+     "players": 5,
+     "engagements": 10
+    },
+    {
+     "band": "near",
+     "part": null,
+     "slot": "Lower",
+     "damage": 339.2,
+     "knocks": 0,
+     "players": 3,
+     "engagements": 6
+    },
+    {
+     "band": "far",
+     "part": "Item_Attach_Weapon_Magazine_ExtendedQuickDraw_C",
+     "slot": "Magazine",
+     "damage": 615.9,
+     "knocks": 1,
+     "players": 4,
+     "engagements": 9
+    },
+    {
+     "band": "far",
+     "part": null,
+     "slot": "Magazine",
+     "damage": 0,
+     "knocks": 0,
+     "players": 1,
+     "engagements": 1
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Magazine_ExtendedQuickDraw_C",
+     "slot": "Magazine",
+     "damage": 339.2,
+     "knocks": 0,
+     "players": 3,
+     "engagements": 6
+    },
+    {
+     "band": "far",
+     "part": null,
+     "slot": "Muzzle",
+     "damage": 615.9,
+     "knocks": 1,
+     "players": 5,
+     "engagements": 10
+    },
+    {
+     "band": "near",
+     "part": null,
+     "slot": "Muzzle",
+     "damage": 339.2,
+     "knocks": 0,
+     "players": 3,
+     "engagements": 6
+    },
+    {
+     "band": "far",
+     "part": null,
+     "slot": "SideRail",
+     "damage": 615.9,
+     "knocks": 1,
+     "players": 5,
+     "engagements": 10
+    },
+    {
+     "band": "near",
+     "part": null,
+     "slot": "SideRail",
+     "damage": 339.2,
+     "knocks": 0,
+     "players": 3,
+     "engagements": 6
+    },
+    {
+     "band": "far",
+     "part": null,
+     "slot": "Stock",
+     "damage": 519.4,
+     "knocks": 0,
+     "players": 3,
+     "engagements": 7
+    },
+    {
+     "band": "far",
+     "part": "Item_Attach_Weapon_Stock_AR_Composite_C",
+     "slot": "Stock",
+     "damage": 96.5,
+     "knocks": 1,
+     "players": 1,
+     "engagements": 2
+    },
+    {
+     "band": "far",
+     "part": "Item_Attach_Weapon_Stock_AR_HeavyStock_C",
+     "slot": "Stock",
+     "damage": 0,
+     "knocks": 0,
+     "players": 1,
+     "engagements": 1
+    },
+    {
+     "band": "near",
+     "part": null,
+     "slot": "Stock",
+     "damage": 335.1,
+     "knocks": 0,
+     "players": 2,
+     "engagements": 5
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Stock_AR_Composite_C",
+     "slot": "Stock",
+     "damage": 4.1,
+     "knocks": 0,
+     "players": 1,
+     "engagements": 1
+    },
+    {
+     "band": "far",
+     "part": "Item_Attach_Weapon_Upper_DotSight_01_C",
+     "slot": "Upper",
+     "damage": 615.9,
+     "knocks": 1,
+     "players": 5,
+     "engagements": 10
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Upper_DotSight_01_C",
+     "slot": "Upper",
+     "damage": 339.2,
+     "knocks": 0,
+     "players": 3,
+     "engagements": 6
+    }
+   ],
+   "matches": 5,
+   "weapon_name": "RPD"
+  },
+  {
+   "parts": [
+    {
+     "band": "far",
+     "part": null,
+     "slot": "Lower",
+     "damage": 309.3,
+     "knocks": 2,
+     "players": 4,
+     "engagements": 7
+    },
+    {
+     "band": "near",
+     "part": null,
+     "slot": "Lower",
+     "damage": 464.3,
+     "knocks": 5,
+     "players": 4,
+     "engagements": 6
+    },
+    {
+     "band": "far",
+     "part": "Item_Attach_Weapon_Magazine_ExtendedQuickDraw_C",
+     "slot": "Magazine",
+     "damage": 304.7,
+     "knocks": 2,
+     "players": 3,
+     "engagements": 6
+    },
+    {
+     "band": "far",
+     "part": "Item_Attach_Weapon_Magazine_QuickDraw_C",
+     "slot": "Magazine",
+     "damage": 4.6,
+     "knocks": 0,
+     "players": 1,
+     "engagements": 1
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Magazine_ExtendedQuickDraw_C",
+     "slot": "Magazine",
+     "damage": 290,
+     "knocks": 3,
+     "players": 1,
+     "engagements": 3
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Magazine_Extended_C",
+     "slot": "Magazine",
+     "damage": 143.3,
+     "knocks": 2,
+     "players": 2,
+     "engagements": 2
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Magazine_QuickDraw_C",
+     "slot": "Magazine",
+     "damage": 31,
+     "knocks": 0,
+     "players": 1,
+     "engagements": 1
+    },
+    {
+     "band": "far",
+     "part": null,
+     "slot": "Muzzle",
+     "damage": 188.5,
+     "knocks": 1,
+     "players": 3,
+     "engagements": 5
+    },
+    {
+     "band": "far",
+     "part": "Item_Attach_Weapon_Muzzle_Suppressor_C",
+     "slot": "Muzzle",
+     "damage": 120.8,
+     "knocks": 1,
+     "players": 1,
+     "engagements": 2
+    },
+    {
+     "band": "near",
+     "part": null,
+     "slot": "Muzzle",
+     "damage": 387.3,
+     "knocks": 4,
+     "players": 3,
+     "engagements": 5
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Muzzle_Suppressor_C",
+     "slot": "Muzzle",
+     "damage": 77,
+     "knocks": 1,
+     "players": 1,
+     "engagements": 1
+    },
+    {
+     "band": "far",
+     "part": null,
+     "slot": "SideRail",
+     "damage": 309.3,
+     "knocks": 2,
+     "players": 4,
+     "engagements": 7
+    },
+    {
+     "band": "near",
+     "part": null,
+     "slot": "SideRail",
+     "damage": 464.3,
+     "knocks": 5,
+     "players": 4,
+     "engagements": 6
+    },
+    {
+     "band": "far",
+     "part": null,
+     "slot": "Stock",
+     "damage": 309.3,
+     "knocks": 2,
+     "players": 4,
+     "engagements": 7
+    },
+    {
+     "band": "near",
+     "part": null,
+     "slot": "Stock",
+     "damage": 464.3,
+     "knocks": 5,
+     "players": 4,
+     "engagements": 6
+    },
+    {
+     "band": "far",
+     "part": "Item_Attach_Weapon_Upper_DotSight_01_C",
+     "slot": "Upper",
+     "damage": 220.8,
+     "knocks": 1,
+     "players": 3,
+     "engagements": 4
+    },
+    {
+     "band": "far",
+     "part": "Item_Attach_Weapon_Upper_Scope3x_C",
+     "slot": "Upper",
+     "damage": 83.9,
+     "knocks": 1,
+     "players": 1,
+     "engagements": 2
+    },
+    {
+     "band": "far",
+     "part": "Item_Attach_Weapon_Upper_DualOptic_4x1x_C",
+     "slot": "Upper",
+     "damage": 4.6,
+     "knocks": 0,
+     "players": 1,
+     "engagements": 1
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Upper_DotSight_01_C",
+     "slot": "Upper",
+     "damage": 433.3,
+     "knocks": 5,
+     "players": 3,
+     "engagements": 5
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Upper_DualOptic_4x1x_C",
+     "slot": "Upper",
+     "damage": 31,
+     "knocks": 0,
+     "players": 1,
+     "engagements": 1
+    }
+   ],
+   "matches": 7,
+   "weapon_name": "그로자"
+  },
+  {
+   "parts": [
+    {
+     "band": "far",
+     "part": "Item_Attach_Weapon_Lower_Foregrip_C",
+     "slot": "Lower",
+     "damage": 65.4,
+     "knocks": 0,
+     "players": 1,
+     "engagements": 2
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Lower_Foregrip_C",
+     "slot": "Lower",
+     "damage": 310.8,
+     "knocks": 0,
+     "players": 1,
+     "engagements": 4
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Lower_ThumbGrip_C",
+     "slot": "Lower",
+     "damage": 175,
+     "knocks": 1,
+     "players": 2,
+     "engagements": 2
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Lower_HalfGrip_C",
+     "slot": "Lower",
+     "damage": 76.5,
+     "knocks": 0,
+     "players": 1,
+     "engagements": 1
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Lower_TiltedGrip_C",
+     "slot": "Lower",
+     "damage": 30.4,
+     "knocks": 1,
+     "players": 1,
+     "engagements": 1
+    },
+    {
+     "band": "far",
+     "part": "Item_Attach_Weapon_Magazine_ExtendedQuickDraw_C",
+     "slot": "Magazine",
+     "damage": 65.4,
+     "knocks": 0,
+     "players": 1,
+     "engagements": 2
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Magazine_ExtendedQuickDraw_C",
+     "slot": "Magazine",
+     "damage": 517.7,
+     "knocks": 1,
+     "players": 4,
+     "engagements": 7
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Magazine_Extended_C",
+     "slot": "Magazine",
+     "damage": 75,
+     "knocks": 1,
+     "players": 1,
+     "engagements": 1
+    },
+    {
+     "band": "far",
+     "part": "Item_Attach_Weapon_Muzzle_Compensator_C",
+     "slot": "Muzzle",
+     "damage": 65.4,
+     "knocks": 0,
+     "players": 1,
+     "engagements": 2
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Muzzle_Compensator_C",
+     "slot": "Muzzle",
+     "damage": 387.3,
+     "knocks": 0,
+     "players": 2,
+     "engagements": 5
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Muzzle_AR_MuzzleBrake_C",
+     "slot": "Muzzle",
+     "damage": 205.4,
+     "knocks": 2,
+     "players": 3,
+     "engagements": 3
+    },
+    {
+     "band": "far",
+     "part": null,
+     "slot": "SideRail",
+     "damage": 65.4,
+     "knocks": 0,
+     "players": 1,
+     "engagements": 2
+    },
+    {
+     "band": "near",
+     "part": null,
+     "slot": "SideRail",
+     "damage": 592.7,
+     "knocks": 2,
+     "players": 5,
+     "engagements": 8
+    },
+    {
+     "band": "far",
+     "part": "Item_Attach_Weapon_Stock_AR_HeavyStock_C",
+     "slot": "Stock",
+     "damage": 65.4,
+     "knocks": 0,
+     "players": 1,
+     "engagements": 2
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Stock_AR_Composite_C",
+     "slot": "Stock",
+     "damage": 281.9,
+     "knocks": 2,
+     "players": 4,
+     "engagements": 4
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Stock_AR_HeavyStock_C",
+     "slot": "Stock",
+     "damage": 310.8,
+     "knocks": 0,
+     "players": 1,
+     "engagements": 4
+    },
+    {
+     "band": "far",
+     "part": "Item_Attach_Weapon_Upper_Holosight_C",
+     "slot": "Upper",
+     "damage": 65.4,
+     "knocks": 0,
+     "players": 1,
+     "engagements": 2
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Upper_DotSight_01_C",
+     "slot": "Upper",
+     "damage": 281.9,
+     "knocks": 2,
+     "players": 4,
+     "engagements": 4
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Upper_Holosight_C",
+     "slot": "Upper",
+     "damage": 310.8,
+     "knocks": 0,
+     "players": 1,
+     "engagements": 4
+    }
+   ],
+   "matches": 5,
+   "weapon_name": "ACE32"
+  },
+  {
+   "parts": [
+    {
+     "band": "far",
+     "part": null,
+     "slot": "Lower",
+     "damage": 148.6,
+     "knocks": 1,
+     "players": 3,
+     "engagements": 3
+    },
+    {
+     "band": "near",
+     "part": null,
+     "slot": "Lower",
+     "damage": 283.3,
+     "knocks": 2,
+     "players": 5,
+     "engagements": 5
+    },
+    {
+     "band": "far",
+     "part": null,
+     "slot": "Magazine",
+     "damage": 148.6,
+     "knocks": 1,
+     "players": 3,
+     "engagements": 3
+    },
+    {
+     "band": "near",
+     "part": null,
+     "slot": "Magazine",
+     "damage": 283.3,
+     "knocks": 2,
+     "players": 5,
+     "engagements": 5
+    },
+    {
+     "band": "far",
+     "part": null,
+     "slot": "Muzzle",
+     "damage": 148.6,
+     "knocks": 1,
+     "players": 3,
+     "engagements": 3
+    },
+    {
+     "band": "near",
+     "part": null,
+     "slot": "Muzzle",
+     "damage": 283.3,
+     "knocks": 2,
+     "players": 5,
+     "engagements": 5
+    },
+    {
+     "band": "far",
+     "part": null,
+     "slot": "SideRail",
+     "damage": 148.6,
+     "knocks": 1,
+     "players": 3,
+     "engagements": 3
+    },
+    {
+     "band": "near",
+     "part": null,
+     "slot": "SideRail",
+     "damage": 283.3,
+     "knocks": 2,
+     "players": 5,
+     "engagements": 5
+    },
+    {
+     "band": "far",
+     "part": null,
+     "slot": "Stock",
+     "damage": 148.6,
+     "knocks": 1,
+     "players": 3,
+     "engagements": 3
+    },
+    {
+     "band": "near",
+     "part": null,
+     "slot": "Stock",
+     "damage": 283.3,
+     "knocks": 2,
+     "players": 5,
+     "engagements": 5
+    },
+    {
+     "band": "far",
+     "part": "Item_Attach_Weapon_Upper_DotSight_01_C",
+     "slot": "Upper",
+     "damage": 148.6,
+     "knocks": 1,
+     "players": 3,
+     "engagements": 3
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Upper_DotSight_01_C",
+     "slot": "Upper",
+     "damage": 231.2,
+     "knocks": 2,
+     "players": 4,
+     "engagements": 4
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Upper_ACOG_01_C",
+     "slot": "Upper",
+     "damage": 52.1,
+     "knocks": 0,
+     "players": 1,
+     "engagements": 1
+    }
+   ],
+   "matches": 6,
+   "weapon_name": "MG3"
+  },
+  {
+   "parts": [
+    {
+     "band": "far",
+     "part": null,
+     "slot": "Lower",
+     "damage": 126.7,
+     "knocks": 1,
+     "players": 3,
+     "engagements": 3
+    },
+    {
+     "band": "near",
+     "part": null,
+     "slot": "Lower",
+     "damage": 100,
+     "knocks": 1,
+     "players": 2,
+     "engagements": 2
+    },
+    {
+     "band": "far",
+     "part": null,
+     "slot": "Magazine",
+     "damage": 0,
+     "knocks": 0,
+     "players": 1,
+     "engagements": 1
+    },
+    {
+     "band": "far",
+     "part": "Item_Attach_Weapon_Magazine_Extended_C",
+     "slot": "Magazine",
+     "damage": 43.8,
+     "knocks": 1,
+     "players": 1,
+     "engagements": 1
+    },
+    {
+     "band": "far",
+     "part": "Item_Attach_Weapon_Magazine_ExtendedQuickDraw_C",
+     "slot": "Magazine",
+     "damage": 82.9,
+     "knocks": 0,
+     "players": 1,
+     "engagements": 1
+    },
+    {
+     "band": "near",
+     "part": null,
+     "slot": "Magazine",
+     "damage": 0,
+     "knocks": 0,
+     "players": 1,
+     "engagements": 1
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Magazine_Extended_C",
+     "slot": "Magazine",
+     "damage": 100,
+     "knocks": 1,
+     "players": 1,
+     "engagements": 1
+    },
+    {
+     "band": "far",
+     "part": null,
+     "slot": "Muzzle",
+     "damage": 82.9,
+     "knocks": 0,
+     "players": 1,
+     "engagements": 1
+    },
+    {
+     "band": "far",
+     "part": "Item_Attach_Weapon_Muzzle_AR_MuzzleBrake_C",
+     "slot": "Muzzle",
+     "damage": 43.8,
+     "knocks": 1,
+     "players": 1,
+     "engagements": 1
+    },
+    {
+     "band": "far",
+     "part": "Item_Attach_Weapon_Muzzle_FlashHider_C",
+     "slot": "Muzzle",
+     "damage": 0,
+     "knocks": 0,
+     "players": 1,
+     "engagements": 1
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Muzzle_AR_MuzzleBrake_C",
+     "slot": "Muzzle",
+     "damage": 100,
+     "knocks": 1,
+     "players": 1,
+     "engagements": 1
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Muzzle_FlashHider_C",
+     "slot": "Muzzle",
+     "damage": 0,
+     "knocks": 0,
+     "players": 1,
+     "engagements": 1
+    },
+    {
+     "band": "far",
+     "part": null,
+     "slot": "SideRail",
+     "damage": 126.7,
+     "knocks": 1,
+     "players": 3,
+     "engagements": 3
+    },
+    {
+     "band": "near",
+     "part": null,
+     "slot": "SideRail",
+     "damage": 100,
+     "knocks": 1,
+     "players": 2,
+     "engagements": 2
+    },
+    {
+     "band": "far",
+     "part": null,
+     "slot": "Stock",
+     "damage": 126.7,
+     "knocks": 1,
+     "players": 3,
+     "engagements": 3
+    },
+    {
+     "band": "near",
+     "part": null,
+     "slot": "Stock",
+     "damage": 100,
+     "knocks": 1,
+     "players": 2,
+     "engagements": 2
+    },
+    {
+     "band": "far",
+     "part": "Item_Attach_Weapon_Upper_DotSight_01_C",
+     "slot": "Upper",
+     "damage": 126.7,
+     "knocks": 1,
+     "players": 2,
+     "engagements": 2
+    },
+    {
+     "band": "far",
+     "part": "Item_Attach_Weapon_Upper_Aimpoint_C",
+     "slot": "Upper",
+     "damage": 0,
+     "knocks": 0,
+     "players": 1,
+     "engagements": 1
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Upper_Aimpoint_C",
+     "slot": "Upper",
+     "damage": 0,
+     "knocks": 0,
+     "players": 1,
+     "engagements": 1
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Upper_DotSight_01_C",
+     "slot": "Upper",
+     "damage": 100,
+     "knocks": 1,
+     "players": 1,
+     "engagements": 1
+    }
+   ],
+   "matches": 3,
+   "weapon_name": "AKM"
+  },
+  {
+   "parts": [
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Lower_LaserPointer_C",
+     "slot": "Lower",
+     "damage": 48.9,
+     "knocks": 0,
+     "players": 2,
+     "engagements": 2
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Lower_ThumbGrip_C",
+     "slot": "Lower",
+     "damage": 118.3,
+     "knocks": 1,
+     "players": 1,
+     "engagements": 2
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Lower_Foregrip_C",
+     "slot": "Lower",
+     "damage": 20.1,
+     "knocks": 0,
+     "players": 1,
+     "engagements": 1
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Magazine_ExtendedQuickDraw_C",
+     "slot": "Magazine",
+     "damage": 48.9,
+     "knocks": 0,
+     "players": 2,
+     "engagements": 2
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Magazine_QuickDraw_C",
+     "slot": "Magazine",
+     "damage": 118.3,
+     "knocks": 1,
+     "players": 1,
+     "engagements": 2
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Magazine_Extended_C",
+     "slot": "Magazine",
+     "damage": 20.1,
+     "knocks": 0,
+     "players": 1,
+     "engagements": 1
+    },
+    {
+     "band": "near",
+     "part": null,
+     "slot": "Muzzle",
+     "damage": 20.1,
+     "knocks": 0,
+     "players": 2,
+     "engagements": 2
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Muzzle_FlashHider_C",
+     "slot": "Muzzle",
+     "damage": 118.3,
+     "knocks": 1,
+     "players": 1,
+     "engagements": 2
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Muzzle_Compensator_C",
+     "slot": "Muzzle",
+     "damage": 48.9,
+     "knocks": 0,
+     "players": 1,
+     "engagements": 1
+    },
+    {
+     "band": "near",
+     "part": null,
+     "slot": "SideRail",
+     "damage": 187.3,
+     "knocks": 1,
+     "players": 4,
+     "engagements": 5
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Stock_AR_Composite_C",
+     "slot": "Stock",
+     "damage": 187.3,
+     "knocks": 1,
+     "players": 3,
+     "engagements": 4
+    },
+    {
+     "band": "near",
+     "part": null,
+     "slot": "Stock",
+     "damage": 0,
+     "knocks": 0,
+     "players": 1,
+     "engagements": 1
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Upper_DotSight_01_C",
+     "slot": "Upper",
+     "damage": 69,
+     "knocks": 0,
+     "players": 2,
+     "engagements": 2
+    },
+    {
+     "band": "near",
+     "part": "Item_Attach_Weapon_Upper_DualOptic_4x1x_C",
+     "slot": "Upper",
+     "damage": 118.3,
+     "knocks": 1,
+     "players": 1,
+     "engagements": 2
+    },
+    {
+     "band": "near",
+     "part": null,
+     "slot": "Upper",
+     "damage": 0,
+     "knocks": 0,
+     "players": 1,
+     "engagements": 1
+    }
+   ],
+   "matches": 4,
+   "weapon_name": "MP5K"
+  }
+ ],
+ "updatedAt": "2026-12-14T12:02:13.567Z"
+}

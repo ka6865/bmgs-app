@@ -53,6 +53,14 @@ class MatchCard extends StatelessWidget {
   }
 
   String get _modeLabel {
+    // 웹 CompactMatchRow: 폭파모드는 고정 표기, 그 밖의 기본 전적 아케이드는 인원·시점을 숨긴다.
+    switch (match.queue) {
+      case MatchQueue.demolition:
+        return '5대5 1인칭';
+      case MatchQueue.ibr || MatchQueue.arcade:
+        return '';
+      default:
+    }
     final mode = match.gameMode.toLowerCase();
     final base = mode.contains('squad')
         ? '스쿼드'
@@ -71,7 +79,7 @@ class MatchCard extends StatelessWidget {
       rank == null ? '순위 정보 없음' : (rank == 1 ? '치킨' : '$rank위'),
       bgmsMapDisplayName(match.mapName),
       match.queue.label,
-      _modeLabel,
+      if (_modeLabel.isNotEmpty) _modeLabel,
       '${match.kills ?? '정보 없음'}킬',
       '딜량 ${match.damage?.toStringAsFixed(0) ?? '정보 없음'}',
       _formatElapsedTime(match.createdAt),

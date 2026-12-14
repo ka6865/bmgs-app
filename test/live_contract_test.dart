@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:bgms_mobile_app/features/maps/hold_spot_models.dart';
 import 'package:bgms_mobile_app/features/maps/map_models.dart';
 import 'package:bgms_mobile_app/features/rankings/ranking_models.dart';
 import 'package:bgms_mobile_app/features/squad/squad_models.dart';
@@ -250,6 +251,48 @@ void main() {
       expect(analysis.roles.first.role, isNotEmpty);
       expect(analysis.scenes, isNotEmpty);
       expect(analysis.scenes.first.title, isNotEmpty);
+    });
+  });
+
+  group('운영 GET /api/pubg/hold-spots 응답', () {
+    test('스냅숏과 칸 순위를 읽는다', () {
+      final raw = _fixture('hold_spots_erangel.json');
+      final data = HoldSpotSelection.fromJson(raw)!;
+      final snapshot = raw['snapshot'] as Map<String, dynamic>;
+      expect(data.mode, raw['mode']);
+      expect(data.teamSize, raw['teamSize']);
+      expect(data.matches, snapshot['matches']);
+      expect(data.cellMeters, 256);
+      expect(data.from, snapshot['from']);
+      expect(data.spots, hasLength((snapshot['spots'] as List).length));
+      expect(
+        data.spots.first.holds,
+        greaterThanOrEqualTo(data.spots.last.holds),
+      );
+      final rect = data.normalizedRect(data.spots.first, 'Erangel');
+      expect(rect.width, closeTo(256 / 8192, 1e-9));
+      expect(rect.left, closeTo((data.spots.first.x * 256 + 3.5) / 8192, 1e-9));
+    });
+
+    test('데이터 없음(null)은 null, 사녹 칸은 두 배 크기다', () {
+      expect(HoldSpotSelection.fromJson(const {}), isNull);
+      final sanhok = HoldSpotSelection.fromJson(const {
+        'mode': 'official',
+        'teamSize': 4,
+        'snapshot': {
+          'matches': 10,
+          'from': '2026-10-16',
+          'to': '2026-12-14',
+          'cellMeters': 256,
+          'minMatches': 10,
+          'spots': [
+            {'x': 7, 'y': 7, 'holds': 20, 'matches': 10},
+          ],
+        },
+      })!;
+      final rect = sanhok.normalizedRect(sanhok.spots.single, 'Sanhok');
+      expect(rect.left, closeTo(7 * 512 / 8192, 1e-9));
+      expect(rect.width, closeTo(512 / 8192, 1e-9));
     });
   });
 }

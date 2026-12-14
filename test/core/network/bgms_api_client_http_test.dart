@@ -222,4 +222,20 @@ void main() {
 
     expect(await buildClient().fetchMapCategories(), isEmpty);
   });
+
+  test('전적 목록 아케이드 필터와 꿀자리 조건을 쿼리로 보낸다', () async {
+    adapter.stub('/api/pubg/player/matches', {'matches': []});
+    adapter.stub('/api/pubg/hold-spots', <String, dynamic>{});
+    final client = buildClient();
+    await client.fetchPlayerMatches(
+      nickname: 'MiaeQ_Q',
+      platform: 'steam',
+      filter: 'arcade',
+    );
+    await client.fetchHoldSpots(map: 'Sanhok', size: 2, mode: 'competitive');
+    expect(adapter.requestedPaths, [
+      contains('filter=arcade'),
+      endsWith('/api/pubg/hold-spots?map=sanhok&size=2&mode=competitive'),
+    ]);
+  });
 }

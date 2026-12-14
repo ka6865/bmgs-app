@@ -290,6 +290,21 @@ class BgmsApiClient {
     ).replace(queryParameters: {'mapName': mapId.toLowerCase()}),
   );
 
+  /// 데이터가 없으면 서버가 null을 주므로 빈 맵이 돌아온다.
+  Future<Map<String, dynamic>> fetchHoldSpots({
+    required String map,
+    required int size,
+    required String mode,
+  }) => _getJson(
+    Uri.parse('$_baseUrl/api/pubg/hold-spots').replace(
+      queryParameters: {
+        'map': map.toLowerCase(),
+        'size': '$size',
+        'mode': mode,
+      },
+    ),
+  );
+
   Future<Map<String, dynamic>> fetchTelemetry({
     required String matchId,
     required String nickname,

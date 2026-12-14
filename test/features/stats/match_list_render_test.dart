@@ -233,4 +233,28 @@ void main() {
       isTrue,
     );
   });
+
+  testWidgets('아케이드 필터는 filter=arcade로 다시 요청한다', (tester) async {
+    final history = _HistoryRepository();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: StatsDetailScreen(
+            nickname: 'KangHeeSung_',
+            platform: 'steam',
+            repository: _SingleModeRepository(),
+            historyRepository: history,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final arcade = find.widgetWithText(ChoiceChip, '아케이드');
+    await tester.ensureVisible(arcade);
+    await tester.tap(arcade);
+    await tester.pumpAndSettle();
+
+    expect(history.requestedFilters, ['all', 'arcade']);
+    expect(find.widgetWithText(ChoiceChip, 'TDM'), findsOneWidget);
+  });
 }

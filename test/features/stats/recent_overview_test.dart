@@ -142,6 +142,15 @@ void main() {
     expect(q('competitive', 'squad-ai'), MatchQueue.casual);
     expect(q('seasonal'), MatchQueue.casual);
     expect(q('official', 'tdm'), MatchQueue.tdm);
+    expect(q('event', 'mordor-fpp'), MatchQueue.demolition);
+    expect(q('official', 'squad-fpp'), MatchQueue.normal);
+    expect(
+      _match('x', at: t, map: 'Hacienda_M_Main', gameMode: 'squad-fpp').queue,
+      MatchQueue.demolition,
+    );
+    expect(q('event', 'ibr'), MatchQueue.ibr);
+    expect(q('event'), MatchQueue.arcade);
+    expect(q('airoyale', 'mordor-fpp'), MatchQueue.casual);
     expect(q('unknown'), MatchQueue.unknown);
     expect(q('unavailable'), MatchQueue.unavailable);
   });

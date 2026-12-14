@@ -49,6 +49,8 @@ String bgmsMapDisplayName(String? mapName) {
     'range_main' || 'range' || 'training' || '훈련장' => '훈련장',
     'pillarcompound_main' || 'pillarcompound' || '필라 기지 (tdm)' => '필라 기지 (TDM)',
     'italy_tdm_main' || 'italy' || '리틀 이탈리아 (tdm)' => '리틀 이탈리아 (TDM)',
+    'paradise_m_main' => '파라다이스',
+    'hacienda_m_main' => '아시엔다',
     _ => original.isEmpty ? '맵 정보 없음' : original,
   };
 }

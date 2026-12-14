@@ -1341,6 +1341,7 @@ class _DbMatchListState extends State<_DbMatchList> {
     'normal': '일반전',
     'ranked': '경쟁전',
     'casual': '캐주얼',
+    'arcade': '아케이드',
     'tdm': 'TDM',
   };
 

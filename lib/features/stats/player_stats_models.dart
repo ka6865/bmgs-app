@@ -374,7 +374,7 @@ class MatchSummary {
   final MatchDeath? death;
 
   /// 웹 statsPageModel.classifyMatchMode와 같은 분류:
-  /// casual(AI·봇·시즌 이벤트) > tdm > ranked > unknown/unavailable > normal.
+  /// casual(AI·봇·시즌 이벤트) > 아케이드(tdm·폭파·ibr·이벤트) > ranked > unknown/unavailable > normal.
   MatchQueue get queue {
     final type = (matchType ?? '').trim().toLowerCase();
     final mode = gameMode.trim().toLowerCase();
@@ -392,9 +392,21 @@ class MatchSummary {
         mode.split(RegExp(r'[^a-z0-9]+')).contains('seasonal')) {
       return MatchQueue.casual;
     }
-    if (mode.contains('tdm') || mapName.toLowerCase().contains('tdm')) {
+    // 웹 lib/pubg/arcadeMatchMode.ts ARCADE_MATCH_RULES와 같은 순서·경계.
+    final map = mapName.trim().toLowerCase();
+    if (mode.contains('tdm') ||
+        map == 'pillarcompound_main' ||
+        map == 'italy_tdm_main' ||
+        map.contains('tdm')) {
       return MatchQueue.tdm;
     }
+    if (mode == 'mordor-fpp' ||
+        map == 'paradise_m_main' ||
+        map == 'hacienda_m_main') {
+      return MatchQueue.demolition;
+    }
+    if (mode == 'ibr') return MatchQueue.ibr;
+    if (type == 'event' || type == 'arcade') return MatchQueue.arcade;
     if ('$mode $type'.contains('competitive') ||
         '$mode $type'.contains('ranked')) {
       return MatchQueue.ranked;
@@ -691,6 +703,9 @@ enum MatchQueue {
   normal('일반전'),
   casual('캐주얼'),
   tdm('팀 데스매치'),
+  demolition('폭파모드'),
+  ibr('인텐스 배틀로얄'),
+  arcade('아케이드'),
   unknown('확인 중'),
   unavailable('확인 불가');
 

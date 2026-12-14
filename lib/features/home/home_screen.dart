@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../core/config/app_config.dart';
 import '../../core/network/api_exception.dart';
 import '../../core/observability/app_logger.dart';
 import '../../core/player/player_search_flow.dart';
@@ -141,6 +142,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   /// 로그인했고 프로필에 배그 닉네임을 연결했으면 그 플레이어를 홈 주인공으로 쓴다.
   Future<StoredPlayer?> _loadMyPlayer() async {
+    if (!AppConfig.local.canInitializeSupabase) return null;
     try {
       final client = Supabase.instance.client;
       if (client.auth.currentSession == null) return null;

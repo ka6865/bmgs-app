@@ -35,6 +35,31 @@ Future<void> _pumpRankings(WidgetTester tester, FakeHttpAdapter adapter) async {
 }
 
 void main() {
+  testWidgets('좁은 화면에서 긴 닉네임과 등급, 큰 수치를 세로 목록으로 읽는다', (tester) async {
+    tester.view
+      ..devicePixelRatio = 1
+      ..physicalSize = const Size(320, 568);
+    tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final adapter = FakeHttpAdapter()
+      ..stub('/api/rankings', {
+        'entries': [
+          for (int i = 1; i <= 4; i++)
+            {
+              'rank': i,
+              'nickname': 'Player_LongName_$i',
+              'platform': 'steam',
+              'damage': 123456,
+              'label': 'DIAMOND III',
+            },
+        ],
+      });
+    await _pumpRankings(tester, adapter);
+    expect(find.text('Player_LongName_1'), findsOneWidget);
+    expect(find.text('DIAMOND III'), findsWidgets);
+  });
+
   testWidgets('1~3위가 모두 있으면 시상대에, 나머지는 목록에 둔다', (tester) async {
     final adapter = FakeHttpAdapter();
     adapter.stub('/api/rankings', {

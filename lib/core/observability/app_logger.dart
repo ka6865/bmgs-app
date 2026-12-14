@@ -1,4 +1,31 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+enum LocalMetric {
+  launch('앱 실행'),
+  search('전적 조회 완료'),
+  review('사망 장면 복기'),
+  frameworkError('Flutter 오류'),
+  uncaughtError('미처리 오류');
+
+  const LocalMetric(this.label);
+  final String label;
+  String get _key => 'bgms_metric_$name';
+
+  int count(SharedPreferences store) => store.getInt(_key) ?? 0;
+
+  // 진단은 기기 내 누적 횟수만 보관한다. 원문, 경로, 계정 정보는 남기지 않는다.
+  Future<void> increment() async {
+    try {
+      final store = await SharedPreferences.getInstance();
+      await store.setInt(_key, count(store) + 1);
+    } catch (_) {
+      // 오류 처리 중 저장소 오류가 재귀적으로 보고되는 것을 막는다.
+    }
+  }
+}
 
 enum AppLogLevel { info, warning, error }
 
@@ -87,6 +114,7 @@ class InMemoryAppLogger implements AppLogger {
     StackTrace? stackTrace,
     Map<String, Object?> context = const {},
   }) {
+    if (_entries.length >= 100) _entries.removeAt(0);
     _entries.add(
       AppLogEntry(
         level: level,
@@ -103,6 +131,7 @@ class InMemoryAppLogger implements AppLogger {
 class DebugAppLogger extends InMemoryAppLogger {
   @override
   void info(String message, {Map<String, Object?> context = const {}}) {
+    if (kReleaseMode) return;
     super.info(message, context: context);
     _debugLog(AppLogLevel.info, message, context: context);
   }
@@ -114,6 +143,7 @@ class DebugAppLogger extends InMemoryAppLogger {
     StackTrace? stackTrace,
     Map<String, Object?> context = const {},
   }) {
+    if (kReleaseMode) return;
     super.warning(
       message,
       error: error,
@@ -130,6 +160,7 @@ class DebugAppLogger extends InMemoryAppLogger {
     StackTrace? stackTrace,
     Map<String, Object?> context = const {},
   }) {
+    if (kReleaseMode) return;
     super.error(
       message,
       error: error,
@@ -149,7 +180,7 @@ class DebugAppLogger extends InMemoryAppLogger {
     debugPrint(
       '[BGMS ${level.name}] $message ${context.isEmpty ? '' : context}',
     );
-    if (error != null) debugPrint('  error: $error');
+    if (error != null) debugPrint('  error: ${error.runtimeType}');
   }
 }
 
@@ -169,6 +200,7 @@ class AppObservability {
     StackTrace stackTrace, {
     Map<String, Object?> context = const {},
   }) {
+    unawaited(LocalMetric.uncaughtError.increment());
     _logger.error(
       '처리되지 않은 오류가 발생했습니다.',
       error: error,
@@ -179,7 +211,8 @@ class AppObservability {
 
   static void configureFlutterErrorHandling() {
     FlutterError.onError = (details) {
-      FlutterError.presentError(details);
+      if (!kReleaseMode) FlutterError.presentError(details);
+      unawaited(LocalMetric.frameworkError.increment());
       _logger.error(
         'Flutter 프레임워크 오류가 발생했습니다.',
         error: details.exception,

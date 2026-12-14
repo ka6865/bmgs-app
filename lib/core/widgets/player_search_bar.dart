@@ -69,43 +69,47 @@ class PlayerSearchBar extends StatelessWidget {
       enabled: !searching,
       onChanged: onPlatformChanged,
     );
-    // 큰 글자 설정에서는 한 줄에 다 들어가지 않으므로 플랫폼 전환만 위로 올린다.
-    final stacked = MediaQuery.textScalerOf(context).scale(14) > 18;
-    final bar = Container(
-      height: _controlHeight + 4,
-      padding: const EdgeInsets.all(2),
-      decoration: BgmsShape.box(
-        side: BorderSide(
-          color: errorText == null ? BgmsColors.border : BgmsColors.danger,
-        ),
-      ),
-      child: Row(
-        children: [
-          if (!stacked) ...[toggle, const SizedBox(width: 8)],
-          Expanded(child: input),
-          _SearchButton(searching: searching, onSearch: onSearch),
-        ],
-      ),
-    );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (stacked) ...[
-          Align(alignment: Alignment.centerLeft, child: toggle),
-          const SizedBox(height: 8),
-        ],
-        bar,
-        if (errorText != null)
-          Padding(
-            padding: const EdgeInsets.only(top: 6, left: 4),
-            child: Text(
-              errorText!,
-              style: Theme.of(
-                context,
-              ).textTheme.bodySmall?.copyWith(color: BgmsColors.danger),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
+        final stacked = constraints.maxWidth < 314 * scale || scale > 1.28;
+        final bar = Container(
+          constraints: const BoxConstraints(minHeight: _controlHeight + 4),
+          padding: const EdgeInsets.all(2),
+          decoration: BgmsShape.box(
+            side: BorderSide(
+              color: errorText == null ? BgmsColors.border : BgmsColors.danger,
             ),
           ),
-      ],
+          child: Row(
+            children: [
+              if (!stacked) ...[toggle, const SizedBox(width: 8)],
+              Expanded(child: input),
+              _SearchButton(searching: searching, onSearch: onSearch),
+            ],
+          ),
+        );
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (stacked) ...[
+              Align(alignment: Alignment.centerLeft, child: toggle),
+              const SizedBox(height: 8),
+            ],
+            bar,
+            if (errorText != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 6, left: 4),
+                child: Text(
+                  errorText!,
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodySmall?.copyWith(color: BgmsColors.danger),
+                ),
+              ),
+          ],
+        );
+      },
     );
   }
 }

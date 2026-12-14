@@ -408,56 +408,49 @@ class _MetricGrid extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final narrow = constraints.maxWidth < 420;
-        return GridView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          itemCount: metrics.length,
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: narrow ? 2 : 3,
-            childAspectRatio: narrow ? 1.8 : 1.7,
-            crossAxisSpacing: 10,
-            mainAxisSpacing: 10,
-          ),
-          itemBuilder: (context, index) {
-            final metric = metrics[index];
-            return Card(
-              color: BgmsColors.surface,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
-                side: const BorderSide(color: BgmsColors.border),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    FittedBox(
-                      child: Text(
-                        metric.value,
-                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                          color: index == 0
-                              ? BgmsColors.accent
-                              : BgmsColors.textPrimary,
-                          fontWeight: FontWeight.w900,
+        final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
+        final columns = (constraints.maxWidth / (122 * scale)).floor().clamp(
+          1,
+          3,
+        );
+        const gap = BgmsSpacing.sm;
+        final width = (constraints.maxWidth - gap * (columns - 1)) / columns;
+        return Wrap(
+          spacing: gap,
+          runSpacing: gap,
+          children: [
+            for (final metric in metrics)
+              SizedBox(
+                width: width,
+                child: BgmsCard(
+                  padding: const EdgeInsets.all(BgmsSpacing.md),
+                  child: Column(
+                    children: [
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          metric.value,
+                          style: Theme.of(context).textTheme.titleLarge
+                              ?.copyWith(
+                                fontWeight: FontWeight.w800,
+                                color: metric == metrics.first
+                                    ? BgmsColors.accent
+                                    : BgmsColors.textPrimary,
+                              ),
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      metric.label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: BgmsColors.textSecondary,
-                        fontSize: 12,
+                      const SizedBox(height: BgmsSpacing.xs),
+                      Text(
+                        metric.label,
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.labelMedium
+                            ?.copyWith(color: BgmsColors.textSecondary),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
-            );
-          },
+          ],
         );
       },
     );
@@ -485,8 +478,10 @@ class _BenchmarkScoreCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              spacing: 8,
+              runSpacing: 4,
               children: [
                 Text(
                   '상위권 벤치마크 점수',
@@ -550,9 +545,9 @@ class _BenchmarkScoreCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 4),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.baseline,
-                    textBaseline: TextBaseline.alphabetic,
+                  Wrap(
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    runSpacing: 6,
                     children: [
                       Text(
                         benchmark.score.toStringAsFixed(1),
@@ -570,7 +565,7 @@ class _BenchmarkScoreCard extends StatelessWidget {
                         ),
                       ),
                       if (benchmark.impactGrade != null) ...[
-                        const Spacer(),
+                        const SizedBox(width: 8),
                         Container(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 8,

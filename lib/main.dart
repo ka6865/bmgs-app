@@ -34,6 +34,7 @@ Future<void> main() async {
       }
 
       runApp(const BgmsApp());
+      unawaited(LocalMetric.launch.increment());
     },
     (error, stackTrace) {
       AppObservability.recordError(

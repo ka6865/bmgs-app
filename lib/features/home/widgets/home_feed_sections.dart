@@ -40,6 +40,9 @@ class _HomeRankingSectionState extends State<HomeRankingSection> {
         future: _future,
         builder: (context, snapshot) {
           final board = snapshot.data;
+          if (snapshot.hasError) {
+            return const _QuietNote(text: '랭킹을 불러오지 못했습니다.');
+          }
           if (board == null) return const SkeletonBox(height: 132);
           if (board.isFallback || board.entries.isEmpty) {
             return _QuietNote(text: board.displayMessage);
@@ -64,13 +67,21 @@ class _HomeRankingSectionState extends State<HomeRankingSection> {
                   ),
                   title: Text(
                     entry.nickname,
-                    maxLines: 1,
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
-                  trailing: Text(
-                    '${BgmsText.count(entry.value)} 딜',
-                    style: BgmsText.number(18),
+                  trailing: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: MediaQuery.sizeOf(context).width * .28,
+                    ),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        '${BgmsText.count(entry.value)} 딜',
+                        style: BgmsText.number(18),
+                      ),
+                    ),
                   ),
                 ),
             ],

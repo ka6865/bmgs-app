@@ -245,6 +245,7 @@ class _StatsDetailScreenState extends State<StatsDetailScreen> {
       );
       if (!mounted || generation != _requestGeneration) return bundle;
       _lastBundle = bundle;
+      if (!refresh && season == null) unawaited(LocalMetric.search.increment());
       final initial = bundle.profile.firstPlayedMode;
       _preferredQueue ??= initial.queue;
       _preferredMode ??= initial.mode;
@@ -417,7 +418,7 @@ class _StatsDetailScreenState extends State<StatsDetailScreen> {
       children: [
         ScreenHeader(
           title: nickname.isEmpty ? '전적 분석' : '전적',
-          subtitle: nickname.isEmpty ? null : nickname,
+          subtitle: nickname.isEmpty || _lastBundle != null ? null : nickname,
           trailing: nickname.isEmpty
               ? null
               : Row(
@@ -619,13 +620,45 @@ class _StatsSearchHub extends StatelessWidget {
             onTextChanged: onTextChanged,
           ),
         ),
+        if (!loadingStore && recentPlayers.isEmpty) ...[
+          const SizedBox(height: BgmsSpacing.xl),
+          BgmsCard(
+            onTap: () => context.push('/rankings'),
+            child: Row(
+              children: [
+                const Icon(
+                  Icons.emoji_events_outlined,
+                  color: BgmsColors.accent,
+                ),
+                const SizedBox(width: BgmsSpacing.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '랭킹에서 전적 둘러보기',
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(fontWeight: FontWeight.bold),
+                      ),
+                      const Text(
+                        '플레이어를 선택해 최근 경기를 확인하세요.',
+                        style: TextStyle(color: BgmsColors.textSecondary),
+                      ),
+                    ],
+                  ),
+                ),
+                const Icon(Icons.chevron_right, color: BgmsColors.textMuted),
+              ],
+            ),
+          ),
+        ],
         const SizedBox(height: 20),
         _PlayerShortcutPanel(
           title: '최근 분석',
           icon: Icons.history,
           players: recentPlayers,
           loading: loadingStore,
-          emptyText: '검색한 플레이어가 여기에 쌓입니다.',
+          emptyText: '닉네임을 검색하면 시즌 지표와 최근 매치를 확인할 수 있어요.',
           onTap: (player) =>
               onSearch(nickname: player.nickname, platform: player.platform),
         ),
@@ -1795,41 +1828,31 @@ class _ProfileHeader extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      profile.nickname,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.headlineSmall
-                          ?.copyWith(fontWeight: FontWeight.w800),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      profile.platform.toUpperCase(),
-                      style: const TextStyle(
-                        color: BgmsColors.textMuted,
-                        fontSize: 13,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+          Text(
+            profile.nickname,
+            style: Theme.of(
+              context,
+            ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            profile.platform.toUpperCase(),
+            style: Theme.of(
+              context,
+            ).textTheme.labelMedium?.copyWith(color: BgmsColors.textSecondary),
           ),
           const SizedBox(height: 16),
           const Divider(color: BgmsColors.border, height: 1),
           const SizedBox(height: 12),
 
           // 시즌 필터 드롭다운 UI
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            spacing: 8,
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               const Row(
+                mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(
                     Icons.calendar_month_outlined,

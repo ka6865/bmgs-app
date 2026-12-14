@@ -22,7 +22,7 @@ class BgmsColors {
   static const glassBorder = border;
   static const textPrimary = Color(0xFFF4F3EE);
   static const textSecondary = Color(0xB3F4F3EE);
-  static const textMuted = Color(0x80F4F3EE);
+  static const textMuted = Color(0x99F4F3EE);
 
   /// PUBG 랭크 티어별 강조 색상. 웹 TIER_STYLE과 대응한다.
   static const tierColors = <String, Color>{

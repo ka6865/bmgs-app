@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../core/config/app_config.dart';
+import '../../../core/observability/app_logger.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/network/bgms_api_client.dart';
 import '../../../core/platform/orientation_policy.dart';
@@ -75,6 +76,7 @@ class _MatchReplayScreenState extends State<MatchReplayScreen> {
         if (!mounted) return;
         _followCamera(replay);
         _play(replay);
+        unawaited(LocalMetric.review.increment());
       });
     }
     return replay;

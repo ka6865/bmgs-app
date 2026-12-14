@@ -64,125 +64,72 @@ class _SupportScreenState extends State<SupportScreen> {
     body: _buildContent(context),
   );
 
-  Widget _buildContent(BuildContext context) => ListView(
+  // FAQ와 내 문의가 화면 밖에 있어도 FutureBuilder가 즉시 오류를 받도록 한다.
+  Widget _buildContent(BuildContext context) => SingleChildScrollView(
     padding: const EdgeInsets.all(16),
-    children: [
-      const SizedBox(height: 12),
-      TextField(
-        controller: _search,
-        decoration: const InputDecoration(
-          labelText: 'FAQ 검색',
-          prefixIcon: Icon(Icons.search),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SizedBox(height: 12),
+        TextField(
+          controller: _search,
+          decoration: const InputDecoration(
+            labelText: 'FAQ 검색',
+            prefixIcon: Icon(Icons.search),
+          ),
+          textInputAction: TextInputAction.search,
+          onSubmitted: (_) => _reloadFaqs(),
         ),
-        textInputAction: TextInputAction.search,
-        onSubmitted: (_) => _reloadFaqs(),
-      ),
-      const SizedBox(height: 8),
-      Wrap(
-        spacing: 8,
-        children: supportFaqCategories.entries
-            .map(
-              (entry) => ChoiceChip(
-                label: Text(entry.value),
-                selected: _category == entry.key,
-                onSelected: (selected) {
-                  if (!selected) return;
-                  _category = entry.key;
-                  _reloadFaqs();
-                },
-              ),
-            )
-            .toList(),
-      ),
-      FutureBuilder<List<SupportFaq>>(
-        future: _faqs,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const LoadingCard(lines: 3, label: 'FAQ를 불러오고 있습니다');
-          }
-          if (snapshot.hasError) {
-            return ErrorPanel(
-              error: snapshot.error!,
-              onRetry: _reloadFaqs,
-              title: 'FAQ를 불러오지 못했습니다',
-            );
-          }
-          final faqs = snapshot.data ?? [];
-          if (faqs.isEmpty) {
-            return const Padding(
-              padding: EdgeInsets.all(16),
-              child: Text('이 조건에 맞는 FAQ가 없습니다.'),
-            );
-          }
-          return Column(
-            children: faqs
-                .map(
-                  (faq) => Card(
-                    child: ExpansionTile(
-                      key: ValueKey(faq.id),
-                      title: Text(faq.question),
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.all(16),
-                          child: SelectableText(faq.answer),
-                        ),
-                      ],
-                    ),
-                  ),
-                )
-                .toList(),
-          );
-        },
-      ),
-      const SizedBox(height: 24),
-      Text('내 문의', style: Theme.of(context).textTheme.titleLarge),
-      const Text('문의 내용과 관리자 답변은 본인에게만 제공됩니다.'),
-      const SizedBox(height: 8),
-      if (_tickets == null)
-        OutlinedButton(
-          onPressed: () => context.push('/my'),
-          child: const Text('로그인 후 문의하기'),
-        )
-      else ...[
-        FilledButton.icon(
-          onPressed: _create,
-          icon: const Icon(Icons.edit_outlined),
-          label: const Text('새 문의'),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          children: supportFaqCategories.entries
+              .map(
+                (entry) => ChoiceChip(
+                  label: Text(entry.value),
+                  selected: _category == entry.key,
+                  onSelected: (selected) {
+                    if (!selected) return;
+                    _category = entry.key;
+                    _reloadFaqs();
+                  },
+                ),
+              )
+              .toList(),
         ),
-        FutureBuilder<List<SupportTicket>>(
-          key: ValueKey(_repository.userId),
-          future: _tickets,
+        FutureBuilder<List<SupportFaq>>(
+          future: _faqs,
           builder: (context, snapshot) {
             if (snapshot.connectionState == ConnectionState.waiting) {
-              return const LoadingCard(lines: 3, label: '내 문의를 불러오고 있습니다');
+              return const LoadingCard(lines: 3, label: 'FAQ를 불러오고 있습니다');
             }
             if (snapshot.hasError) {
               return ErrorPanel(
                 error: snapshot.error!,
-                onRetry: () => setState(_reloadTickets),
-                title: '내 문의를 불러오지 못했습니다',
+                onRetry: _reloadFaqs,
+                title: 'FAQ를 불러오지 못했습니다',
               );
             }
-            final tickets = snapshot.data ?? [];
-            if (tickets.isEmpty) {
+            final faqs = snapshot.data ?? [];
+            if (faqs.isEmpty) {
               return const Padding(
                 padding: EdgeInsets.all(16),
-                child: Text('등록된 문의가 없습니다.'),
+                child: Text('이 조건에 맞는 FAQ가 없습니다.'),
               );
             }
             return Column(
-              children: tickets
+              children: faqs
                   .map(
-                    (ticket) => Card(
-                      child: ListTile(
-                        title: Text(ticket.subject),
-                        subtitle: Text(
-                          '${ticket.statusLabel} · ${ticket.updatedAt}',
-                        ),
-                        leading: ticket.unread
-                            ? const Icon(Icons.mark_email_unread_outlined)
-                            : const Icon(Icons.mail_outline),
-                        onTap: () => _open(ticket.id),
+                    (faq) => Card(
+                      child: ExpansionTile(
+                        key: ValueKey(faq.id),
+                        title: Text(faq.question),
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.all(16),
+                            child: SelectableText(faq.answer),
+                          ),
+                        ],
                       ),
                     ),
                   )
@@ -190,7 +137,64 @@ class _SupportScreenState extends State<SupportScreen> {
             );
           },
         ),
+        const SizedBox(height: 24),
+        Text('내 문의', style: Theme.of(context).textTheme.titleLarge),
+        const Text('문의 내용과 관리자 답변은 본인에게만 제공됩니다.'),
+        const SizedBox(height: 8),
+        if (_tickets == null)
+          OutlinedButton(
+            onPressed: () => context.push('/my'),
+            child: const Text('로그인 후 문의하기'),
+          )
+        else ...[
+          FilledButton.icon(
+            onPressed: _create,
+            icon: const Icon(Icons.edit_outlined),
+            label: const Text('새 문의'),
+          ),
+          FutureBuilder<List<SupportTicket>>(
+            key: ValueKey(_repository.userId),
+            future: _tickets,
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return const LoadingCard(lines: 3, label: '내 문의를 불러오고 있습니다');
+              }
+              if (snapshot.hasError) {
+                return ErrorPanel(
+                  error: snapshot.error!,
+                  onRetry: () => setState(_reloadTickets),
+                  title: '내 문의를 불러오지 못했습니다',
+                );
+              }
+              final tickets = snapshot.data ?? [];
+              if (tickets.isEmpty) {
+                return const Padding(
+                  padding: EdgeInsets.all(16),
+                  child: Text('등록된 문의가 없습니다.'),
+                );
+              }
+              return Column(
+                children: tickets
+                    .map(
+                      (ticket) => Card(
+                        child: ListTile(
+                          title: Text(ticket.subject),
+                          subtitle: Text(
+                            '${ticket.statusLabel} · ${ticket.updatedAt}',
+                          ),
+                          leading: ticket.unread
+                              ? const Icon(Icons.mark_email_unread_outlined)
+                              : const Icon(Icons.mail_outline),
+                          onTap: () => _open(ticket.id),
+                        ),
+                      ),
+                    )
+                    .toList(),
+              );
+            },
+          ),
+        ],
       ],
-    ],
+    ),
   );
 }

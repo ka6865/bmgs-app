@@ -61,14 +61,14 @@ class SectionBand extends StatelessWidget {
         Row(
           children: [
             if (icon != null) ...[
-              Icon(icon, size: 15, color: BgmsColors.textMuted),
+              Icon(icon, size: 17, color: BgmsColors.textSecondary),
               const SizedBox(width: BgmsSpacing.xs + 2),
             ],
             Expanded(
               child: Text(
                 title,
-                style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                  color: BgmsColors.textSecondary,
+                style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                  color: BgmsColors.textPrimary,
                   fontWeight: FontWeight.w700,
                   letterSpacing: 0,
                 ),
@@ -179,7 +179,18 @@ class _SkeletonBoxState extends State<SkeletonBox>
   late final AnimationController _controller = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 1100),
-  )..repeat(reverse: true);
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _controller.stop();
+      _controller.value = 0.5;
+    } else if (!_controller.isAnimating) {
+      _controller.repeat(reverse: true);
+    }
+  }
 
   @override
   void dispose() {

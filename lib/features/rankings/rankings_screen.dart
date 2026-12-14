@@ -318,8 +318,12 @@ class _RankingBoardView extends StatelessWidget {
 
     final entries = board.entries;
     // 동점·누락으로 1~3위가 온전하지 않으면 시상대 없이 목록만 보여준다.
+    final compact =
+        MediaQuery.sizeOf(context).width < 360 ||
+        MediaQuery.textScalerOf(context).scale(14) > 18;
     final podium =
-        entries.length >= 3 &&
+        !compact &&
+            entries.length >= 3 &&
             [for (final entry in entries.take(3)) entry.rank].join() == '123'
         ? entries.take(3).toList()
         : const <RankingEntry>[];
@@ -417,31 +421,28 @@ class _RankingTile extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
+                  Text(
+                    entry.nickname,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  Wrap(
+                    spacing: 6,
                     children: [
-                      Flexible(
-                        child: Text(
-                          entry.nickname,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.bodyLarge
-                              ?.copyWith(fontWeight: FontWeight.w700),
-                        ),
-                      ),
-                      const SizedBox(width: 6),
                       Text(
                         entry.platform.toUpperCase(),
                         style: Theme.of(context).textTheme.labelSmall?.copyWith(
                           color: BgmsColors.textMuted,
                         ),
                       ),
-                      if (entry.label.isNotEmpty) ...[
-                        const SizedBox(width: 6),
+                      if (entry.label.isNotEmpty)
                         Text(
                           entry.label,
                           style: const TextStyle(color: BgmsColors.accent),
                         ),
-                      ],
                     ],
                   ),
                   // 맵·모드·보조 지표를 한 줄로 묶어 행 높이를 줄인다.
@@ -472,7 +473,15 @@ class _RankingTile extends StatelessWidget {
               ),
             ),
             const SizedBox(width: BgmsSpacing.sm),
-            Text(_valueText(entry, tab), style: BgmsText.number(20)),
+            ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: MediaQuery.sizeOf(context).width * .30,
+              ),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(_valueText(entry, tab), style: BgmsText.number(20)),
+              ),
+            ),
             const Icon(
               Icons.chevron_right,
               size: 18,

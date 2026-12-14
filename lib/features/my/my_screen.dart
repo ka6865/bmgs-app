@@ -12,6 +12,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/config/app_config.dart';
+import '../../core/observability/app_logger.dart';
 import '../../core/network/api_exception.dart';
 import '../../core/network/bgms_api_client.dart';
 import '../../core/player/player_search_flow.dart';
@@ -136,7 +137,7 @@ class _MyScreenState extends State<MyScreen> {
                     style: TextStyle(fontWeight: FontWeight.w700),
                   ),
                   SizedBox(height: 8),
-                  Text('Supabase URL과 anon key가 설정되면 Auth를 연결합니다.'),
+                  Text('현재 로그인을 사용할 수 없습니다. 로그인 없이 전적과 지도를 이용할 수 있어요.'),
                 ],
               ),
             ),
@@ -1276,6 +1277,38 @@ class _PolicyCard extends StatelessWidget {
             ),
             const Divider(height: 8),
             const _AppVersionTile(),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.insights_outlined, size: 20),
+              title: const Text('기기 진단 기록'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () async {
+                final store = await SharedPreferences.getInstance();
+                if (!context.mounted) return;
+                await showDialog<void>(
+                  context: context,
+                  builder: (context) => AlertDialog(
+                    title: const Text('기기 진단 기록'),
+                    scrollable: true,
+                    content: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text('이 기기에서 발생한 횟수만 저장합니다. 서버로 전송하지 않습니다.'),
+                        const SizedBox(height: 12),
+                        for (final metric in LocalMetric.values)
+                          Text('${metric.label} · ${metric.count(store)}회'),
+                      ],
+                    ),
+                    actions: [
+                      TextButton(
+                        onPressed: () => Navigator.pop(context),
+                        child: const Text('닫기'),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
           ],
         ),
       ),

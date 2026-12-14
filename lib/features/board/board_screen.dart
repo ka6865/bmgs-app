@@ -288,13 +288,14 @@ class _PostTile extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
+                    Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      spacing: 6,
                       children: [
                         _CategoryLabel(
                           text: category,
                           highlight: post.isNotice,
                         ),
-                        const Spacer(),
                         Text(_timeAgo(post.createdAt), style: muted),
                       ],
                     ),
@@ -339,16 +340,16 @@ class _PostTile extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 6),
-                    Row(
+                    Wrap(
+                      spacing: 8,
+                      alignment: WrapAlignment.spaceBetween,
                       children: [
-                        Expanded(
-                          child: Text(
-                            post.author,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.labelMedium?.copyWith(
-                              color: BgmsColors.textSecondary,
-                            ),
+                        Text(
+                          post.author,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            color: BgmsColors.textSecondary,
                           ),
                         ),
                         Text(

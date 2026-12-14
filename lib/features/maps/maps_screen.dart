@@ -207,7 +207,9 @@ class _MapsScreenState extends State<MapsScreen> {
                 ),
               ),
               const SizedBox(height: BgmsSpacing.lg),
-              Row(
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   if (uniqueKoreanLabels.isNotEmpty)
                     TextButton.icon(
@@ -216,7 +218,6 @@ class _MapsScreenState extends State<MapsScreen> {
                       icon: Icon(_showFilters ? Icons.expand_less : Icons.tune),
                       label: Text(_showFilters ? '필터 접기' : '마커 필터'),
                     ),
-                  const Spacer(),
                   FilterChip(
                     avatar: const Icon(Icons.shield_outlined, size: 18),
                     label: const Text('꿀자리'),
@@ -418,9 +419,39 @@ class _MapPanelState extends State<_MapPanel> {
 
   @override
   Widget build(BuildContext context) {
+    return FutureBuilder<HoldSpotSelection?>(
+      future: widget.holdSpots,
+      builder: (context, snapshot) {
+        final data =
+            snapshot.connectionState == ConnectionState.done &&
+                snapshot.data?.spots.isNotEmpty == true
+            ? snapshot.data
+            : null;
+        return _buildPanel(data);
+      },
+    );
+  }
+
+  Widget _buildPanel(HoldSpotSelection? data) {
     final visibleMarkers = widget.layer.markers
         .where((marker) => widget.activeLayers.contains(marker.layer))
         .toList();
+
+    void openMap([int? rank]) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => MapFullscreenView(
+            map: widget.map,
+            markers: widget.layer.markers,
+            activeLayers: widget.activeLayers,
+            onMarkerTap: (m) => _showMarkerDetails(context, m),
+            holdSpots: widget.holdSpots,
+            initialRank: rank,
+          ),
+        ),
+      );
+    }
 
     return Card(
       child: Padding(
@@ -449,7 +480,7 @@ class _MapPanelState extends State<_MapPanel> {
                   ],
                 ),
               )
-            else if (widget.activeLayers.isEmpty)
+            else if (data == null && widget.activeLayers.isEmpty)
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
                 child: Text(
@@ -457,6 +488,23 @@ class _MapPanelState extends State<_MapPanel> {
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: BgmsColors.textSecondary,
                   ),
+                ),
+              ),
+            if (data != null)
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  icon: const Icon(Icons.format_list_numbered),
+                  label: const Text('꿀자리 순위로 찾기'),
+                  onPressed: () async {
+                    final future = widget.holdSpots;
+                    final index = await chooseHoldSpot(context, data);
+                    if (context.mounted &&
+                        index != null &&
+                        future == widget.holdSpots) {
+                      openMap(index);
+                    }
+                  },
                 ),
               ),
             if (widget.loading) const LinearProgressIndicator(),
@@ -487,19 +535,6 @@ class _MapPanelState extends State<_MapPanel> {
                                   ),
                                 ),
                               ),
-                              if (widget.holdSpots case final holdSpots?)
-                                Positioned.fill(
-                                  child: FutureBuilder<HoldSpotSelection?>(
-                                    future: holdSpots,
-                                    builder: (context, snapshot) =>
-                                        snapshot.data == null
-                                        ? const SizedBox.shrink()
-                                        : HoldSpotsOverlay(
-                                            data: snapshot.data!,
-                                            mapId: widget.map.id,
-                                          ),
-                                  ),
-                                ),
                               Positioned.fill(
                                 child: ValueListenableBuilder<double>(
                                   valueListenable: _zoomScaleNotifier,
@@ -512,6 +547,18 @@ class _MapPanelState extends State<_MapPanel> {
                                       ),
                                 ),
                               ),
+                              if (data != null)
+                                Positioned.fill(
+                                  child: ValueListenableBuilder<double>(
+                                    valueListenable: _zoomScaleNotifier,
+                                    builder: (context, scale, _) =>
+                                        HoldSpotsOverlay(
+                                          data: data,
+                                          mapId: widget.map.id,
+                                          scale: scale,
+                                        ),
+                                  ),
+                                ),
                             ],
                           );
                         },
@@ -526,20 +573,7 @@ class _MapPanelState extends State<_MapPanel> {
                       tooltip: '지도 전체 화면',
                       backgroundColor: Colors.black.withValues(alpha: 0.62),
                       foregroundColor: BgmsColors.accent,
-                      onPressed: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => MapFullscreenView(
-                              map: widget.map,
-                              markers: widget.layer.markers,
-                              activeLayers: widget.activeLayers,
-                              onMarkerTap: (m) =>
-                                  _showMarkerDetails(context, m),
-                            ),
-                          ),
-                        );
-                      },
+                      onPressed: () => openMap(),
                       child: const Icon(Icons.fullscreen),
                     ),
                   ),

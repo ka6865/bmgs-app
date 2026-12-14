@@ -71,6 +71,78 @@ void main() {
     ]);
   });
 
+  testWidgets('작은 화면에서 순위를 선택하면 정밀 지도가 확대되고 다음 위치와 상세를 확인한다', (tester) async {
+    tester.view
+      ..devicePixelRatio = 1
+      ..physicalSize = const Size(320, 568);
+    tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+      tester.platformDispatcher.clearTextScaleFactorTestValue();
+    });
+    adapter.stub(
+      '/api/pubg/hold-spots',
+      jsonDecode(
+        File('test/fixtures/hold_spots_erangel.json').readAsStringSync(),
+      ),
+    );
+    await pump(tester);
+    await tester.tap(find.widgetWithText(FilterChip, '꿀자리'));
+    await tester.pumpAndSettle();
+    final ranks = find.text('꿀자리 순위로 찾기');
+    await tester.ensureVisible(ranks);
+    await tester.pumpAndSettle();
+    await tester.tap(ranks);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('1위'));
+    await tester.tap(find.text('1위'));
+    await tester.pumpAndSettle();
+    HoldSpotsOverlay overlay() =>
+        tester.widget<HoldSpotsOverlay>(find.byType(HoldSpotsOverlay));
+    expect(overlay().scale, greaterThan(1));
+    expect(overlay().selected, 0);
+    await tester.tap(find.byTooltip('다음 꿀자리'));
+    await tester.pumpAndSettle();
+    expect(overlay().selected, 1);
+    await tester.tap(find.textContaining('172회'));
+    await tester.pumpAndSettle();
+    expect(find.text('꿀자리 2위'), findsOneWidget);
+    Navigator.pop(tester.element(find.text('꿀자리 2위')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('지도 전체 보기'));
+    await tester.pumpAndSettle();
+    expect(overlay().scale, 1);
+    expect(overlay().selected, isNull);
+    await tester.tap(find.byTooltip('정밀 지도 닫기'));
+    await tester.pumpAndSettle();
+    expect(find.byType(HoldSpotsOverlay), findsOneWidget);
+    expect(
+      adapter.requestedPaths.where((p) => p.contains('hold-spots')),
+      hasLength(1),
+    );
+  });
+
+  testWidgets('전체 화면 버튼으로 열어도 꿀자리 레이어가 유지된다', (tester) async {
+    adapter.stub(
+      '/api/pubg/hold-spots',
+      jsonDecode(
+        File('test/fixtures/hold_spots_erangel.json').readAsStringSync(),
+      ),
+    );
+    await pump(tester);
+    await tester.tap(find.widgetWithText(FilterChip, '꿀자리'));
+    await tester.pumpAndSettle();
+    final expand = find.byTooltip('지도 전체 화면');
+    await tester.ensureVisible(expand);
+    await tester.pumpAndSettle();
+    await tester.tap(expand);
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('정밀 지도 닫기'), findsOneWidget);
+    expect(find.byType(HoldSpotsOverlay), findsOneWidget);
+    expect(find.bySemanticsLabel('꿀자리 1위'), findsOneWidget);
+  });
+
   testWidgets('실패하면 서버 메시지를 보여주고 칸을 그리지 않는다', (tester) async {
     adapter.stub('/api/pubg/hold-spots', {
       'error': '꿀자리 데이터를 불러오지 못했습니다.',

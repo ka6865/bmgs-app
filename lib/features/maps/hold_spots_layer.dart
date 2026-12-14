@@ -50,14 +50,18 @@ class HoldSpotsControls extends StatelessWidget {
                 label: Text(entry.value),
                 selected: size == entry.key,
                 showCheckmark: false,
-                onSelected: (_) => onSize(entry.key),
+                onSelected: (selected) {
+                  if (selected) onSize(entry.key);
+                },
               ),
             for (final entry in holdSpotModes.entries)
               ChoiceChip(
                 label: Text(entry.value),
                 selected: mode == entry.key,
                 showCheckmark: false,
-                onSelected: (_) => onMode(entry.key),
+                onSelected: (selected) {
+                  if (selected) onMode(entry.key);
+                },
               ),
           ],
         ),
@@ -107,15 +111,6 @@ class HoldSpotsControls extends StatelessWidget {
                       ],
                     ),
                   ),
-                const SizedBox(height: BgmsSpacing.xs),
-                Text(
-                  '3페이즈 이후 ${_holders(data.teamSize)} ${data.cellMeters.round()}m 칸에서 70초 넘게 버틴 횟수 순위입니다. '
-                  '많은 팀이 자리를 잡는 곳이라는 뜻이고, 들어가면 이긴다는 보장은 아닙니다. '
-                  '${data.from} ~ ${data.to} · 칸별 최소 ${data.minMatches}경기',
-                  style: Theme.of(
-                    context,
-                  ).textTheme.bodySmall?.copyWith(color: BgmsColors.textMuted),
-                ),
               ],
             );
           },
@@ -149,20 +144,63 @@ class _Swatch extends StatelessWidget {
   );
 }
 
-/// 지도 위 칸 사각형. 부모 Stack이 지도 이미지와 같은 크기여야 한다.
-class HoldSpotsOverlay extends StatelessWidget {
-  const HoldSpotsOverlay({super.key, required this.data, required this.mapId});
+Future<int?> chooseHoldSpot(BuildContext context, HoldSpotSelection data) {
+  return showModalBottomSheet<int>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    showDragHandle: true,
+    backgroundColor: BgmsColors.surface,
+    builder: (context) => SafeArea(
+      child: FractionallySizedBox(
+        heightFactor: .76,
+        child: ListView(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          children: [
+            Text('꿀자리 순위', style: Theme.of(context).textTheme.titleLarge),
+            const SizedBox(height: 8),
+            Text(
+              '3페이즈 이후 ${_holders(data.teamSize)} ${data.cellMeters.round()}m 칸에서 70초 넘게 버틴 횟수입니다. 순위를 누르면 지도가 확대됩니다.',
+            ),
+            const SizedBox(height: 8),
+            for (final (index, spot) in data.spots.indexed)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: Text(
+                  '${index + 1}위',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w800,
+                    color: index < _topCount ? _topColor : _restColor,
+                  ),
+                ),
+                title: Text('${spot.holds}회 · ${spot.matches}경기'),
+                trailing: const Icon(Icons.zoom_in),
+                onTap: () => Navigator.pop(context, index),
+              ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
 
-  final HoldSpotSelection data;
-  final String mapId;
-
-  void _showDetail(BuildContext context, int index) {
-    final spot = data.spots[index];
-    final perTen = (10 * spot.holds / data.matches).toStringAsFixed(1);
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: BgmsColors.surface,
-      builder: (context) => SafeArea(
+void showHoldSpotDetail(
+  BuildContext context,
+  HoldSpotSelection data,
+  int index,
+) {
+  final spot = data.spots[index];
+  final perTen = data.matches > 0
+      ? (10 * spot.holds / data.matches).toStringAsFixed(1)
+      : null;
+  showModalBottomSheet<void>(
+    context: context,
+    backgroundColor: BgmsColors.surface,
+    showDragHandle: true,
+    isScrollControlled: true,
+    useSafeArea: true,
+    builder: (context) => SafeArea(
+      child: SingleChildScrollView(
         child: Padding(
           padding: const EdgeInsets.all(BgmsSpacing.xl),
           child: Column(
@@ -177,18 +215,19 @@ class HoldSpotsOverlay extends StatelessWidget {
               ),
               const SizedBox(height: BgmsSpacing.sm),
               Text(
-                '${spot.matches}경기에서 ${spot.holds}팀이 이 칸을 지켰습니다 · 10경기당 $perTen팀',
+                '${spot.matches}경기에서 총 ${spot.holds}회 기록'
+                '${perTen == null ? '' : ' · 10경기당 $perTen회'}',
               ),
               const SizedBox(height: BgmsSpacing.sm),
               Text(
-                '3페이즈 이후 ${_holders(data.teamSize)} 70초 넘게 머문 기록입니다. 같은 경기에서 여러 팀이 지켰으면 각각 셉니다.',
+                '3페이즈 이후 ${_holders(data.teamSize)} ${data.cellMeters.round()}m 칸에서 70초 넘게 머문 기록입니다. 같은 경기에서 여러 팀이 지켰으면 각각 셉니다.',
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: BgmsColors.textSecondary,
                 ),
               ),
               const SizedBox(height: BgmsSpacing.xs),
               Text(
-                '자주 버티는 자리일 뿐, 이긴다는 보장은 아닙니다.',
+                '${data.from} ~ ${data.to} · 칸별 최소 ${data.minMatches}경기',
                 style: Theme.of(
                   context,
                 ).textTheme.bodySmall?.copyWith(color: BgmsColors.textMuted),
@@ -197,42 +236,117 @@ class HoldSpotsOverlay extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
+    ),
+  );
+}
+
+/// 칸의 실제 범위를 유지하고, 상위 순위는 화면 배율에 맞춰 표시한다.
+class HoldSpotsOverlay extends StatelessWidget {
+  const HoldSpotsOverlay({
+    super.key,
+    required this.data,
+    required this.mapId,
+    this.scale = 1,
+    this.selected,
+  });
+
+  final HoldSpotSelection data;
+  final String mapId;
+  final double scale;
+  final int? selected;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, constraints) => Stack(
-      children: [
-        for (var index = 0; index < data.spots.length; index++)
-          Builder(
-            builder: (context) {
-              final rect = data.normalizedRect(data.spots[index], mapId);
-              final top = index < _topCount;
-              final color = top ? _topColor : _restColor;
-              return Positioned(
-                left: rect.left * constraints.maxWidth,
-                top: rect.top * constraints.maxHeight,
-                width: rect.width * constraints.maxWidth,
-                height: rect.height * constraints.maxHeight,
-                child: Semantics(
-                  button: true,
-                  label: '꿀자리 ${index + 1}위',
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: () => _showDetail(context, index),
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: color.withValues(alpha: top ? 0.55 : 0.22),
-                        border: Border.all(color: color, width: top ? 1.5 : 1),
+    builder: (context, constraints) {
+      final side = constraints.maxWidth;
+      final cells = <Widget>[];
+      final badges = <Widget>[];
+      final occupied = <Rect>[];
+      for (final (index, spot) in data.spots.indexed) {
+        final rect = data.normalizedRect(spot, mapId);
+        final top = index < _topCount;
+        final active = index == selected;
+        final color = active
+            ? Colors.white
+            : top
+            ? _topColor
+            : _restColor;
+        final bounds = Rect.fromLTWH(
+          rect.left * side,
+          rect.top * side,
+          rect.width * side,
+          rect.height * side,
+        );
+        void open() => showHoldSpotDetail(context, data, index);
+        cells.add(
+          Positioned.fromRect(
+            rect: bounds,
+            child: Semantics(
+              button: true,
+              label: '꿀자리 ${index + 1}위',
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: open,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: (top ? _topColor : _restColor).withValues(
+                      alpha: active
+                          ? .18
+                          : top
+                          ? .55
+                          : .32,
+                    ),
+                    border: Border.all(
+                      color: color,
+                      width: (active ? 3.0 : 1.5) / scale,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        if (!top && !active) continue;
+        final badge = Rect.fromCenter(
+          center: bounds.center,
+          width: 24 / scale,
+          height: 24 / scale,
+        );
+        if (!active && occupied.any(badge.overlaps)) continue;
+        occupied.add(badge);
+        badges.add(
+          Positioned.fromRect(
+            rect: badge,
+            child: ExcludeSemantics(
+              child: GestureDetector(
+                onTap: open,
+                child: FittedBox(
+                  child: Container(
+                    width: 24,
+                    height: 24,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: color,
+                      border: Border.all(color: Colors.black, width: 1.5),
+                    ),
+                    child: Text(
+                      '${index + 1}',
+                      textScaler: TextScaler.noScaling,
+                      style: const TextStyle(
+                        color: Colors.black,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w900,
                       ),
                     ),
                   ),
                 ),
-              );
-            },
+              ),
+            ),
           ),
-      ],
-    ),
+        );
+      }
+      return Stack(children: [...cells, ...badges]);
+    },
   );
 }
